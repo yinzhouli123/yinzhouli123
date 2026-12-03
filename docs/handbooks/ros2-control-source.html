@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>ros2_control 源码导读</title><style>
+:root{--ink:#172f3d;--muted:#455f66;--teal:#08655e;--gold:#a45026;--line:#ccd7cf;--paper:#f7f6ef}*{box-sizing:border-box}html{scroll-padding-top:18px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.72 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}a{color:var(--teal);text-underline-offset:4px}header,main,footer{max-width:1180px;margin:auto;padding:16px clamp(18px,4vw,56px)}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}header a{text-decoration:none;font-weight:700}button,input{font:inherit}button{border:1px solid #839990;border-radius:5px;background:transparent;padding:4px 12px;color:var(--ink);cursor:pointer}.hero{background:#153b40;color:#fff;padding:clamp(22px,4vw,44px);border-left:6px solid #e7a16e;margin:16px 0 24px}.hero p{color:#c1ded5;margin:0 0 8px}.hero h1,h2{font-family:"Songti SC","Noto Serif CJK SC",serif}h1{margin:0;font-size:clamp(29px,4.8vw,54px);line-height:1.22}h2{font-size:clamp(23px,3vw,32px);line-height:1.35;border-top:2px solid var(--ink);padding-top:18px;margin-top:34px}h3{line-height:1.4;color:var(--teal)}.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:clamp(20px,4vw,52px)}aside{align-self:start;position:sticky;top:12px;max-height:92vh;overflow:auto;border-left:2px solid var(--line);padding:4px 14px}aside a{display:block;font-size:13px;margin:5px 0;text-decoration:none}article{min-width:0}article>h2:first-child{margin-top:0}pre{padding:14px 16px;background:#19333e;color:#ebf5eb;border-radius:5px;overflow:auto;line-height:1.55}code{font:0.88em/1.55 Menlo,monospace;overflow-wrap:anywhere}pre code{white-space:pre}blockquote,.goal,.callout{margin:14px 0;padding:10px 16px;border-left:3px solid #d78f58;background:#f1eadb}.scroll{overflow:auto;margin:15px 0}table{border-collapse:collapse;width:100%;background:#fffefa;font-size:14px}td,th{padding:9px 12px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#e0eae3}img,svg{max-width:100%;height:auto}article nav{display:none}footer{border-top:1px solid var(--line);margin-top:36px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}.card{display:block;border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:3px;background:#fffefa;padding:18px;text-decoration:none;color:var(--ink)}.card:hover{border-color:var(--teal);background:#eff4ed}.card strong{display:block;line-height:1.4;font-size:19px}.card small,aside b{color:var(--muted)}input{padding:9px 13px;width:min(100%,460px);border:1px solid #869d92;background:#fffefa;border-radius:4px}[hidden]{display:none!important}.flow,.grid,.cols{display:flex;gap:10px;flex-wrap:wrap}.flow>*{flex:1 1 120px}.card p{margin:6px 0}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ac542d}
+@media(max-width:760px){.layout{display:block}aside{position:static;max-height:190px;margin-bottom:20px}article{overflow-wrap:anywhere}.hero{margin-top:8px}td,th{min-width:84px}}
+@media print{header,footer,aside,.tools,.hero p{display:none}.layout{display:block}body,main,.hero{background:white;color:black;padding:0}.hero{border:0}.scroll,pre{overflow:visible}pre{white-space:pre-wrap;color:black;background:#eee}pre code{white-space:pre-wrap}thead{display:table-header-group}tr,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}a{color:inherit}}
+article .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}article .grid>div,article .grid>section{background:#fffefa;padding:12px;border:1px solid var(--line)}.danger,.warning{border-left:4px solid #a45026;background:#fff1df;padding:10px}.tag{font-size:.84em;color:#075e61}.compact li{margin:.1em 0}</style></head><body><header><a href="index.html">← 速查手册书架</a><button onclick="window.print()">打印</button></header><main><div class="hero"><p>W01 源码精读 · 固定提交逐段核对</p><h1>ros2_control 源码导读</h1></div><div class="layout"><aside><b>本页目录</b><a href="#source-map">版本与阅读路径</a><a href="#threads">两条执行路径与退出顺序</a><a href="#period">目标周期、实测间隔与等待分支</a><a href="#read">read：区分跳过、失败与数据陈旧</a><a href="#update">update：调度机会与控制器实际周期</a><a href="#write">write：错误处理与硬件反馈</a><a href="#switch">切换：用失败点判断现有输出</a></aside><article><h2 id="source-map">版本与阅读路径</h2>
+<p>W01 从 master 分支的入口文件开始。本文以提交 <code>34554753d75fcb7e500da541be7ce2d5f4693234</code> 为复核基线；它用于定位下列代码，不能据此认定课堂当时的 HEAD 或本机安装版本相同。配置参数与命令另见 <a href="ros2-control-jazzy-cheatsheet.html">Jazzy 速查</a>。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>源文件</th>
+<th>阅读问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/ros2_control_node.cpp#L145-L183">ros2_control_node.cpp</a></td>
+<td>周期循环在哪里启动，谁在 spin？</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/controller_manager.cpp#L3442-L3545">controller_manager.cpp</a></td>
+<td>哪个 controller 在本轮具备更新条件？</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/hardware_interface/src/resource_manager.cpp#L2424-L2485">resource_manager.cpp</a></td>
+<td>何时实际调用某个组件的 read？</td>
+</tr>
+</tbody>
+</table></div><h2 id="threads">两条执行路径与退出顺序</h2>
+<p>控制线程按序调用 read、update、write；另一条路径将 ControllerManager 加入 Executor 并 spin。读取 service 回调时先标明执行线程，读取周期链时再标明数据交接点。Executor 的线程数不能直接推出硬件采样频率。</p>
+<p>程序退出路径中，spin 返回后调用 cm_thread.join()。若硬件操作长期阻塞，分析退出耗时时须继续追踪控制线程停在哪一步。参见<a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/ros2_control_node.cpp#L145-L184">入口与 join</a>。</p><h2 id="period">目标周期、实测间隔与等待分支</h2>
+<p>设定周期由 update_rate 换算。循环在本轮起点读取 trigger clock，以本轮与上轮起点之差生成 measured_period，传入三个阶段。因此 measured_period 可以包含前一轮之后的等待；要计算本轮执行耗时，应在本轮起止处另行采样。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>本轮条件</th>
+<th>调用路径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>启用仿真时间</td>
+<td>sleep_for_sim_time</td>
+</tr>
+<tr>
+<td>非仿真时间，预期硬件读写阻塞</td>
+<td>sleep_for_blocking_read_write</td>
+</tr>
+<tr>
+<td>其他情况</td>
+<td>sleep_for_periodic_cycle</td>
+</tr>
+</tbody>
+</table></div>
+<p>此处是互斥分支，不能把额外固定 sleep 当作所有配置的通用步骤。<a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/ros2_control_node.cpp#L142-L176">循环与等待分支</a></p><h2 id="read">read：区分跳过、失败与数据陈旧</h2>
+<p>ControllerManager 调用资源层读取。ResourceManager 先尝试取得资源锁，再对组件尝试加锁。资源锁不可得时本次提前返回；单个组件锁不可得时跳过该组件继续遍历。只有实际调用组件 read 后，才有该次调用返回的硬件结果。</p>
+<p>rw_rate 分支还决定本次是否应读取某个组件。主循环运行、进入资源层和目标组件更新了反馈，是三个不同的观察点。判断数据是否陈旧应结合最近有效测量的时间与状态。<a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/controller_manager.cpp#L3344-L3365">管理层入口</a> · <a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/hardware_interface/src/resource_manager.cpp#L2424-L2485">资源锁与频率判断</a></p><h2 id="update">update：调度机会与控制器实际周期</h2>
+<p>沿 controller 列表检查活动状态、更新频率及触发条件，再定位 trigger_update 的时间参数。主循环提供触发机会，各控制器的实际更新间隔可与主循环周期不同。分析异步 controller 时，还需区分发起一次触发与后台更新完成。</p>
+<p><strong>算例</strong>：在理想的 1 kHz 主循环中，250 Hz 同步 controller 平均每 4 ms 更新一次。四轮是标称调度关系；实际间隔需读取时戳，不能把每一次主循环都计为 controller 完成了一次更新。<a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/controller_manager.cpp#L3442-L3550">更新条件与 trigger_update</a></p><h2 id="write">write：错误处理与硬件反馈</h2>
+<p>update 产生 command interface 值；write 将命令提交给资源层。资源层报告 ERROR 时，管理层依据失败硬件关联的 controller 收集停用对象，并进入命令模式处理及停用流程。DEACTIVATE 走单独分支，进一步检查活动命令接口与受影响硬件的关系。</p>
+<p>软件停用记录不能直接证明驱动器收到了某条命令。模式反馈、设备状态和实际执行仍需独立观测。<a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/hardware_interface/src/resource_manager.cpp#L2525-L2558">资源层 write</a> · <a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/controller_manager.cpp#L3680-L3743">管理层错误分支</a></p><h2 id="switch">切换：用失败点判断现有输出</h2>
+<p>先查看请求检查中对 STRICT 与 BEST_EFFORT 的分支，再区分请求检查和实际切换。若新 controller 在前置检查阶段被拒绝，旧 controller 尚未因该请求停用；若故障出现在停用旧 controller 之后，需读取后续处置和接口状态才能判断输出连续性。</p>
+<p><strong>复查顺序</strong>：失败发生在哪一行？旧 controller 当时是否仍 active？谁持有 command interface？write 将读取什么值？最后一项若无驱动反馈，只能报告软件侧观测。<a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/controller_manager.cpp#L1916-L2070">switch_controller 请求检查</a>。W01 第 31178 行起为相关预测题。</p></article></div></main><footer><a href="index.html">返回全部手册</a></footer></body></html>

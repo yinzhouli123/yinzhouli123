@@ -1,15 +1,77 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C++ 执行模型与 ROS 2 Executor</title><style>
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>C++ 执行模型与 ROS 2 Executor</title><style>
 :root{--ink:#172f3d;--muted:#455f66;--teal:#08655e;--gold:#a45026;--line:#ccd7cf;--paper:#f7f6ef}*{box-sizing:border-box}html{scroll-padding-top:18px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.72 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}a{color:var(--teal);text-underline-offset:4px}header,main,footer{max-width:1180px;margin:auto;padding:16px clamp(18px,4vw,56px)}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}header a{text-decoration:none;font-weight:700}button,input{font:inherit}button{border:1px solid #839990;border-radius:5px;background:transparent;padding:4px 12px;color:var(--ink);cursor:pointer}.hero{background:#153b40;color:#fff;padding:clamp(22px,4vw,44px);border-left:6px solid #e7a16e;margin:16px 0 24px}.hero p{color:#c1ded5;margin:0 0 8px}.hero h1,h2{font-family:"Songti SC","Noto Serif CJK SC",serif}h1{margin:0;font-size:clamp(29px,4.8vw,54px);line-height:1.22}h2{font-size:clamp(23px,3vw,32px);line-height:1.35;border-top:2px solid var(--ink);padding-top:18px;margin-top:34px}h3{line-height:1.4;color:var(--teal)}.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:clamp(20px,4vw,52px)}aside{align-self:start;position:sticky;top:12px;max-height:92vh;overflow:auto;border-left:2px solid var(--line);padding:4px 14px}aside a{display:block;font-size:13px;margin:5px 0;text-decoration:none}article{min-width:0}article>h2:first-child{margin-top:0}pre{padding:14px 16px;background:#19333e;color:#ebf5eb;border-radius:5px;overflow:auto;line-height:1.55}code{font:0.88em/1.55 Menlo,monospace;overflow-wrap:anywhere}pre code{white-space:pre}blockquote,.goal,.callout{margin:14px 0;padding:10px 16px;border-left:3px solid #d78f58;background:#f1eadb}.scroll{overflow:auto;margin:15px 0}table{border-collapse:collapse;width:100%;background:#fffefa;font-size:14px}td,th{padding:9px 12px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#e0eae3}img,svg{max-width:100%;height:auto}article nav{display:none}footer{border-top:1px solid var(--line);margin-top:36px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}.card{display:block;border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:3px;background:#fffefa;padding:18px;text-decoration:none;color:var(--ink)}.card:hover{border-color:var(--teal);background:#eff4ed}.card strong{display:block;line-height:1.4;font-size:19px}.card small,aside b{color:var(--muted)}input{padding:9px 13px;width:min(100%,460px);border:1px solid #869d92;background:#fffefa;border-radius:4px}[hidden]{display:none!important}.flow,.grid,.cols{display:flex;gap:10px;flex-wrap:wrap}.flow>*{flex:1 1 120px}.card p{margin:6px 0}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ac542d}
 @media(max-width:760px){.layout{display:block}aside{position:static;max-height:190px;margin-bottom:20px}article{overflow-wrap:anywhere}.hero{margin-top:8px}td,th{min-width:84px}}
 @media print{header,footer,aside,.tools,.hero p{display:none}.layout{display:block}body,main,.hero{background:white;color:black;padding:0}.hero{border:0}.scroll,pre{overflow:visible}pre{white-space:pre-wrap;color:black;background:#eee}pre code{white-space:pre-wrap}thead{display:table-header-group}tr,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}a{color:inherit}}
-article .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}article .grid>div,article .grid>section{background:#fffefa;padding:12px;border:1px solid var(--line)}.danger,.warning{border-left:4px solid #a45026;background:#fff1df;padding:10px}.tag{font-size:.84em;color:#075e61}.compact li{margin:.1em 0}</style></head><body><header><a href="index.html">← 速查手册书架</a><button onclick="window.print()">打印</button></header><main><div class="hero"><p>W01 · 对话内完整 cheatsheet 转版</p><h1>C++ 执行模型与 ROS 2 Executor</h1></div><div class="layout"><aside><b>本页目录</b><a href="#section-1">0. 核心知识框架</a><a href="#section-2">1. C++ 执行基础</a><a href="#section-3">1.1 普通函数与 Callback</a><a href="#section-4">1.2 同步、异步、阻塞、非阻塞</a><a href="#section-5">1.3 Process 与 Thread</a><a href="#section-6">1.4 临界区与 Mutex</a><a href="#section-7">1.5 Data Race</a><a href="#section-8">1.6 Mutex 死锁</a><a href="#section-9">2. ROS 2 Node、Subscription 与 Callback</a><a href="#section-10">2.1 Node</a><a href="#section-11">2.2 Subscription 创建</a><a href="#section-12">2.3 Subscription 生命周期</a><a href="#section-13">3. ROS 2 消息到 Callback 的完整链路</a><a href="#section-14">4. Executor</a><a href="#section-15">4.1 Executor 是什么？</a><a href="#section-16">4.2 哪些实体会被 Executor 调度？</a><a href="#section-17">4.3 spin()</a><a href="#section-18">4.4 spin_once()</a><a href="#section-19">4.5 spin_some()</a><a href="#section-20">4.6 三者对比</a><a href="#section-21">5. Wait Set</a><a href="#section-22">5.1 Wait Set 是什么？</a><a href="#section-23">5.2 Wait Set 与消息队列的区别</a><a href="#section-24">6. SingleThreadedExecutor 与 MultiThreadedExecutor</a><a href="#section-25">6.1 SingleThreadedExecutor</a><a href="#section-26">6.2 MultiThreadedExecutor</a><a href="#section-27">6.3 重要纠错：一个 Callback 不会自动占用所有线程</a><a href="#section-28">6.4 允许并发不等于保证并发</a><a href="#section-29">7. Callback Group</a><a href="#section-30">7.1 两种类型</a><a href="#section-31">7.2 Mutually Exclusive</a><a href="#section-32">7.3 Reentrant</a><a href="#section-33">7.4 默认 Callback Group</a><a href="#section-34">7.5 Callback Group 与 Mutex 的区别</a><a href="#section-35">8. Service、Client、Server 与 Future</a><a href="#section-36">8.1 Topic 与 Service</a><a href="#section-37">8.2 Client 与 Server</a><a href="#section-38">8.3 Future</a><a href="#section-39">8.4 Service Callback 内同步等待的风险</a><a href="#section-40">8.5 更推荐的异步方式</a><a href="#section-41">9. Deadlock 与并发问题</a><a href="#section-42">9.1 Mutex Deadlock</a><a href="#section-43">9.2 Callback Group Deadlock</a><a href="#section-44">9.3 三类故障的区别</a><a href="#section-45">10. ROS 2 工程 Debug 方法</a><a href="#section-46">10.1 Callback 日志</a><a href="#section-47">10.2 三种典型现象</a><a href="#section-48">10.3 线程信息</a><a href="#section-49">10.4 GDB 排查</a><a href="#section-50">10.5 分层诊断</a><a href="#section-51">11. 与 ros2_control 的知识连接</a><a href="#section-52">12. 常见工程设计原则</a><a href="#section-53">13. 学习成果与能力评估</a><a href="#section-54">已完成的互动学习</a><a href="#section-55">已纠正的重要误区</a><a href="#section-56">尚待实践验证</a><a href="#section-57">14. 后续最值得做的实践</a><a href="#section-58">15. 最终记忆版</a></aside><article><blockquote>
+article .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}article .grid>div,article .grid>section{background:#fffefa;padding:12px;border:1px solid var(--line)}.danger,.warning{border-left:4px solid #a45026;background:#fff1df;padding:10px}.tag{font-size:.84em;color:#075e61}.compact li{margin:.1em 0}</style></head><body><header><a href="index.html">← 速查手册书架</a><button onclick="window.print()">打印</button></header><main><div class="hero"><p>W01 · 对话内完整 cheatsheet 转版</p><h1>C++ 执行模型与 ROS 2 Executor</h1></div><div class="layout"><aside><b>本页目录</b><a href="#dispatch-check">执行路径与诊断顺序</a><a href="#future-check">Service 等待链：如何证伪一个死锁假设</a><a href="#section-1">0. 核心知识框架</a><a href="#section-2">1. C++ 执行基础</a><a href="#section-9">2. ROS 2 Node、Subscription 与 Callback</a><a href="#section-13">3. ROS 2 消息到 Callback 的完整链路</a><a href="#section-14">4. Executor</a><a href="#section-21">5. Wait Set</a><a href="#section-24">6. SingleThreadedExecutor 与 MultiThreadedExecutor</a><a href="#section-29">7. Callback Group</a><a href="#section-35">8. Service、Client、Server 与 Future</a><a href="#section-41">9. Deadlock 与并发问题</a><a href="#section-45">10. ROS 2 工程 Debug 方法</a><a href="#section-51">11. 与 ros2_control 的知识连接</a><a href="#section-52">12. 常见工程设计原则</a><a href="#section-53">13. 学习成果与能力评估</a><a href="#section-54">已完成的互动学习</a><a href="#section-55">已纠正的重要误区</a><a href="#section-56">尚待实践验证</a><a href="#section-57">14. 后续最值得做的实践</a><a href="#section-58">15. 最终记忆版</a></aside><article><blockquote>
 <p>面向 ROS 2 / C++ 机器人软件工程师<br/>
 学习范围：C++ 执行基础 → ROS 2 执行链路 → Executor → Callback Group → 并发与同步 → Service → 工程 Debug<br/>
 版本：V1.0<br/>
 学习状态：第一轮互动式概念学习与模拟故障诊断已完成，实际代码实验待验证。</p>
 </blockquote>
 <hr/>
-<h2 id="section-1">0. 核心知识框架</h2>
+<h2 id="dispatch-check">执行路径与诊断顺序</h2>
+<p>典型订阅回调从“端点有可处理工作”到“回调执行完毕”，至少要区分以下观察点。讨论范围为课程中的常规 rclcpp Executor 和 wait-set 模型。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>观察点</th>
+<th>判定问题</th>
+<th>容易过度推断的现象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据与就绪</td>
+<td>目标端点是否匹配、有工作可取？</td>
+<td>命令行 echo 收到消息，只能直接证明该观察者收到了样本</td>
+</tr>
+<tr>
+<td>组权限</td>
+<td>是否有同组互斥回调正在执行？</td>
+<td>wait set 报告 ready 不能保证立刻开始</td>
+</tr>
+<tr>
+<td>执行线程</td>
+<td>是否有可用线程，线程在运行还是等待？</td>
+<td>配置三个线程不保证三个回调同时运行</td>
+</tr>
+<tr>
+<td>回调内部</td>
+<td>时间花在计算、普通函数调用还是同步等待？</td>
+<td>普通函数位于回调内部，不会自动作为另一个 Executor 工作项排队</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>时序算例</strong>：单线程上 A 从 0 ms 执行至 20 ms；B 在 5 ms 就绪。假设 A 持续占用唯一执行线程，则 B 最早只能在 20 ms 开始，至少等待 15 ms。若有多个线程且 A、B 同属一个 MutuallyExclusive 组，组权限仍限制 B；若分属可并发的组，则需另查线程是否空闲。数字为教学设定。</p><h2 id="future-check">Service 等待链：如何证伪一个死锁假设</h2>
+<p>设 A 在回调中等待 future，完成工作 B 需要 Executor 调度。先画等待链，再逐一改变条件。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>假设</th>
+<th>改变一个条件</th>
+<th>预期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>唯一线程被 A 占用</td>
+<td>A 发出请求后返回，后续处理放到完成路径</td>
+<td>Executor 获得继续调度的机会</td>
+</tr>
+<tr>
+<td>A 与 B 争同一互斥组</td>
+<td>仅增加线程数</td>
+<td>A 未释放组权限，等待链仍存在</td>
+</tr>
+<tr>
+<td>A、B 已能分别获得执行机会</td>
+<td>请求仍长期不完成</td>
+<td>继续查服务端、响应端点及生命周期，不能直接定性为组死锁</td>
+</tr>
+</tbody>
+</table></div>
+<p>可记录请求编号、回调进入/退出时间和线程 ID 来区分“没有启动”“等待响应”和“执行缓慢”。W01 第 7800–7918 行为课程推演，W13 的并发问答可作补充。</p><h2 id="section-1">0. 核心知识框架</h2>
 <p>整个专题实际上围绕一个问题：</p>
 <p><strong>ROS 2 程序中的 Callback 究竟由谁、在什么条件下、使用哪个线程执行？</strong></p>
 <p>需要理解四个层次：</p>
@@ -75,7 +137,7 @@ Callback 执行
 <p>注意：Publisher 是 Node 中的通信实体，但 <code>publish()</code> 通常是由业务代码直接调用的 API，不是由 Executor 单独调度的 Callback。</p>
 <hr/>
 <h2 id="section-2">1. C++ 执行基础</h2>
-<h2 id="section-3">1.1 普通函数与 Callback</h2>
+<h3 id="section-3">1.1 普通函数与 Callback</h3>
 <p>普通函数：</p>
 <pre><code class="language-cpp">void calculate_kinematics()
 {
@@ -109,7 +171,7 @@ Callback 执行
 };
 </code></pre>
 <p>Lambda 和 <code>std::bind</code> 都可以构造可调用对象，但两者的具体类型和行为并不完全相同。</p>
-<h2 id="section-4">1.2 同步、异步、阻塞、非阻塞</h2>
+<h3 id="section-4">1.2 同步、异步、阻塞、非阻塞</h3>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -146,7 +208,7 @@ Callback 执行
 </code></pre>
 <p>当前线程仍然会阻塞。</p>
 <p><strong>async_send_request() + future.wait() 仍然可能表现为同步等待。</strong></p>
-<h2 id="section-5">1.3 Process 与 Thread</h2>
+<h3 id="section-5">1.3 Process 与 Thread</h3>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -174,7 +236,7 @@ Callback 执行
 </tbody>
 </table></div>
 <p>多个线程可以共享同一进程的内存，因此需要考虑共享数据安全。</p>
-<h2 id="section-6">1.4 临界区与 Mutex</h2>
+<h3 id="section-6">1.4 临界区与 Mutex</h3>
 <p>临界区（Critical Section）：</p>
 <p>访问共享资源、需要同步保护的代码区域。</p>
 <pre><code class="language-cpp">std::mutex motor_mutex;
@@ -210,7 +272,7 @@ void camera_callback()
 </code></pre>
 <p>两个函数需要使用同一把 Mutex 保护共享变量。</p>
 <p>如果 Camera Callback 不加锁，仍然可能发生 Data Race。</p>
-<h2 id="section-7">1.5 Data Race</h2>
+<h3 id="section-7">1.5 Data Race</h3>
 <p>在 C++ 内存模型中，如果两个线程对同一内存位置进行冲突访问，至少有一个是写操作，并且不存在正确的同步关系，就可能构成 Data Race，产生 Undefined Behavior。</p>
 <p>常见风险：</p>
 <ul>
@@ -221,7 +283,7 @@ void camera_callback()
 </ul>
 <p>注意：</p>
 <p>即使使用 atomic 避免 Data Race，也不一定能保证复杂业务状态的一致性。</p>
-<h2 id="section-8">1.6 Mutex 死锁</h2>
+<h3 id="section-8">1.6 Mutex 死锁</h3>
 <p>经典案例：</p>
 <pre><code class="language-text">Thread A:
     lock(A)
@@ -249,7 +311,7 @@ Thread B 持有锁 B，等待锁 A
 </ol>
 <hr/>
 <h2 id="section-9">2. ROS 2 Node、Subscription 与 Callback</h2>
-<h2 id="section-10">2.1 Node</h2>
+<h3 id="section-10">2.1 Node</h3>
 <p>Node 是 ROS 2 的逻辑功能组织单元。</p>
 <p>一个 HandNode 可以包含：</p>
 <div class="scroll"><table>
@@ -286,7 +348,7 @@ Thread B 持有锁 B，等待锁 A
 </tr>
 </tbody>
 </table></div>
-<h2 id="section-11">2.2 Subscription 创建</h2>
+<h3 id="section-11">2.2 Subscription 创建</h3>
 <pre><code class="language-cpp">subscription_ =
     this-&gt;create_subscription&lt;nav_msgs::msg::Odometry&gt;(
         "/odom",
@@ -304,7 +366,7 @@ Thread B 持有锁 B，等待锁 A
 <p>重要：</p>
 <p><strong>创建 Subscription 不等于执行 Callback。</strong></p>
 <p>通常需要将 Node 纳入 Executor 管理，并启动 Executor 执行循环。</p>
-<h2 id="section-12">2.3 Subscription 生命周期</h2>
+<h3 id="section-12">2.3 Subscription 生命周期</h3>
 <p>常见写法：</p>
 <pre><code class="language-cpp">rclcpp::Subscription&lt;Msg&gt;::SharedPtr subscription_;
 </code></pre>
@@ -395,7 +457,7 @@ ros2 topic type /odom
 </code></pre>
 <hr/>
 <h2 id="section-14">4. Executor</h2>
-<h2 id="section-15">4.1 Executor 是什么？</h2>
+<h3 id="section-15">4.1 Executor 是什么？</h3>
 <p>Executor 是 ROS 2 的回调调度机制。</p>
 <p>主要负责：</p>
 <ul>
@@ -406,7 +468,7 @@ ros2 topic type /odom
 <li>管理 Callback 的执行线程。</li>
 </ul>
 <p>Executor 调度的是 ROS 2 可执行实体关联的回调，而不是所有普通 C++ 函数。</p>
-<h2 id="section-16">4.2 哪些实体会被 Executor 调度？</h2>
+<h3 id="section-16">4.2 哪些实体会被 Executor 调度？</h3>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -459,7 +521,7 @@ ros2 topic type /odom
 <li><code>publish()</code> 由业务代码直接调用。</li>
 </ul>
 <p>如果 <code>process_image()</code> 耗时 500ms，它仍然会占用当前 Callback 所在线程 500ms。</p>
-<h2 id="section-17">4.3 spin()</h2>
+<h3 id="section-17">4.3 spin()</h3>
 <pre><code class="language-cpp">rclcpp::spin(node);
 </code></pre>
 <p>这是常见的便捷接口，内部使用 SingleThreadedExecutor 管理 Node 并执行。</p>
@@ -499,7 +561,7 @@ executor.spin();
 </tbody>
 </table></div>
 <p><code>add_node()</code> 本身不会启动 Callback 执行。</p>
-<h2 id="section-18">4.4 spin_once()</h2>
+<h3 id="section-18">4.4 spin_once()</h3>
 <pre><code class="language-cpp">executor.spin_once(
     std::chrono::milliseconds(100)
 );
@@ -512,7 +574,7 @@ executor.spin();
 <li>返回调用者。</li>
 </ul>
 <p>100ms 是等待工作的超时时间，不是整个函数执行时间的严格上限；Callback 自身耗时还需要计算在内。</p>
-<h2 id="section-19">4.5 spin_some()</h2>
+<h3 id="section-19">4.5 spin_some()</h3>
 <pre><code class="language-cpp">executor.spin_some();
 </code></pre>
 <p>典型语义：</p>
@@ -524,7 +586,7 @@ executor.spin();
 <p>注意：</p>
 <p><code>spin_some()</code> 不保证清空所有消息缓存，也不保证处理所有未来到达的消息。</p>
 <p>具体执行数量和时间行为需要结合 ROS 2 发行版及 Executor 实现确认。</p>
-<h2 id="section-20">4.6 三者对比</h2>
+<h3 id="section-20">4.6 三者对比</h3>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -559,7 +621,7 @@ executor.spin();
 </ul>
 <hr/>
 <h2 id="section-21">5. Wait Set</h2>
-<h2 id="section-22">5.1 Wait Set 是什么？</h2>
+<h3 id="section-22">5.1 Wait Set 是什么？</h3>
 <p>Wait Set 是 Executor 感知可执行实体就绪状态的重要机制。</p>
 <p>直观理解：</p>
 <pre><code class="language-text">Subscription A：Ready
@@ -576,7 +638,7 @@ Service D：Not Ready
           v
       选择 Callback
 </code></pre>
-<h2 id="section-23">5.2 Wait Set 与消息队列的区别</h2>
+<h3 id="section-23">5.2 Wait Set 与消息队列的区别</h3>
 <p>非常重要：</p>
 <p><strong>Wait Set 不是一个保存所有 ROS 2 消息的统一队列。</strong></p>
 <p>在常见的 DDS 通信路径中：</p>
@@ -610,7 +672,7 @@ Service D：Not Ready
 <p>具体缓存和数据传递机制依赖中间件、QoS 和实现配置。</p>
 <hr/>
 <h2 id="section-24">6. SingleThreadedExecutor 与 MultiThreadedExecutor</h2>
-<h2 id="section-25">6.1 SingleThreadedExecutor</h2>
+<h3 id="section-25">6.1 SingleThreadedExecutor</h3>
 <pre><code class="language-cpp">rclcpp::executors::SingleThreadedExecutor executor;
 
 executor.add_node(node);
@@ -630,7 +692,7 @@ executor.spin();
 </code></pre>
 <p>在这 500ms 内，同一个 Executor 无法使用自己的唯一执行线程执行其他 Callback。</p>
 <p>但消息仍可能在订阅端到达并等待处理。</p>
-<h2 id="section-26">6.2 MultiThreadedExecutor</h2>
+<h3 id="section-26">6.2 MultiThreadedExecutor</h3>
 <pre><code class="language-cpp">rclcpp::executors::MultiThreadedExecutor executor(
     rclcpp::ExecutorOptions(),
     3
@@ -645,7 +707,7 @@ executor.spin();
 <li>允许多个 Callback 获得并发执行机会。</li>
 <li>仍然受到 Callback Group 约束。</li>
 </ul>
-<h2 id="section-27">6.3 重要纠错：一个 Callback 不会自动占用所有线程</h2>
+<h3 id="section-27">6.3 重要纠错：一个 Callback 不会自动占用所有线程</h3>
 <p>假设：</p>
 <ul>
 <li>Camera Callback 执行 500ms。</li>
@@ -659,7 +721,7 @@ Thread 103：空闲
 </code></pre>
 <p>不能因为 Camera Callback 很耗时，就推断另外两个线程也被 Camera 占用。</p>
 <p>如果另外两个线程无法执行其他 Callback，需要继续检查其他工作、Callback Group、线程阻塞和调度条件。</p>
-<h2 id="section-28">6.4 允许并发不等于保证并发</h2>
+<h3 id="section-28">6.4 允许并发不等于保证并发</h3>
 <p>不同 Callback Group + MultiThreadedExecutor：</p>
 <p>意味着具备并发执行条件。</p>
 <p>不代表：</p>
@@ -673,7 +735,7 @@ Thread 103：空闲
 <p>判断实际并发，应该观察 Callback 的开始、结束时间区间是否重叠。</p>
 <hr/>
 <h2 id="section-29">7. Callback Group</h2>
-<h2 id="section-30">7.1 两种类型</h2>
+<h3 id="section-30">7.1 两种类型</h3>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -692,7 +754,7 @@ Thread 103：空闲
 </tr>
 </tbody>
 </table></div>
-<h2 id="section-31">7.2 Mutually Exclusive</h2>
+<h3 id="section-31">7.2 Mutually Exclusive</h3>
 <pre><code class="language-cpp">auto group = this-&gt;create_callback_group(
     rclcpp::CallbackGroupType::MutuallyExclusive
 );
@@ -707,7 +769,7 @@ Motor Callback Ready
 需要等待组内执行权限
 </code></pre>
 <p>不同 Group 之间允许并发。</p>
-<h2 id="section-32">7.3 Reentrant</h2>
+<h3 id="section-32">7.3 Reentrant</h3>
 <pre><code class="language-cpp">auto group = this-&gt;create_callback_group(
     rclcpp::CallbackGroupType::Reentrant
 );
@@ -724,13 +786,13 @@ Thread 2：motor_callback(msg2)
 <li>是否有其他执行约束。</li>
 </ul>
 <p>Reentrant 也不自动保证数据安全。</p>
-<h2 id="section-33">7.4 默认 Callback Group</h2>
+<h3 id="section-33">7.4 默认 Callback Group</h3>
 <p>Node 的默认 Callback Group 通常是 Mutually Exclusive。</p>
 <p>未显式指定 Callback Group 的实体通常进入默认组。</p>
 <p>默认 Group 通常自动加入管理该 Node 的 Executor。</p>
 <p>如果手动创建 Callback Group 并设置不自动加入 Executor，需要显式管理其加入关系。</p>
 <p>Callback Group 应保存为成员变量，保持有效生命周期。</p>
-<h2 id="section-34">7.5 Callback Group 与 Mutex 的区别</h2>
+<h3 id="section-34">7.5 Callback Group 与 Mutex 的区别</h3>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -771,7 +833,7 @@ Thread 2：motor_callback(msg2)
 <p>三者不能互相替代。</p>
 <hr/>
 <h2 id="section-35">8. Service、Client、Server 与 Future</h2>
-<h2 id="section-36">8.1 Topic 与 Service</h2>
+<h3 id="section-36">8.1 Topic 与 Service</h3>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -799,7 +861,7 @@ Thread 2：motor_callback(msg2)
 </tbody>
 </table></div>
 <p>如果任务持续时间较长，需要反馈进度、取消和最终结果，可以考虑 Action。</p>
-<h2 id="section-37">8.2 Client 与 Server</h2>
+<h3 id="section-37">8.2 Client 与 Server</h3>
 <p>Client：</p>
 <ul>
 <li>创建 Request。</li>
@@ -825,7 +887,7 @@ Motor Driver（Server）
         v
 Hand Controller
 </code></pre>
-<h2 id="section-38">8.3 Future</h2>
+<h3 id="section-38">8.3 Future</h3>
 <pre><code class="language-cpp">auto future = client_-&gt;async_send_request(request);
 </code></pre>
 <p>Future 代表未来可能获得的响应结果。</p>
@@ -838,7 +900,7 @@ Hand Controller
 }
 </code></pre>
 <p><code>wait()</code>、<code>get()</code> 在 Future 尚未完成时可能阻塞调用线程。</p>
-<h2 id="section-39">8.4 Service Callback 内同步等待的风险</h2>
+<h3 id="section-39">8.4 Service Callback 内同步等待的风险</h3>
 <pre><code class="language-cpp">void handle_request(...)
 {
     auto future = client_-&gt;async_send_request(request);
@@ -868,7 +930,7 @@ Client Response 需要同一 Group
 </code></pre>
 <p>这可能形成 Callback Group Deadlock。</p>
 <p>即使 Executor 还有空闲线程，也不能绕过同一 Group 的互斥约束。</p>
-<h2 id="section-40">8.5 更推荐的异步方式</h2>
+<h3 id="section-40">8.5 更推荐的异步方式</h3>
 <pre><code class="language-cpp">void handle_request(...)
 {
     client_-&gt;async_send_request(
@@ -901,7 +963,7 @@ Client Response 需要同一 Group
 </ul>
 <hr/>
 <h2 id="section-41">9. Deadlock 与并发问题</h2>
-<h2 id="section-42">9.1 Mutex Deadlock</h2>
+<h3 id="section-42">9.1 Mutex Deadlock</h3>
 <p>资源：Mutex 锁。</p>
 <p>典型场景：</p>
 <pre><code class="language-text">Thread A：持有锁 A，等待锁 B
@@ -914,7 +976,7 @@ Thread B：持有锁 B，等待锁 A
 <li>缩小临界区。</li>
 <li>避免持锁期间执行同步等待。</li>
 </ul>
-<h2 id="section-43">9.2 Callback Group Deadlock</h2>
+<h3 id="section-43">9.2 Callback Group Deadlock</h3>
 <p>资源：Callback Group 执行权限。</p>
 <p>典型场景：</p>
 <pre><code class="language-text">Server Callback
@@ -932,7 +994,7 @@ Client Response 需要同一 Group
 无法执行
 </code></pre>
 <p>不需要显式使用 std::mutex，也可能发生。</p>
-<h2 id="section-44">9.3 三类故障的区别</h2>
+<h3 id="section-44">9.3 三类故障的区别</h3>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -959,7 +1021,7 @@ Client Response 需要同一 Group
 <p>没有使用业务 Mutex，不代表不存在 Callback Group 死锁。</p>
 <hr/>
 <h2 id="section-45">10. ROS 2 工程 Debug 方法</h2>
-<h2 id="section-46">10.1 Callback 日志</h2>
+<h3 id="section-46">10.1 Callback 日志</h3>
 <p>建议记录：</p>
 <ul>
 <li>Callback START。</li>
@@ -979,7 +1041,7 @@ auto duration =
         std::chrono::microseconds
     &gt;(end - start).count();
 </code></pre>
-<h2 id="section-47">10.2 三种典型现象</h2>
+<h3 id="section-47">10.2 三种典型现象</h3>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -1003,12 +1065,12 @@ auto duration =
 </tbody>
 </table></div>
 <p>不能仅凭一种日志现象直接认定根因。</p>
-<h2 id="section-48">10.3 线程信息</h2>
+<h3 id="section-48">10.3 线程信息</h3>
 <pre><code class="language-cpp">std::this_thread::get_id()
 </code></pre>
 <p>用于观察不同 Callback 的线程执行情况。</p>
 <p>线程 ID 不代表 Callback Group 的归属。</p>
-<h2 id="section-49">10.4 GDB 排查</h2>
+<h3 id="section-49">10.4 GDB 排查</h3>
 <pre><code class="language-bash">gdb -p &lt;PID&gt;
 </code></pre>
 <pre><code class="language-gdb">info threads
@@ -1022,7 +1084,7 @@ thread apply all bt
 <li>Callback 业务函数</li>
 <li>不同线程之间的资源等待关系</li>
 </ul>
-<h2 id="section-50">10.5 分层诊断</h2>
+<h3 id="section-50">10.5 分层诊断</h3>
 <p>当 Subscriber 已创建但 Callback 不执行：</p>
 <pre><code class="language-text">1. Node 是否创建？
 2. Subscription 是否有效？

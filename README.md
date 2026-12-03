@@ -8,7 +8,7 @@
 
 ## 整本速查手册
 
-[HTML 手册目录](docs/handbooks/index.html) 汇集 18 本速查。下载仓库后直接打开该文件，可离线检索和打印。
+[HTML 手册目录](docs/handbooks/index.html) 汇集 19 本速查。下载仓库后直接打开该文件，可离线检索和打印。
 
 ## 选读
 
