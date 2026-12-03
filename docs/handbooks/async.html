@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>状态机与异步录制</title><style>
+:root{--ink:#172f3d;--muted:#455f66;--teal:#08655e;--gold:#a45026;--line:#ccd7cf;--paper:#f7f6ef}*{box-sizing:border-box}html{scroll-padding-top:18px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.72 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}a{color:var(--teal);text-underline-offset:4px}header,main,footer{max-width:1180px;margin:auto;padding:16px clamp(18px,4vw,56px)}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}header a{text-decoration:none;font-weight:700}button,input{font:inherit}button{border:1px solid #839990;border-radius:5px;background:transparent;padding:4px 12px;color:var(--ink);cursor:pointer}.hero{background:#153b40;color:#fff;padding:clamp(22px,4vw,44px);border-left:6px solid #e7a16e;margin:16px 0 24px}.hero p{color:#c1ded5;margin:0 0 8px}.hero h1,h2{font-family:"Songti SC","Noto Serif CJK SC",serif}h1{margin:0;font-size:clamp(29px,4.8vw,54px);line-height:1.22}h2{font-size:clamp(23px,3vw,32px);line-height:1.35;border-top:2px solid var(--ink);padding-top:18px;margin-top:34px}h3{line-height:1.4;color:var(--teal)}.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:clamp(20px,4vw,52px)}aside{align-self:start;position:sticky;top:12px;max-height:92vh;overflow:auto;border-left:2px solid var(--line);padding:4px 14px}aside a{display:block;font-size:13px;margin:5px 0;text-decoration:none}article{min-width:0}article>h2:first-child{margin-top:0}pre{padding:14px 16px;background:#19333e;color:#ebf5eb;border-radius:5px;overflow:auto;line-height:1.55}code{font:0.88em/1.55 Menlo,monospace;overflow-wrap:anywhere}pre code{white-space:pre}blockquote,.goal,.callout{margin:14px 0;padding:10px 16px;border-left:3px solid #d78f58;background:#f1eadb}.scroll{overflow:auto;margin:15px 0}table{border-collapse:collapse;width:100%;background:#fffefa;font-size:14px}td,th{padding:9px 12px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#e0eae3}img,svg{max-width:100%;height:auto}article nav{display:none}footer{border-top:1px solid var(--line);margin-top:36px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}.card{display:block;border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:3px;background:#fffefa;padding:18px;text-decoration:none;color:var(--ink)}.card:hover{border-color:var(--teal);background:#eff4ed}.card strong{display:block;line-height:1.4;font-size:19px}.card small,aside b{color:var(--muted)}input{padding:9px 13px;width:min(100%,460px);border:1px solid #869d92;background:#fffefa;border-radius:4px}[hidden]{display:none!important}.flow,.grid,.cols{display:flex;gap:10px;flex-wrap:wrap}.flow>*{flex:1 1 120px}.card p{margin:6px 0}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ac542d}
+@media(max-width:760px){.layout{display:block}aside{position:static;max-height:190px;margin-bottom:20px}article{overflow-wrap:anywhere}.hero{margin-top:8px}td,th{min-width:84px}}
+@media print{header,footer,aside,.tools,.hero p{display:none}.layout{display:block}body,main,.hero{background:white;color:black;padding:0}.hero{border:0}.scroll,pre{overflow:visible}pre{white-space:pre-wrap;color:black;background:#eee}pre code{white-space:pre-wrap}thead{display:table-header-group}tr,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}a{color:inherit}}
+article .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}article .grid>div,article .grid>section{background:#fffefa;padding:12px;border:1px solid var(--line)}.danger,.warning{border-left:4px solid #a45026;background:#fff1df;padding:10px}.tag{font-size:.84em;color:#075e61}.compact li{margin:.1em 0}</style></head><body><header><a href="index.html">← 速查手册书架</a><button onclick="window.print()">打印</button></header><main><div class="hero"><p>W02 · 据课程、运行日志与总结重建，原附件不可访问</p><h1>状态机与异步录制</h1></div><div class="layout"><aside><b>本页目录</b><a href="#section-1">状态与转移条件</a><a href="#section-2">事件与线程分工</a><a href="#section-3">实际运行与区分性用例</a><a href="#section-4">复习要点</a></aside><article><h2 id="section-1">状态与转移条件</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>当前状态</th>
+<th>事件</th>
+<th>条件</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>空闲</td>
+<td>开始</td>
+<td>可接受新任务</td>
+<td>递增任务编号，进入启动中</td>
+</tr>
+<tr>
+<td>启动中</td>
+<td>启动成功</td>
+<td>编号匹配且仍接受结果</td>
+<td>进入录制中</td>
+</tr>
+<tr>
+<td>启动中</td>
+<td>启动失败或超时</td>
+<td>当前启动阶段</td>
+<td>结束本次等待，回到空闲</td>
+</tr>
+<tr>
+<td>录制中</td>
+<td>停止</td>
+<td>当前任务</td>
+<td>进入保存中，发起后台保存</td>
+</tr>
+<tr>
+<td>保存中</td>
+<td>保存成功</td>
+<td>编号匹配</td>
+<td>进入完成</td>
+</tr>
+<tr>
+<td>取消中</td>
+<td>后台终结事件</td>
+<td>属于当前任务且满足题设终结约定</td>
+<td>结束等待，回到空闲</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-2">事件与线程分工</h2>
+<p>后台执行耗时操作并投递事件；主线程取事件、检查类型与编号、提交状态。超时结束主线程的等待，后台可能继续运行。新阶段有独立的截止时间。</p>
+<h2 id="section-3">实际运行与区分性用例</h2>
+<p>在 late 场景中，新任务先成功、旧任务后返回。旧结果到达时状态与编号两项检查均可拒绝它。若要单独验证编号保护，应让旧成功在新任务仍处于启动中时到达。此顺序为课堂推演。</p>
+<h2 id="section-4">复习要点</h2>
+<p><strong>核心概念</strong></p>
+<ul>
+<li>主线程修改状态；后台线程执行耗时工作，并把结果放入队列。</li>
+<li>工作完成、结果入队、主线程处理结果，是三个不同的时刻。</li>
+<li>异步描述结果稍后交付；阻塞描述当前调用是否等待。异步流程中仍可调用阻塞的 <code>get()</code>。</li>
+<li>状态检查防止重复操作；任务编号检查防止旧结果影响新任务。</li>
+<li>超时只代表结束等待；请求取消不代表后台已经停止。</li>
+</ul>
+<p><strong>你的易错点</strong></p>
+<ul>
+<li><code>=</code> 是赋值，<code>==</code> 是比较；使用英文引号和行末冒号。</li>
+<li>后台必须返回自己的 <code>task_id</code>，不能读取可能已更新的 <code>active_id</code>。</li>
+<li>事件“保存成功”对应状态“完成”，名称要保持一致。</li>
+<li>不同阶段需要各自设置截止时间，不能把启动期限直接用于保存。</li>
+<li>“正常完成”不能证明后台响应了取消请求。</li>
+</ul>
+<p><strong>已完成练习</strong></p>
+<ul>
+<li>正常录制与保存：最终完成，启动、保存各一次。</li>
+<li>重复开始与启动失败重试：失败回到空闲，新任务递增编号。</li>
+<li>启动超时与迟到结果：旧任务结果不改变当前任务状态。</li>
+<li>取消竞态预测：能区分取消请求、取消确认和正常完成。</li>
+<li>能解释线程执行顺序的不确定性，以及异步为何不保证实时。</li>
+</ul></article></div></main><footer><a href="index.html">返回全部手册</a></footer></body></html>

@@ -6,6 +6,10 @@
 
 **[专题速查目录 · 31 篇](notes/README.md)**
 
+## 整本速查手册
+
+[HTML 手册目录](docs/handbooks/index.html) 汇集 18 本速查。下载仓库后直接打开该文件，可离线检索和打印。
+
 ## 选读
 
 - [异步结果的任务归属校验](notes/%E4%BB%BB%E5%8A%A1%E7%BC%96%E5%8F%B7%E5%A6%82%E4%BD%95%E6%8C%A1%E4%BD%8F%E8%BF%9F%E5%88%B0%E7%BB%93%E6%9E%9C.md)

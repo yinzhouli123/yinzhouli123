@@ -1,0 +1,175 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EtherCAT + IgH CLI 高密度速查</title><style>
+:root{--ink:#172f3d;--muted:#455f66;--teal:#08655e;--gold:#a45026;--line:#ccd7cf;--paper:#f7f6ef}*{box-sizing:border-box}html{scroll-padding-top:18px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.72 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}a{color:var(--teal);text-underline-offset:4px}header,main,footer{max-width:1180px;margin:auto;padding:16px clamp(18px,4vw,56px)}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}header a{text-decoration:none;font-weight:700}button,input{font:inherit}button{border:1px solid #839990;border-radius:5px;background:transparent;padding:4px 12px;color:var(--ink);cursor:pointer}.hero{background:#153b40;color:#fff;padding:clamp(22px,4vw,44px);border-left:6px solid #e7a16e;margin:16px 0 24px}.hero p{color:#c1ded5;margin:0 0 8px}.hero h1,h2{font-family:"Songti SC","Noto Serif CJK SC",serif}h1{margin:0;font-size:clamp(29px,4.8vw,54px);line-height:1.22}h2{font-size:clamp(23px,3vw,32px);line-height:1.35;border-top:2px solid var(--ink);padding-top:18px;margin-top:34px}h3{line-height:1.4;color:var(--teal)}.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:clamp(20px,4vw,52px)}aside{align-self:start;position:sticky;top:12px;max-height:92vh;overflow:auto;border-left:2px solid var(--line);padding:4px 14px}aside a{display:block;font-size:13px;margin:5px 0;text-decoration:none}article{min-width:0}article>h2:first-child{margin-top:0}pre{padding:14px 16px;background:#19333e;color:#ebf5eb;border-radius:5px;overflow:auto;line-height:1.55}code{font:0.88em/1.55 Menlo,monospace;overflow-wrap:anywhere}pre code{white-space:pre}blockquote,.goal,.callout{margin:14px 0;padding:10px 16px;border-left:3px solid #d78f58;background:#f1eadb}.scroll{overflow:auto;margin:15px 0}table{border-collapse:collapse;width:100%;background:#fffefa;font-size:14px}td,th{padding:9px 12px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#e0eae3}img,svg{max-width:100%;height:auto}article nav{display:none}footer{border-top:1px solid var(--line);margin-top:36px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}.card{display:block;border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:3px;background:#fffefa;padding:18px;text-decoration:none;color:var(--ink)}.card:hover{border-color:var(--teal);background:#eff4ed}.card strong{display:block;line-height:1.4;font-size:19px}.card small,aside b{color:var(--muted)}input{padding:9px 13px;width:min(100%,460px);border:1px solid #869d92;background:#fffefa;border-radius:4px}[hidden]{display:none!important}.flow,.grid,.cols{display:flex;gap:10px;flex-wrap:wrap}.flow>*{flex:1 1 120px}.card p{margin:6px 0}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ac542d}
+@media(max-width:760px){.layout{display:block}aside{position:static;max-height:190px;margin-bottom:20px}article{overflow-wrap:anywhere}.hero{margin-top:8px}td,th{min-width:84px}}
+@media print{header,footer,aside,.tools,.hero p{display:none}.layout{display:block}body,main,.hero{background:white;color:black;padding:0}.hero{border:0}.scroll,pre{overflow:visible}pre{white-space:pre-wrap;color:black;background:#eee}pre code{white-space:pre-wrap}thead{display:table-header-group}tr,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}a{color:inherit}}
+article .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}article .grid>div,article .grid>section{background:#fffefa;padding:12px;border:1px solid var(--line)}.danger,.warning{border-left:4px solid #a45026;background:#fff1df;padding:10px}.tag{font-size:.84em;color:#075e61}.compact li{margin:.1em 0}</style></head><body><header><a href="index.html">← 速查手册书架</a><button onclick="window.print()">打印</button></header><main><div class="hero"><p>ros2-control.zip · 原版内容转排</p><h1>EtherCAT + IgH CLI 高密度速查</h1></div><div class="layout"><aside><b>本页目录</b><a href="#section-1">EtherCAT + IgH CLI：从健康总线到过程数据</a><a href="#normal">正常启动与运行</a><a href="#architecture">从网线到应用数据</a><a href="#esm">EtherCAT State Machine</a><a href="#process">周期过程数据：内容、内存、通道</a><a href="#health">一个健康周期的五个信号</a><a href="#cli">IgH / EtherLab CLI 1.6</a><a href="#workflow">现场只读排查</a></aside><article>
+<p class="muted">高密度速查 · EtherCAT / CoE / CiA 402 / IgH EtherLab 1.6</p>
+<h2 id="section-1">EtherCAT + IgH CLI：从健康总线到过程数据</h2>
+<p class="goal">正常基线：身份与配置匹配，ESM 按序进入 OP，domain WKC 达到期望，Inputs/Outputs 映射正确且按期交换，DC/周期/freshness 合格，驱动状态由新鲜 Statusword 确认。</p>
+<nav><a href="#normal">正常主线</a><a href="#architecture">结构</a><a href="#esm">ESM</a><a href="#process">过程数据</a><a href="#health">健康信号</a><a href="#cli">IgH CLI</a><a href="#workflow">排查流程</a><a href="integrated-control-stack-cheatsheet.html">三模块总图</a></nav>
+<h2 id="normal">正常启动与运行</h2>
+<pre><code>MainDevice link UP → 扫描拓扑/环位置 → 核对 Vendor/Product/Revision/Serial
+→ INIT：基础初始化、读取 SII、配置地址
+→ PRE-OP：Mailbox 可用；CoE SDO 配置 PDO/参数
+→ SAFE-OP：Inputs 可用，Outputs 保持安全
+→ OP：Inputs + Outputs 可周期交换
+→ CiA 402：06 → 07 → 0F，每步等待新鲜 Statusword
+→ 周期：MainDevice 写 Outputs、读 Inputs；WKC/周期/DC/freshness 合格
+→ 通信线程提交完整快照 → hw.read()；hw.write() 交接命令 → 下一周期 Outputs</code></pre>
+<div class="grid">
+<section>
+<h3>健康基线</h3>
+<ul class="compact">
+<li>Link UP；响应从站数量、顺序和身份符合项目清单。</li>
+<li>全部必需从站 ESM 为项目期望，运动时通常为 OP。</li>
+<li>slave configuration 与附着设备匹配；PDO/SDO 配置正确。</li>
+<li>domain Size 与 mapping 一致，WKC 当前值等于期望值。</li>
+<li>周期 deadline、DC deviation、Input age/skew 均在阈值内。</li>
+<li>Statusword/actual 合理；Output command sequence 按期发送。</li>
+</ul>
+</section>
+<section>
+<h3>三套状态不要混</h3>
+<div class="scroll"><table><tbody>
+<tr><th>EtherCAT ESM</th><td>Mailbox/过程数据通信能力</td></tr>
+<tr><th>CiA 402</th><td>驱动功率与运动状态</td></tr>
+<tr><th>ros2_control</th><td>hardware/controller 生命周期</td></tr>
+</tbody></table></div>
+<p><code>ESM OP</code> 不等于 <code>Operation enabled</code>；两者也不等于 hardware <code>ACTIVE</code>。</p>
+</section>
+</div>
+<h2 id="architecture">从网线到应用数据</h2>
+<div class="scroll"><table>
+<thead><tr><th>部件/文件</th><th>在哪里</th><th>作用</th><th>不要混成</th></tr></thead>
+<tbody>
+<tr><td>PHY</td><td>端口物理层</td><td>电/光信号收发</td><td>不是 PDO 解码</td></tr>
+<tr><td>ESC</td><td>SubDevice 通信控制器</td><td>在途处理 EtherCAT、管理本地通信资源</td><td>不是伺服功率级</td></tr>
+<tr><td>DPRAM</td><td>ESC 内/旁</td><td>总线侧与本地应用交换运行时数据</td><td>不是 MainDevice process image</td></tr>
+<tr><td>PDI</td><td>ESC ↔ 本地 CPU/FPGA</td><td>本地应用访问 ESC</td><td>不是以太网端口</td></tr>
+<tr><td>SII</td><td>设备 EEPROM</td><td>身份和启动/通信资料</td><td>不是 ESI XML</td></tr>
+<tr><td>ESI</td><td>MainDevice 侧文件</td><td>设备描述、能力、默认 PDO 等</td><td>文件不证明运行配置已生效</td></tr>
+<tr><td>process image</td><td>MainDevice 内存</td><td>全网逻辑 Inputs/Outputs</td><td>不是单个从站 DPRAM</td></tr>
+</tbody>
+</table></div>
+<h2 id="esm">EtherCAT State Machine</h2>
+<pre><code>正常控制路径：INIT ⇄ PRE-OP ⇄ SAFE-OP ⇄ OP
+
+INIT：    建立基础通信与配置
+PRE-OP：  Mailbox/CoE 配置
+SAFE-OP： 验证 Inputs、同步与安全输出
+OP：      完整 Inputs + Outputs 周期运行
+
+可选 BOOT：通常从 INIT 进入，用于固件下载等，不在普通运动启动路径
+发生状态/配置错误：从站可拒绝升迁或退到较低状态，并设置 AL error/code</code></pre>
+<div class="scroll"><table>
+<thead><tr><th>状态</th><th>值</th><th>Mailbox</th><th>Inputs</th><th>Outputs</th><th>典型工作</th></tr></thead>
+<tbody>
+<tr><td>INIT</td><td><code>0x01</code></td><td>否</td><td>否</td><td>否</td><td>基础初始化、SII/寄存器配置</td></tr>
+<tr><td>BOOT（可选）</td><td><code>0x03</code></td><td>Boot mailbox</td><td>否</td><td>否</td><td>常用于 FoE 固件下载；不是正常控制状态</td></tr>
+<tr><td>PRE-OP</td><td><code>0x02</code></td><td>是</td><td>否</td><td>否</td><td>CoE SDO 配置</td></tr>
+<tr><td>SAFE-OP</td><td><code>0x04</code></td><td>是</td><td>是</td><td>不正常应用运动输出</td><td>验证输入和同步</td></tr>
+<tr><td>OP</td><td><code>0x08</code></td><td>是</td><td>是</td><td>是</td><td>完整周期交换</td></tr>
+</tbody>
+</table></div>
+<p><strong>AL Control</strong>承载 MainDevice 的状态请求；<strong>AL Status</strong>给实际 ESM 与错误标志；<strong>AL Status Code</strong>补充失败原因。命令请求成功返回不能替实际状态确认；它们也都不是 CiA 402 Statusword。</p>
+<div class="scroll"><table>
+<thead><tr><th>典型转换</th><th>MainDevice/从站正在完成</th><th>完成检查</th></tr></thead>
+<tbody>
+<tr><td>INIT → PRE-OP</td><td>配置/启用 mailbox 通道</td><td>实际 AL Status = PRE-OP，无阻塞 AL code</td></tr>
+<tr><td>PRE-OP → SAFE-OP</td><td>配置 SM/FMMU/PDO/DC，开始安全输入交换</td><td>Inputs、同步和配置可用</td></tr>
+<tr><td>SAFE-OP → OP</td><td>允许正常应用 Outputs</td><td>实际 OP、WKC/周期数据符合预期</td></tr>
+<tr><td>OP → SAFE-OP</td><td>停止正常应用运动 Outputs，保留 Inputs</td><td>实际 SAFE-OP；设备输出进入定义的安全行为</td></tr>
+<tr><td>任意降级/ERROR</td><td>配置、同步、watchdog 或应用层条件失败</td><td>AL Status/Code + master 日志；不要只重发 OP</td></tr>
+</tbody>
+</table></div>
+<h2 id="process">周期过程数据：内容、内存、通道</h2>
+<div class="scroll"><table>
+<thead><tr><th>概念</th><th>回答的问题</th></tr></thead>
+<tbody>
+<tr><td>PDO mapping</td><td>周期数据里有哪些对象、顺序和 bit 长度？</td></tr>
+<tr><td>FMMU</td><td>全网逻辑地址怎样映射到从站本地内存？</td></tr>
+<tr><td>SyncManager</td><td>ESC 总线侧与本地应用如何安全协调一段 buffer？</td></tr>
+<tr><td>Domain（IgH）</td><td>应用把哪些周期数据组织成一段 process image？</td></tr>
+</tbody>
+</table></div>
+<pre><code>常见伺服（以实际配置为准）
+SM0：Mailbox MainDevice → SubDevice
+SM1：Mailbox SubDevice → MainDevice
+SM2：Output / RxPDO     MainDevice → SubDevice
+SM3：Input  / TxPDO     SubDevice → MainDevice
+
+LRD：逻辑读   LWR：逻辑写   LRW：逻辑读写</code></pre>
+<p>CoE 的 RxPDO/TxPDO 从从站视角命名；EtherCAT Output/Input 从 MainDevice 视角命名：RxPDO ≈ Output，TxPDO ≈ Input。</p>
+<h3>示例：mapping + 原始字节</h3>
+<pre><code>RxPDO 0x1600: 6040:00/16 Controlword + 607A:00/32 Target position
+Output bytes: 0F 00 E8 03 00 00 → Controlword=0x000F, target=1000
+
+TxPDO 0x1A00: 6041:00/16 Statusword + 6064:00/32 Position actual
+Input bytes:  27 00 20 03 00 00 → Statusword=0x0027, actual=800</code></pre>
+<p>先看 mapping 再解释字节；CoE 多字节过程数据通常低字节在前。对象单位、符号和缩放以驱动手册/配置为准。</p>
+<h2 id="health">一个健康周期的五个信号</h2>
+<div class="scroll"><table>
+<thead><tr><th>信号</th><th>检查什么</th><th>典型异常</th></tr></thead>
+<tbody>
+<tr><td>Frame deadline / period</td><td>周期帧是否按时完成</td><td>超期、jitter</td></tr>
+<tr><td>WKC</td><td>预期 datagram 访问是否贡献计数</td><td><code>17/18</code>：至少部分访问未成功</td></tr>
+<tr><td>ESM / AL status</td><td>从站当前通信状态</td><td>SAFEOP + ERROR、拒绝 OP</td></tr>
+<tr><td>DC deviation</td><td>多设备时钟偏差</td><td>同步误差超限</td></tr>
+<tr><td>Input age / skew</td><td>应用状态是否新鲜、完整、同批次</td><td>撕裂快照、过期反馈</td></tr>
+</tbody>
+</table></div>
+<p>WKC 匹配说明当次访问计数符合配置预期，不解释对象业务值；CRC/PHY 计数上涨提示物理链路迹象，但不能替代 WKC、ESM、DC 或 freshness。</p>
+<h2 id="cli">IgH / EtherLab CLI 1.6</h2>
+<p><strong>全局：</strong><code>-m N</code> 选 master；默认所有 master。多主站现场显式指定。</p>
+<div class="scroll"><table>
+<thead><tr><th>目的</th><th>命令模板</th><th>读法/风险</th></tr></thead>
+<tbody>
+<tr><td>主站概况</td><td><code>ethercat master -m 0</code></td><td>Link、响应从站数、设备</td></tr>
+<tr><td>实际从站</td><td><code>ethercat slaves -m 0 [-v]</code></td><td>绝对环位置、alias:relative、ESM、名称</td></tr>
+<tr><td>应用配置</td><td><code>ethercat config -m 0 [-v]</code></td><td>期望身份、附着位置、PDO/启动 SDO</td></tr>
+<tr><td>周期 domain</td><td><code>ethercat domains -m 0 [-d 0] [-v]</code></td><td>LogBaseAddr、Size、WKC；<code>-v</code> 展开 FMMU/字节</td></tr>
+<tr><td>SM/PDO mapping</td><td><code>ethercat pdos -m 0 -p 4</code></td><td>单从站；SM、PDO assignment、entry</td></tr>
+<tr><td>对象字典说明</td><td><code>ethercat sdos -m 0 -p 4</code></td><td>地址、权限、类型；不是当前值</td></tr>
+<tr><td>读 CoE 对象</td><td><code>ethercat upload -m 0 -p 4 -t uint16 0x6041 0</code></td><td>单从站；只读请求</td></tr>
+<tr><td>CRC/PHY</td><td><code>ethercat crc -m 0</code></td><td>观察；<code>crc reset</code> 会清证据</td></tr>
+<tr><td>读寄存器/SII</td><td><code>reg_read</code> / <code>sii_read</code></td><td>低层只读请求</td></tr>
+<tr><td>写 SDO</td><td><code>ethercat download ...</code></td><td><span class="tag danger">写设备</span></td></tr>
+<tr><td>请求 ESM</td><td><code>ethercat states ... OP</code></td><td><span class="tag danger">改状态</span></td></tr>
+<tr><td>重新扫描</td><td><code>ethercat rescan -m 0</code></td><td><span class="tag danger">扰动主站</span></td></tr>
+<tr><td>写寄存器/SII/alias</td><td><code>reg_write</code>/<code>sii_write</code>/<code>alias</code></td><td><span class="tag danger">高风险</span></td></tr>
+</tbody>
+</table></div>
+<h3>选择器语义</h3>
+<div class="scroll"><table><tbody>
+<tr><th><code>slaves/pdos/upload -p 2</code></th><td>绝对环位置 2</td></tr>
+<tr><th><code>-a 100 -p 1</code></th><td>alias 100 后相对位置 1</td></tr>
+<tr><th><code>-a 100</code></th><td>可能选择 alias 组内多台；遇到新 alias 停止</td></tr>
+<tr><th><code>config -p 2</code></th><td>特别：假定 alias 0，配置相对位置 2</td></tr>
+</tbody></table></div>
+<p><code>upload</code> 要求唯一从站。位置不是永久身份；执行对象访问前核对 Vendor/Product/Revision/Serial。</p>
+<h3>SDO 读取结果</h3>
+<div class="scroll"><table><tbody>
+<tr><th>成功</th><td>本次对象读取完成；只说明本次返回值</td></tr>
+<tr><th>protocol timeout</th><td>未按时完成有效应答；根因待查</td></tr>
+<tr><th>SDO abort</th><td>收到从站明确拒绝；查 abort code、地址、权限</td></tr>
+<tr><th>requires a single slave</th><td>本地选择失败，请求尚未发给某台从站</td></tr>
+</tbody></table></div>
+<h2 id="workflow">现场只读排查</h2>
+<pre><code>1. ethercat master  -m 0      # 链路、响应数
+2. ethercat slaves -m 0      # 拓扑、身份线索、ESM
+3. ethercat domains -m 0     # Size、WKC
+4. ethercat config -m 0 -v   # 应用配置意图与附着设备
+5. ethercat domains -m 0 -d 0 -v  # 参与者、方向、原始字节
+6. ethercat pdos -m 0 -p N         # mapping
+7. ethercat upload -m 0 -p N -t TYPE INDEX SUB  # 单对象确认
+8. ethercat crc -m 0          # 物理错误迹象</code></pre>
+<p>先保存证据，不先执行 <code>states</code>、<code>rescan</code>、<code>download</code>。出现 SAFEOP 与 WKC 不匹配时可优先调查该从站，但不能仅凭同时发生就确定唯一因果。</p>
+<details><summary>自查：这里如果说不清，就提问</summary><ul>
+<li>ESM OP、CiA 402 Operation enabled、hardware ACTIVE 的差别？</li>
+<li>PDO mapping、FMMU、SyncManager、domain 分别回答什么？</li>
+<li>WKC 18/18 能说明什么，Input age 又补充什么？</li>
+<li><code>config -p</code> 为什么和 <code>slaves -p</code> 不同？</li>
+<li>ESI、SII、ESC DPRAM、process image 各在哪里？</li>
+</ul></details>
+<p>主读：<a href="https://www.ethercat.org/en/technology.html">ETG EtherCAT Technology</a> · <a href="https://www.ethercat.org/en/compendium.htm">EtherCAT Compendium</a> · <a href="https://docs.etherlab.org/ethercat/1.6/pdf/ethercat_doc.pdf">IgH Master 1.6</a>。</p>
+</article></div></main><footer><a href="index.html">返回全部手册</a></footer></body></html>

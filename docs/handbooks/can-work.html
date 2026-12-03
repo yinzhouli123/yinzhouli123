@@ -1,0 +1,121 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CANopen 与驱动器速查</title><style>
+:root{--ink:#172f3d;--muted:#455f66;--teal:#08655e;--gold:#a45026;--line:#ccd7cf;--paper:#f7f6ef}*{box-sizing:border-box}html{scroll-padding-top:18px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.72 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}a{color:var(--teal);text-underline-offset:4px}header,main,footer{max-width:1180px;margin:auto;padding:16px clamp(18px,4vw,56px)}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}header a{text-decoration:none;font-weight:700}button,input{font:inherit}button{border:1px solid #839990;border-radius:5px;background:transparent;padding:4px 12px;color:var(--ink);cursor:pointer}.hero{background:#153b40;color:#fff;padding:clamp(22px,4vw,44px);border-left:6px solid #e7a16e;margin:16px 0 24px}.hero p{color:#c1ded5;margin:0 0 8px}.hero h1,h2{font-family:"Songti SC","Noto Serif CJK SC",serif}h1{margin:0;font-size:clamp(29px,4.8vw,54px);line-height:1.22}h2{font-size:clamp(23px,3vw,32px);line-height:1.35;border-top:2px solid var(--ink);padding-top:18px;margin-top:34px}h3{line-height:1.4;color:var(--teal)}.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:clamp(20px,4vw,52px)}aside{align-self:start;position:sticky;top:12px;max-height:92vh;overflow:auto;border-left:2px solid var(--line);padding:4px 14px}aside a{display:block;font-size:13px;margin:5px 0;text-decoration:none}article{min-width:0}article>h2:first-child{margin-top:0}pre{padding:14px 16px;background:#19333e;color:#ebf5eb;border-radius:5px;overflow:auto;line-height:1.55}code{font:0.88em/1.55 Menlo,monospace;overflow-wrap:anywhere}pre code{white-space:pre}blockquote,.goal,.callout{margin:14px 0;padding:10px 16px;border-left:3px solid #d78f58;background:#f1eadb}.scroll{overflow:auto;margin:15px 0}table{border-collapse:collapse;width:100%;background:#fffefa;font-size:14px}td,th{padding:9px 12px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#e0eae3}img,svg{max-width:100%;height:auto}article nav{display:none}footer{border-top:1px solid var(--line);margin-top:36px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}.card{display:block;border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:3px;background:#fffefa;padding:18px;text-decoration:none;color:var(--ink)}.card:hover{border-color:var(--teal);background:#eff4ed}.card strong{display:block;line-height:1.4;font-size:19px}.card small,aside b{color:var(--muted)}input{padding:9px 13px;width:min(100%,460px);border:1px solid #869d92;background:#fffefa;border-radius:4px}[hidden]{display:none!important}.flow,.grid,.cols{display:flex;gap:10px;flex-wrap:wrap}.flow>*{flex:1 1 120px}.card p{margin:6px 0}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ac542d}
+@media(max-width:760px){.layout{display:block}aside{position:static;max-height:190px;margin-bottom:20px}article{overflow-wrap:anywhere}.hero{margin-top:8px}td,th{min-width:84px}}
+@media print{header,footer,aside,.tools,.hero p{display:none}.layout{display:block}body,main,.hero{background:white;color:black;padding:0}.hero{border:0}.scroll,pre{overflow:visible}pre{white-space:pre-wrap;color:black;background:#eee}pre code{white-space:pre-wrap}thead{display:table-header-group}tr,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}a{color:inherit}}
+article .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}article .grid>div,article .grid>section{background:#fffefa;padding:12px;border:1px solid var(--line)}.danger,.warning{border-left:4px solid #a45026;background:#fff1df;padding:10px}.tag{font-size:.84em;color:#075e61}.compact li{margin:.1em 0}</style></head><body><header><a href="index.html">← 速查手册书架</a><button onclick="window.print()">打印</button></header><main><div class="hero"><p>本地知识库 · 独立速查原稿转版</p><h1>CANopen 与驱动器速查</h1></div><div class="layout"><aside><b>本页目录</b><a href="#section-1">通信对象与常用 COB-ID</a><a href="#section-2">CiA 402 状态确认</a><a href="#section-3">模式与常见对象</a></aside><article>
+<p>CANopen CiA 301 管通信与对象字典；CiA 402 管驱动器状态与运行模式。NMT Operational 不等于电机 Operation Enabled。</p>
+<h2 id="section-1">通信对象与常用 COB-ID</h2>
+<p>以下是经典 CANopen 预定义连接集，n 为 Node-ID；设备可能重配 PDO/SDO 的 COB-ID，实际查 EDS 与对象字典。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>功能</th>
+<th>CAN-ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NMT</td>
+<td>0x000</td>
+</tr>
+<tr>
+<td>SYNC</td>
+<td>0x080</td>
+</tr>
+<tr>
+<td>Emergency</td>
+<td>0x080+n</td>
+</tr>
+<tr>
+<td>TPDO1 / RPDO1</td>
+<td>0x180+n / 0x200+n</td>
+</tr>
+<tr>
+<td>TPDO2 / RPDO2</td>
+<td>0x280+n / 0x300+n</td>
+</tr>
+<tr>
+<td>TPDO3 / RPDO3</td>
+<td>0x380+n / 0x400+n</td>
+</tr>
+<tr>
+<td>TPDO4 / RPDO4</td>
+<td>0x480+n / 0x500+n</td>
+</tr>
+<tr>
+<td>SDO 服务端响应 / 客户端请求</td>
+<td>0x580+n / 0x600+n</td>
+</tr>
+<tr>
+<td>Heartbeat</td>
+<td>0x700+n</td>
+</tr>
+</tbody>
+</table></div>
+<p>对象以 Index/Sub-index 寻址。常查：0x1001 错误寄存器、0x1017 心跳周期、0x1018 身份；0x1400/0x1600 起为 RPDO 通信/映射，0x1800/0x1A00 起为 TPDO 通信/映射。具体访问权限、映射能力与可改状态以设备手册为准。</p>
+<p>SDO 做参数与诊断，PDO 交换过程数据。SDO 超时和对象错误码见 <a href="ethercat-work.html">EtherCAT工作速查#SDO 错误码</a>（CoE 共用相应 SDO 语义）。</p>
+<h2 id="section-2">CiA 402 状态确认</h2>
+<p>0x6040 为 Controlword，0x6041 为 Statusword，均为 16 位。下面是常用握手序列，不是全设备统一的停机/复位策略。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>Controlword 示例</th>
+<th>反馈确认</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shutdown</td>
+<td>0x0006</td>
+<td><code>(sw &amp; 0x006F) == 0x0021</code></td>
+</tr>
+<tr>
+<td>Switch On</td>
+<td>0x0007</td>
+<td><code>(sw &amp; 0x006F) == 0x0023</code></td>
+</tr>
+<tr>
+<td>Enable Operation</td>
+<td>0x000F</td>
+<td><code>(sw &amp; 0x006F) == 0x0027</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>每步由状态反馈推进，设置超时并记录原始状态字；不要 sleep 后假设完成。Fault、Fault Reaction Active、Quick Stop 等状态按设备手册的完整掩码解析，不能仅用 bit3 把反应中状态当成可复位状态。</p>
+<p>Controlword bit2 与 Quick Stop、bit7 与 Fault Reset 有关。动作效果受状态、模式、option code 与制动配置影响，Quick Stop 不是独立安全急停。先解决故障原因，确认复位与重新使能条件，不自动反复复位和恢复运动。</p>
+<h2 id="section-3">模式与常见对象</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>模式值</th>
+<th>名称</th>
+<th>主要目标对象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8</td>
+<td>CSP</td>
+<td>0x607A 目标位置</td>
+</tr>
+<tr>
+<td>9</td>
+<td>CSV</td>
+<td>0x60FF 目标速度</td>
+</tr>
+<tr>
+<td>10</td>
+<td>CST</td>
+<td>0x6071 目标力矩</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Homing</td>
+<td>按设备回零参数</td>
+</tr>
+</tbody>
+</table></div>
+<p>0x6060 为请求模式，0x6061 为实际模式；0x6064/0x606C/0x6077 为位置/速度/力矩反馈。单位、缩放、符号、限值和模式支持查驱动器手册。</p>
+<p>Following Error 排查：比对目标与实际位置、首帧初始化、跳变、负载/卡滞、编码器和控制响应。0x6065 是常见误差窗口对象，启用条件和故障动作由设备决定，不能套用“单关节快停→全身快停”作为全部机器人的流程。</p>
+<p>相关工作路径：can、<a href="control-work.html">ros2_control工作速查</a>。本页从原通信/驱动笔记提取，不代替目标驱动器手册和实机验证。</p></article></div></main><footer><a href="index.html">返回全部手册</a></footer></body></html>
