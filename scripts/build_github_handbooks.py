@@ -28,6 +28,8 @@ def render(block):
     if block.name in {"h2", "h3"}:
         anchor = f'<a name="{block["id"]}"></a>\n\n' if block.has_attr("id") else ""
         return anchor + "#" * int(block.name[1]) + " " + block.get_text(" ", strip=True)
+    if block.name == "figure" and block.has_attr("data-image"):
+        return f'![{block.svg["aria-label"]}]({block["data-image"]})'
     if block.name == "pre":
         code = block.get_text().rstrip("\n")
         runs = re.findall(r"`+", code)

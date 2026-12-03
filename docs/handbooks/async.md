@@ -56,6 +56,10 @@ W02 · 据课程、运行日志与总结重建，原附件不可访问
 
 ## 状态与转移条件
 
+
+![正常流程与启动失败分支](figures/recording-transitions.svg)
+
+
 <table>
 <thead>
 <tr>
