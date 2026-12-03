@@ -10,6 +10,7 @@
 
 对照机械臂末端位姿时，先在同一组关节角下比较腕部，再核对腕部到工具点的固定变换。
 
+- [ROS 2 Executor：回调从就绪到执行](docs/articles/callback-ready.md)
 - [反馈快照的一致性、新鲜度与采样同步](docs/articles/feedback-age.md)
 - [控制器切换：接口归属、命令缓冲与硬件反馈](docs/articles/command-handoff.md)
 - [控制循环计时：周期、耗时与启动延迟](docs/articles/cycle-time.md)
