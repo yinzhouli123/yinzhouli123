@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="机器人工程手记：ROS 2 执行模型、控制循环、现场总线与异步状态机的专题笔记、速查手册和可推演练习。">
+<meta name="description" content="机器人工程手记：ROS 2 执行模型、控制循环、现场总线与异步状态机的精选文章、速查手册和可推演练习。">
 <meta name="theme-color" content="#172a3d">
 <title>机器人工程手记 · Robotics Field Notes</title>
 <link rel="stylesheet" href="style.css">
@@ -13,7 +13,7 @@
 <header class="site-header"><div class="wrap">
   <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">∿</span>机器人工程手记</a>
   <nav aria-label="站内导航">
-    <a href="#reading">专题笔记</a><a class="keep" href="handbooks/index.html">速查手册</a><a href="#atlas">知识地图</a><a href="#practice">推演练习</a>
+    <a href="#reading">精选文章</a><a class="keep" href="handbooks/index.html">速查手册</a><a href="#atlas">知识地图</a><a href="#practice">推演练习</a>
   </nav>
 </div></header>
 
@@ -22,13 +22,12 @@
   <div>
     <p class="eyebrow">Robotics Field Notes · ROS 2 / 控制 / 异步系统</p>
     <h1>机器人工程<br><em>学习手记</em></h1>
-    <p class="lede">学一个概念时，先猜它会怎么运行，再沿着执行顺序找出猜错的那一步。这里收录专题笔记、整本速查手册，以及可以反复推演的小练习。</p>
+    <p class="lede">学一个概念时，先猜它会怎么运行，再沿着执行顺序找出猜错的那一步。这里收录精选文章、整本速查手册，以及可以反复推演的小练习。</p>
     <div class="actions">
-      <a class="button" href="#reading">从一道问题读起 <span>↘</span></a>
+      <a class="button" href="#reading">阅读精选文章 <span>↘</span></a>
       <a class="button ghost" href="handbooks/index.html">打开速查手册 <span>→</span></a>
     </div>
     <div class="stats" aria-label="收录规模">
-      <div><b>31</b><span>篇专题笔记</span></div>
       <div><b>19</b><span>本速查手册</span></div>
       <div><b id="statDomains">12</b><span>个知识域</span></div>
       <div><b id="statNodes">93</b><span>个知识点</span></div>
@@ -41,19 +40,13 @@
 </section>
 
 <section class="band" id="reading"><div class="wrap">
-  <div class="section-head"><span class="num">01</span><h2>从一道问题读起</h2><p>每篇笔记从定义和适用条件出发，用例题说明判据，最后留一道自测题。</p></div>
+  <div class="section-head"><span class="num">01</span><h2>精选文章</h2></div>
   <div class="reading-grid">
-    <a href="https://github.com/yinzhouli123/yinzhouli123/blob/main/notes/%E4%BB%BB%E5%8A%A1%E7%BC%96%E5%8F%B7%E5%A6%82%E4%BD%95%E6%8C%A1%E4%BD%8F%E8%BF%9F%E5%88%B0%E7%BB%93%E6%9E%9C.md">
-      <small>状态机 · 异步</small><b>任务编号如何挡住迟到结果</b>
-      <p>两个任务先后进入相同状态时，旧事件也能通过状态检查。编号校验区分它属于哪一次任务。</p><span class="go">阅读笔记 ↗</span></a>
-    <a href="https://github.com/yinzhouli123/yinzhouli123/blob/main/notes/%E4%BB%8E%E5%8F%8D%E9%A6%88%E5%BF%AB%E7%85%A7%E5%88%86%E5%88%AB%E5%88%A4%E6%96%AD%E4%B8%80%E8%87%B4%E3%80%81%E6%96%B0%E9%B2%9C%E5%92%8C%E5%90%8C%E6%AD%A5.md">
-      <small>ros2_control</small><b>从反馈快照分别判断一致、新鲜和同步</b>
-      <p>整批复制解决的是访问安全与一致性，不能消除各关节之间的采样时间差。</p><span class="go">阅读笔记 ↗</span></a>
-    <a href="https://github.com/yinzhouli123/yinzhouli123/blob/main/notes/%E4%B8%80%E6%AC%A1%20action%20chunk%20%E7%9A%84%E4%BD%8D%E5%A7%BF%E9%94%9A%E7%82%B9.md">
-      <small>具身学习</small><b>一次 action chunk 的位姿锚点</b>
-      <p>同一批动作目标相对本次预测时的末端位姿描述；重新预测时，锚点随之更新。</p><span class="go">阅读笔记 ↗</span></a>
+    <a href="handbooks/async.html"><small>异步系统</small><b>状态机与异步录制</b><p>用三组运行记录区分状态守卫与任务编号，再推演取消和成功事件交错的情形。</p><span class="go">阅读全文 →</span></a>
+    <a href="handbooks/executor.html"><small>ROS 2</small><b>ROS 2 Executor 的调度与等待</b><p>从端点就绪追到回调执行，沿 service 等待链判断线程和回调组各自限制了什么。</p><span class="go">阅读全文 →</span></a>
+    <a href="handbooks/ros2-control-source.html"><small>源码精读</small><b>ros2_control 源码导读</b><p>从控制线程沿 read、update、write 进入资源层，在固定版本的源码中定位失败发生的阶段。</p><span class="go">阅读全文 →</span></a>
+    <a href="articles/umi.html"><small>具身学习</small><b>从手持示范到动作序列：UMI 的观测、时间与位姿</b><p>从拿杯子的示范切出一条训练样本，逐项核对观测时刻、未来标签与动作参考系。</p><span class="go">阅读全文 →</span></a>
   </div>
-  <p class="more"><a class="button ghost" href="https://github.com/yinzhouli123/yinzhouli123/blob/main/notes/README.md">全部 31 篇专题笔记 <span>→</span></a></p>
 </div></section>
 
 <section class="band tint" id="handbooks"><div class="wrap">
@@ -134,7 +127,7 @@
 <footer class="site-footer"><div class="wrap">
   <div><b>机器人工程手记</b><p>ROS 2 执行模型、控制循环、现场总线与异步状态机的学习记录。数字与例题只用于说明判据。</p></div>
   <div><h4>阅读</h4><ul>
-    <li><a href="https://github.com/yinzhouli123/yinzhouli123/blob/main/notes/README.md">专题笔记目录</a></li>
+    <li><a href="#reading">精选文章</a></li>
     <li><a href="handbooks/index.html">速查手册书架</a></li>
   </ul></div>
   <div><h4>本页</h4><ul>

@@ -56,7 +56,7 @@ img{max-width:100%;display:block}
 .hero h1 em::after{content:"";position:absolute;left:.05em;right:.1em;bottom:.06em;height:.12em;background:var(--signal);opacity:.55;z-index:-1}
 .lede{margin-top:22px;max-width:30em;color:var(--muted);font-size:17px;line-height:1.85}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:40px;border-top:1px solid var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:40px;border-top:1px solid var(--ink)}
 .stats div{padding:14px 0 0}
 .stats div+div{padding-left:16px;border-left:1px solid var(--rule)}
 .stats b{display:block;font:600 30px/1.1 var(--serif);font-variant-numeric:tabular-nums}
@@ -70,7 +70,7 @@ img{max-width:100%;display:block}
 .band.tint{background:var(--paper-2);border-top-color:var(--rule-2)}
 
 /* reading cards */
-.reading-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-block:1px solid var(--ink)}
+.reading-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border-block:1px solid var(--ink)}
 .reading-grid a{position:relative;display:flex;flex-direction:column;gap:10px;padding:22px 26px 26px 0;text-decoration:none;min-height:190px}
 .reading-grid a+a{padding-left:26px;border-left:1px solid var(--rule)}
 .reading-grid small{font:500 11.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mint-ink)}
@@ -195,3 +195,5 @@ details p{margin-top:8px;color:var(--muted);font-size:14.5px;padding-left:1.6em}
   .section-head .num{grid-row:auto;font-size:40px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+@media(min-width:761px){.reading-grid a:nth-child(3){padding-left:0;border-left:0}.reading-grid a:nth-child(n+3){border-top:1px solid var(--rule)}}
