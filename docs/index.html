@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="一份可以动手推演的机器人工程笔记。探索知识域之间的联系，沿时序图理解异步结果。">
+<title>机器人工程手记</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="topics.js"></script><script defer src="atlas.js"></script>
+</head>
+<body>
+<header><a class="brand" href="#top"><span aria-hidden="true">⌁</span> 机器人工程手记</a><nav aria-label="站内导航"><a href="#atlas">知识地图</a><a href="#timing">时序笔记</a><a href="#clocks">计时练习</a></nav></header>
+<main id="top">
+<section class="intro"><div><h1>机器人工程<br><em>学习手记</em></h1><p>学一个概念时，我喜欢先猜它会怎么运行，再沿着执行顺序找出猜错的那一步。这里留下可以反复推演的问题。</p></div>
+<figure class="loop"><figcaption>一次控制循环</figcaption><ol><li><small>read</small>读取反馈</li><li><small>update</small>计算指令</li><li><small>write</small>写出指令</li></ol><div class="return">↳ 下一周期读取新的反馈 ↵</div></figure></section>
+<section id="atlas"><h2>知识地图</h2><p id="totals"></p><div class="atlasbox"><div><label for="domain">查看知识域</label><select id="domain"></select><p id="description"></p><p class="caption">条形长度表示两个域之间已收录的关联数，合计两个方向。域内关联单独计数。</p></div><div aria-live="polite"><h3 id="chartTitle"></h3><div id="bars"></div><p class="caption" id="within"></p></div></div></section>
+<section id="timing"><h2>一个迟到的“启动成功”</h2><p>假设 A 启动超时后，录制器回到空闲，随即启动任务 B。两个任务后来都发回成功事件。如果只检查当前是不是“启动中”，先到的那条结果会让谁进入录制？</p>
+<fieldset><legend>选择结果到达的顺序</legend><label><input type="radio" name="order" value="new" checked> B 先返回</label><label><input type="radio" name="order" value="old"> A 先返回</label></fieldset>
+<figure class="timing"><figcaption>结果到达后的状态变化 <span>时间 →</span></figcaption><div id="sequence" aria-live="polite"></div></figure>
+<details><summary>再想一步：怎么验证编号检查起了作用？</summary><p>让 A 的旧结果在 B 仍处于“启动中”时到达。此时状态条件成立，任务编号却对不上。检查旧结果处理前后的状态，再让 B 自己的成功事件到达，就能分别观察这两步。</p></details></section>
+<section id="clocks"><h2>一轮只算了 2 ms，为什么还会晚？</h2>
+<p>做个纸上练习。上一轮从 0 ms 开始。这一轮原定在 10 ms 开始，实际到 12 ms 才开始，14 ms 结束。如果给这段代码前后各放一个计时点，会读到哪个数字？</p>
+<figure class="clock-example"><figcaption>两轮循环的时间轴 · 教学示例</figcaption>
+<div class="ruler" aria-hidden="true"><span></span><i></i><b></b></div>
+<ul><li><b>0 ms</b> 上一轮开始</li><li><b>10 ms</b> 预计开始</li><li><b>12 ms</b> 实际开始</li><li><b>14 ms</b> 本轮结束</li></ul></figure>
+<details><summary>我有了判断，看看两个计时点量到了什么</summary><p>代码前后的计时点在 12 和 14 ms，只量到 2 ms 的执行耗时。两轮开始之间隔了 12 ms。这轮比预定时刻晚启动了 2 ms，而计时器恰好在这段等待结束后才开始计时。</p></details>
+<details><summary>换个条件：如果这轮 10 ms 就开始，仍在 14 ms 结束呢？</summary><p>两轮起点现在相隔 10 ms，本轮执行耗时变成 4 ms。终点没动，原因却变了。下次看一条“耗时”日志，先找出来它是哪两个时间戳相减。</p></details></section>
+</main><footer><a href="https://github.com/yinzhouli123/yinzhouli123/blob/main/notes/README.md">阅读全部 31 篇专题笔记</a> <a href="#top">回到页首 ↑</a></footer>
+</body></html>
