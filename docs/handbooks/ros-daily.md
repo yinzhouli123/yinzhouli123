@@ -2,8 +2,6 @@
 
 [手册目录](README.md) · [离线 HTML 文件](ros-daily.html)
 
-知识库转版 · 路径泛化，原稿配图仅本地保留
-
 <details>
 <summary>章节导航</summary>
 
@@ -18,6 +16,7 @@
 - [为什么相对路径危险](#section-9)
 - [DDS、QoS 与同机通信](#section-10)
 - [iceoryx 与同机通信](#section-11)
+- [参考资料](#references)
 
 </details>
 
@@ -41,8 +40,6 @@ ros2 pkg prefix <pkg>
 
 ## Node 形态
 
-<p>〔配图：Node的三种形态，见本地原稿〕</p>
-
 <p>三者本质上是同一个 rclcpp::Node 子类，区别只是谁负责 new 它，它在哪个进程里跑。
 - 用独立Node的场景： 一个独立运行的模块， 模块之间网络通信（比如分布式部署）
 - 用ComposableNode的场景： 需要低延迟的进程内通信，多个相关组件共命运（一起启动、一起销毁），减少运维复杂度</p>
@@ -65,7 +62,7 @@ ros2 pkg prefix <pkg>
 <li>“尚未收到第一帧”应单独记录有效标志，不把初始化为 now 当作收到反馈。</li>
 </ul>
 
-<p>依据：<a href="https://github.com/ros2/rclcpp/blob/5259d17ed00d707010d05bfaf2f3ca30fb178267/rclcpp/include/rclcpp/time.hpp">Jazzy Time 固定源码</a>、<a href="https://github.com/ros2/rclcpp/blob/5259d17ed00d707010d05bfaf2f3ca30fb178267/rclcpp/include/rclcpp/clock.hpp">Clock 声明</a>。</p>
+<p>依据：Jazzy Time 固定源码 [2]、Clock 声明 [3]。</p>
 
 <a name="section-4"></a>
 
@@ -96,8 +93,6 @@ ros2 bag info my_bag/
 ```
 
 <p><code>ros2 bag record -e</code> 使用正则，不是 shell glob；如匹配 /can 开头的话题，使用 <code>-e '^/can.*'</code>。回放控制话题前确认测试对象与输出路径。</p>
-
-<p>Launch 示例见 <a href="ros-launch.md">ros2-launch-速查</a>。</p>
 
 <a name="section-5"></a>
 
@@ -251,7 +246,7 @@ std::ifstream ifs("config/example_config.conf");
 
 ## DDS、QoS 与同机通信
 
-<p>〔配图：常用通信模型，见本地原稿〕
+<p>
 <strong>Cyclone DDS是 ROS 2 的通信中间件——负责 ROS 节点之间的消息传递（topic 发布/订阅、service 调用等）。</strong>
 - rclcpp / rclpy：C++ / Python 客户端库；rcl 是它们下方的公共 C 层
 - rmw(ROS Middleware API): 抽象层
@@ -261,20 +256,10 @@ std::ifstream ifs("config/example_config.conf");
 RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 ```
 
-<p>〔配图：ROS2整体架构，见本地原稿〕
-〔配图：DDS通信模型图，见本地原稿〕</p>
-
-<p>〔配图：QoS策略，见本地原稿〕
-〔配图：DDS对比，见本地原稿〕
-〔配图：DDS选型建议，见本地原稿〕</p>
-
 <p><strong>DDS序列化</strong>
 ROS 2 / DDS 里序列化的意思是：把内存里的消息结构体变成网络传输的字节流，对面收到再还原回来。
 发布节点-&gt; 序列化 -&gt; 字节流 -&gt; 反序列化 -&gt; 消息对象
-〔配图：序列化方式，见本地原稿〕
 DDS 序列化开销：内存拷贝、类型反射、协议膨胀</p>
-
-<p>〔配图：零拷贝与共享内存传输，见本地原稿〕</p>
 
 <p>消息布局与类型扩展规则不能单独保证 memcpy 或零拷贝，需核对 RMW/DDS 版本、类型支持、共享内存与 loaned-message 路径。</p>
 
@@ -284,4 +269,10 @@ DDS 序列化开销：内存拷贝、类型反射、协议膨胀</p>
 
 <p>iceoryx 是共享内存通信项目，不是 ROS 2 默认中间件。同机 ROS 通信是否经过 UDP、是否复制，取决于 RMW 实现和配置；rclcpp intra-process 是同一进程内的另一条机制，不能与跨进程共享内存混称。使用时核对版本与实际数据路径，不以“同机”推断必然零拷贝。</p>
 
-<p>依据：<a href="https://design.ros2.org/articles/intraprocess_communications.html">ROS 2 intra-process 设计</a>。</p>
+<p>依据：ROS 2 intra-process 设计 [4]。</p>
+
+<a name="references"></a>
+
+## 参考资料
+
+<ol><li><a href="https://github.com/ros2/ros2_documentation/blob/jazzy/source/Concepts/Intermediate/About-Quality-of-Service-Settings.rst">ROS 2 Jazzy · Quality of Service settings</a>　history、depth 及端点兼容性</li><li><a href="https://github.com/ros2/rclcpp/blob/5259d17ed00d707010d05bfaf2f3ca30fb178267/rclcpp/include/rclcpp/time.hpp">Jazzy Time 固定源码</a></li><li><a href="https://github.com/ros2/rclcpp/blob/5259d17ed00d707010d05bfaf2f3ca30fb178267/rclcpp/include/rclcpp/clock.hpp">Clock 声明</a></li><li><a href="https://design.ros2.org/articles/intraprocess_communications.html">ROS 2 intra-process 设计</a></li></ol>

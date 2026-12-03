@@ -179,12 +179,12 @@ article nav{display:none}
     <p class="hero-desc">从健康总线、状态机到周期过程数据与 IgH 1.6 只读排查</p>
   </div>
   <div class="layout">
-    <aside><b>本页目录</b><a href="#section-1">EtherCAT + IgH CLI：从健康总线到过程数据</a><a href="#normal">正常启动与运行</a><a href="#architecture">从网线到应用数据</a><a href="#esm">EtherCAT State Machine</a><a href="#process">周期过程数据：内容、内存、通道</a><a href="#health">一个健康周期的五个信号</a><a href="#cli">IgH / EtherLab CLI 1.6</a><a href="#workflow">现场只读排查</a></aside>
+    <aside><b>本页目录</b><a href="#section-1">EtherCAT + IgH CLI：从健康总线到过程数据</a><a href="#normal">正常启动与运行</a><a href="#architecture">从网线到应用数据</a><a href="#esm">EtherCAT State Machine</a><a href="#process">周期过程数据：内容、内存、通道</a><a href="#health">一个健康周期的五个信号</a><a href="#cli">IgH / EtherLab CLI 1.6</a><a href="#workflow">现场只读排查</a><a href="#references">参考资料</a></aside>
     <article>
 <p class="muted">高密度速查 · EtherCAT / CoE / CiA 402 / IgH EtherLab 1.6</p>
 <h2 id="section-1">EtherCAT + IgH CLI：从健康总线到过程数据</h2>
 <p class="goal">正常基线：身份与配置匹配，ESM 按序进入 OP，domain WKC 达到期望，Inputs/Outputs 映射正确且按期交换，DC/周期/freshness 合格，驱动状态由新鲜 Statusword 确认。</p>
-<nav><a href="#normal">正常主线</a><a href="#architecture">结构</a><a href="#esm">ESM</a><a href="#process">过程数据</a><a href="#health">健康信号</a><a href="#cli">IgH CLI</a><a href="#workflow">排查流程</a><a href="integrated-control-stack-cheatsheet.html">三模块总图</a></nav>
+<nav><a href="#normal">正常主线</a><a href="#architecture">结构</a><a href="#esm">ESM</a><a href="#process">过程数据</a><a href="#health">健康信号</a><a href="#cli">IgH CLI</a><a href="#workflow">排查流程</a></nav>
 <h2 id="normal">正常启动与运行</h2>
 <pre><code>MainDevice link UP → 扫描拓扑/环位置 → 核对 Vendor/Product/Revision/Serial
 → INIT：基础初始化、读取 SII、配置地址
@@ -261,10 +261,7 @@ OP：      完整 Inputs + Outputs 周期运行
 </tbody>
 </table></div>
 <h2 id="process">周期过程数据：内容、内存、通道</h2>
-
-<figure data-image="figures/process-image.svg" style="max-width:34rem;margin:1.4rem auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 308" style="display:block;width:100%;height:auto" role="img" aria-label="Domain 组织主站过程映像，FMMU 映射逻辑与本地地址，SyncManager 协调缓冲区访问，PDO mapping 定义字段布局。" font-family="system-ui, sans-serif"><title>一个过程数据字段映射在哪里？</title><defs><marker id="process-image-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#37796b"/></marker></defs><rect x="0" y="0" width="430" height="308" rx="7" fill="#f5f6ef"/><text x="18" y="34" font-size="20" font-weight="650" text-anchor="start" fill="#173c40">一个过程数据字段映射在哪里？</text><rect x="18" y="62" width="394" height="60" rx="7" fill="#d5e9dd"/><text x="32" y="87" font-size="16" font-weight="650" text-anchor="start" fill="#173c40">主站 · Domain</text><text x="32" y="108" font-size="14" font-weight="400" text-anchor="start" fill="#173c40">应用访问 process image 中已注册的数据。</text><path d="M85 122v61" fill="none" stroke="#37796b" stroke-width="2" marker-end="url(#process-image-tip)"/><text x="101" y="151" font-size="15" font-weight="650" text-anchor="start" fill="#173c40">FMMU：逻辑地址 ↔ 从站本地地址</text><rect x="18" y="185" width="394" height="70" rx="7" fill="#e0e7de"/><text x="32" y="212" font-size="16" font-weight="650" text-anchor="start" fill="#173c40">从站 · SyncManager</text><text x="32" y="237" font-size="14" font-weight="400" text-anchor="start" fill="#173c40">协调 ESC 与本地应用对缓冲区的访问。</text><text x="18" y="287" font-size="15" font-weight="400" text-anchor="start" fill="#173c40">PDO mapping 定义数据内容、排列和位宽。</text></svg></figure>
-
-
+<figure data-image="figures/process-image.svg" style="max-width:34rem;margin:1.4rem auto"><svg aria-label="Domain 组织主站过程映像，FMMU 映射逻辑与本地地址，SyncManager 协调缓冲区访问，PDO mapping 定义字段布局。" font-family="system-ui, sans-serif" role="img" style="display:block;width:100%;height:auto" viewbox="0 0 430 308" xmlns="http://www.w3.org/2000/svg"><title>一个过程数据字段映射在哪里？</title><defs><marker id="process-image-tip" markerheight="5" markerwidth="5" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#37796b"></path></marker></defs><rect fill="#f5f6ef" height="308" rx="7" width="430" x="0" y="0"></rect><text fill="#173c40" font-size="20" font-weight="650" text-anchor="start" x="18" y="34">一个过程数据字段映射在哪里？</text><rect fill="#d5e9dd" height="60" rx="7" width="394" x="18" y="62"></rect><text fill="#173c40" font-size="16" font-weight="650" text-anchor="start" x="32" y="87">主站 · Domain</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="start" x="32" y="108">应用访问 process image 中已注册的数据。</text><path d="M85 122v61" fill="none" marker-end="url(#process-image-tip)" stroke="#37796b" stroke-width="2"></path><text fill="#173c40" font-size="15" font-weight="650" text-anchor="start" x="101" y="151">FMMU：逻辑地址 ↔ 从站本地地址</text><rect fill="#e0e7de" height="70" rx="7" width="394" x="18" y="185"></rect><text fill="#173c40" font-size="16" font-weight="650" text-anchor="start" x="32" y="212">从站 · SyncManager</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="start" x="32" y="237">协调 ESC 与本地应用对缓冲区的访问。</text><text fill="#173c40" font-size="15" font-weight="400" text-anchor="start" x="18" y="287">PDO mapping 定义数据内容、排列和位宽。</text></svg></figure>
 <div class="scroll"><table>
 <thead><tr><th>概念</th><th>回答的问题</th></tr></thead>
 <tbody>
@@ -314,7 +311,7 @@ Input bytes:  27 00 20 03 00 00 → Statusword=0x0027, actual=800</code></pre>
 <td>正常过程数据输出；不等于驱动器已使能</td>
 </tr>
 </tbody>
-</table></div><p>FMMU 管逻辑地址映射；SyncManager 管 EtherCAT 与设备应用侧的数据交接。CoE 常见 0x1600/0x1A00 为 PDO mapping，0x1C12/0x1C13 为 PDO assignment。是否支持动态修改、修改顺序和允许状态，查 ESI 与设备手册。</p><p>依据：<a href="https://infosys.beckhoff.com/content/1033/el2535/1036980875.html">Beckhoff 从站状态机</a>。</p>
+</table></div><p>FMMU 管逻辑地址映射；SyncManager 管 EtherCAT 与设备应用侧的数据交接。CoE 常见 0x1600/0x1A00 为 PDO mapping，0x1C12/0x1C13 为 PDO assignment。是否支持动态修改、修改顺序和允许状态，查 ESI 与设备手册。</p><p>依据：Beckhoff 从站状态机 [2]。</p>
 <h2 id="health">一个健康周期的五个信号</h2>
 <div class="scroll"><table>
 <thead><tr><th>信号</th><th>检查什么</th><th>典型异常</th></tr></thead>
@@ -331,8 +328,8 @@ Input bytes:  27 00 20 03 00 00 → Statusword=0x0027, actual=800</code></pre>
 <li>0 或偏小：地址、映射、SM/FMMU、设备状态、链路/掉电。</li>
 <li>波动：结合错误计数、帧时间、线缆与主站周期排查。</li>
 <li>正常但数据错：继续核对映射语义、长度、字节序与设备数据有效位。</li>
-</ul><p>依据：<a href="https://infosys.beckhoff.com/content/1033/tc3_io_intro/1446515467.html">Beckhoff 命令与 WKC</a>。</p>
-<h3>工程速查 · DC 与时序</h3><p>核对参考时钟是否支持 DC，SYNC0/SYNC1 周期、相位和输出数据到达窗口是否与驱动配置一致。硬件时间分辨率不等于整机同步误差；控制更新率与 SYNC0 可存在设备支持的多速率关系，不强制一比一。</p><p>周期抖动、DC 时钟误差、命令年龄分别测量。cyclictest 只覆盖主机唤醒延迟，不代替 DC 诊断。SM watchdog 报警时先查帧到达与负载，不直接延长 timeout 掩盖问题。</p><p>依据：<a href="https://infosys.beckhoff.com/content/1033/ethercatsystem/2469102219.html">Beckhoff DC</a>。主机侧见 <a href="rt-linux.html">实时Linux工作速查</a>。</p>
+</ul><p>依据：Beckhoff 命令与 WKC [3]。</p>
+<h3>工程速查 · DC 与时序</h3><p>核对参考时钟是否支持 DC，SYNC0/SYNC1 周期、相位和输出数据到达窗口是否与驱动配置一致。硬件时间分辨率不等于整机同步误差；控制更新率与 SYNC0 可存在设备支持的多速率关系，不强制一比一。</p><p>周期抖动、DC 时钟误差、命令年龄分别测量。cyclictest 只覆盖主机唤醒延迟，不代替 DC 诊断。SM watchdog 报警时先查帧到达与负载，不直接延长 timeout 掩盖问题。</p><p>依据： Beckhoff DC [4] 。</p>
 <h2 id="cli">IgH / EtherLab CLI 1.6</h2>
 <p><strong>全局：</strong><code>-m N</code> 选 master；默认所有 master。多主站现场显式指定。</p>
 <div class="scroll"><table>
@@ -409,7 +406,7 @@ Input bytes:  27 00 20 03 00 00 → Statusword=0x0027, actual=800</code></pre>
 <td>当前设备状态不允许</td>
 </tr>
 </tbody>
-</table></div><p>SDO 参数流程放在非实时配置路径，遵守主站库的通道串行与超时约束。不同从站是否可并行取决于实现。</p><p>依据：<a href="https://software-dl.ti.com/processor-industrial-sw/esd/ind_comms_sdk/am243x/09_00_00_03/docs/am243x/ethercat_slave/group___s_d_o_abort.html">TI SDO Abort Codes</a>。</p>
+</table></div><p>SDO 参数流程放在非实时配置路径，遵守主站库的通道串行与超时约束。不同从站是否可并行取决于实现。</p><p>依据：TI SDO Abort Codes [5]。</p>
 <h2 id="workflow">现场只读排查</h2>
 <pre><code>1. ethercat master  -m 0      # 链路、响应数
 2. ethercat slaves -m 0      # 拓扑、身份线索、ESM
@@ -427,21 +424,21 @@ Input bytes:  27 00 20 03 00 00 → Statusword=0x0027, actual=800</code></pre>
 <li><code>config -p</code> 为什么和 <code>slaves -p</code> 不同？</li>
 <li>ESI、SII、ESC DPRAM、process image 各在哪里？</li>
 </ul></details>
-<p>主读：<a href="https://www.ethercat.org/en/technology.html">ETG EtherCAT Technology</a> · <a href="https://www.ethercat.org/en/compendium.htm">EtherCAT Compendium</a> · <a href="https://docs.etherlab.org/ethercat/1.6/pdf/ethercat_doc.pdf">IgH Master 1.6</a>。</p>
-<h3>工程速查 · 排查顺序</h3><p>核对基线：2026-11-19 的 Beckhoff 官方资料与原学习笔记；不是特定主站/驱动的实机验收记录。</p><ol>
+
+<h3>工程速查 · 排查顺序</h3><p>适用范围：以下判据用于核对主站与从站的协议状态。实际驱动器的映射与同步参数应对照 ESI 和设备手册确认。</p><ol>
 <li>物理链路：供电、网口 link、线缆、从站顺序，核对 Vendor ID / Product Code / Revision 与 ESI。</li>
 <li>主站帧收发：Wireshark 用 <code>ecat</code> 或 <code>eth.type == 0x88a4</code>；IgH 可用 <code>ethercat slaves</code>（其他主站用自身工具）。</li>
 <li>从站状态与 AL Status Code：定位卡在什么转换，再查 SM、FMMU、PDO 和 DC 配置。</li>
 <li>比对预期/实际 WKC，检查过程映像的长度、偏移、字节序、单位和数据新鲜度。</li>
-<li>总线 OP 后仍需确认驱动 CiA 402 状态、模式反馈与初始目标，见 <a href="canopen-canutils-cheatsheet.html#ids">CANopen与驱动器速查</a>。</li>
+<li>总线 OP 后仍需确认驱动 CiA 402 状态、模式反馈与初始目标。</li>
 </ol>
-</article>
+<h2 id="references">参考资料</h2><ol><li><a href="https://docs.etherlab.org/ethercat/1.6/pdf/ethercat_doc.pdf">IgH EtherCAT Master 1.6 · Manual</a>　过程数据域、主站工具与诊断</li><li><a href="https://infosys.beckhoff.com/content/1033/el2535/1036980875.html">Beckhoff 从站状态机</a></li><li><a href="https://infosys.beckhoff.com/content/1033/tc3_io_intro/1446515467.html">Beckhoff 命令与 WKC</a></li><li><a href="https://infosys.beckhoff.com/content/1033/ethercatsystem/2469102219.html">Beckhoff DC</a></li><li><a href="https://software-dl.ti.com/processor-industrial-sw/esd/ind_comms_sdk/am243x/09_00_00_03/docs/am243x/ethercat_slave/group___s_d_o_abort.html">TI SDO Abort Codes</a></li></ol></article>
   </div>
 </main>
 
 <footer class="hb-foot"><div>
   <nav class="pager" aria-label="相邻手册"><a class="next" href="canopen-canutils-cheatsheet.html"><small>下一本 →</small><b>CANopen + can-utils 高密度速查</b></a></nav>
-  <p class="source"><span>SOURCE</span>ros2-control.zip · 原版内容转排</p>
+
 </div></footer>
 <script>
 (()=>{

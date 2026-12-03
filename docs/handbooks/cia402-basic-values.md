@@ -2,16 +2,15 @@
 
 [手册目录](README.md) · [离线 HTML 文件](cia402-basic-values.html)
 
-ros2-control.zip · 原版内容转排
-
 <details>
 <summary>章节导航</summary>
 
-- [CiA 402 当前阶段基本值](#section-1)
+- [CiA 402 常用基本值](#section-1)
 - [两个连续对象](#section-2)
 - [正向使能：6 → 7 → F](#section-3)
 - [逐步回滚：7 → 6 → 0](#section-4)
 - [Statusword 状态解码](#section-5)
+- [参考资料](#references)
 
 </details>
 
@@ -19,7 +18,7 @@ ros2-control.zip · 原版内容转排
 
 <a name="section-1"></a>
 
-## CiA 402 当前阶段基本值
+## CiA 402 常用基本值
 
 <p class="goal">这是一张工作速查表，不是一次性背诵任务。基本值来自 controlword 的状态机位；实际项目仍以驱动器手册为准。</p>
 
@@ -95,4 +94,10 @@ ros2-control.zip · 原版内容转排
 
 <p>课程：用掩码解码 statusword（原课程延伸阅读） · 通信词汇表（原课程延伸阅读）</p>
 
-<p>来源：<a href="https://www.can-cia.org/can-knowledge/cia-402-series-canopen-device-profile-for-drives-and-motion-control">CiA 402 官方简介</a>；公开位表对照 <a href="https://doc.synapticon.com/circulo/system_integration/status_and_controlword.html">Synapticon Controlword</a> 与 <a href="https://doc.synapticon.com/circulo/sw5.6/objects_html/6xxx/6041.html">Synapticon Statusword</a>。</p>
+<p>来源：CiA 402 官方简介 [1]；公开位表对照 Synapticon Controlword [2] 与 Synapticon Statusword [3]。</p>
+
+<a name="references"></a>
+
+## 参考资料
+
+<ol><li><a href="https://www.can-cia.org/can-knowledge/cia-402-series-canopen-device-profile-for-drives-and-motion-control">CiA 402 官方简介</a></li><li><a href="https://doc.synapticon.com/circulo/system_integration/status_and_controlword.html">Synapticon Controlword</a></li><li><a href="https://doc.synapticon.com/circulo/sw5.6/objects_html/6xxx/6041.html">Synapticon Statusword</a></li></ol>

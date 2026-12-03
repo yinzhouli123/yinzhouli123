@@ -2,8 +2,6 @@
 
 [手册目录](README.md) · [离线 HTML 文件](gitlab-ci.html)
 
-W15 · 据综合课程重建，原附件不可访问
-
 <details>
 <summary>章节导航</summary>
 
@@ -15,6 +13,7 @@ W15 · 据综合课程重建，原附件不可访问
 - [检查命令](#section-6)
 - [多架构镜像与模拟执行](#section-7)
 - [交叉编译的角色](#section-8)
+- [参考资料](#references)
 
 </details>
 
@@ -63,9 +62,7 @@ W15 · 据综合课程重建，原附件不可访问
 
 ## 最小依赖示例
 
-
 ![test_core 通过 needs 依赖 build_core，并下载其 build/ 产物供 ctest 使用。](figures/ci-artifacts.svg)
-
 
 ```yaml
 stages: [build, test]
@@ -164,3 +161,9 @@ file PATH_TO_BINARY
 </table>
 
 <p>在 Runner 上测试通过，只证明该次测试所在的执行环境。验收目标平台时，还需记录选择的镜像平台、目标程序架构及目标端运行结果。</p>
+
+<a name="references"></a>
+
+## 参考资料
+
+<ol><li><a href="https://docs.gitlab.com/ci/yaml/">GitLab · CI/CD YAML syntax</a>　job 依赖、产物传递与 tags 配置</li><li><a href="https://docs.gitlab.com/ci/runners/">GitLab · Runners</a>　执行器、Runner 类型与调度条件</li></ol>

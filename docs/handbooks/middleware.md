@@ -2,8 +2,6 @@
 
 [手册目录](README.md) · [离线 HTML 文件](middleware.html)
 
-W09 · 据课程总复习重整，原附件不可访问
-
 <details>
 <summary>章节导航</summary>
 
@@ -21,22 +19,21 @@ W09 · 据课程总复习重整，原附件不可访问
 - [五、RMW、Fast DDS、Cyclone DDS 与 Zenoh](#section-12)
 - [1. 常见通信路径](#section-13)
 - [2. 什么情况下考虑 Zenoh？](#section-14)
-- [六、从 /cmd_vel 到电机：完整工程链路](#section-15)
+- [六、从/cmd_vel到电机：完整工程链路](#section-15)
 - [分层证据与诊断边界](#section-16)
 - [七、常用命令速查表](#section-17)
 - [1. ROS 2 通信观察](#section-18)
 - [2. 环境和网络](#section-19)
-- [3. ros2_control 排查](#section-20)
+- [3.ros2_control排查](#section-20)
 - [八、分层诊断流程](#section-21)
 - [九、概念对照](#section-22)
+- [参考资料](#references)
 
 </details>
 
 <a name="section-1"></a>
 
 ## 一、通信与控制的分层
-
-配套速查：[控制器读到了一批完整反馈，为什么还可能是旧的？](../articles/feedback-age.md)
 
 <p>ROS 2 中间件学习最重要的不是背诵某个 API，而是理解：<strong>发现到对方、建立兼容通信、传递数据、执行控制，是不同的环节。一个环节成功，不代表后面的环节也成功。</strong></p>
 
@@ -208,8 +205,7 @@ rmw_zenoh_cpp
 
 ## 2. 为什么节点能发现，却收不到消息？
 
-**模拟排障：控制器输入话题**　W09 第 5760–5885 行的演练中，遥控端发布 /cmd_vel，已激活的控制器订阅 /diff_drive_controller/cmd_vel。后一个话题有一个订阅端、零个发布端。先核对完整名称、重映射和类型，再查看 offered/requested QoS。另一个终端能 echo 到 /cmd_vel，只证明那个终端收到了样本。
-
+<p><strong>模拟排障：控制器输入话题</strong>　在此模拟场景中，遥控端发布 /cmd_vel，已激活的控制器订阅 /diff_drive_controller/cmd_vel。后一个话题有一个订阅端、零个发布端。先核对完整名称、重映射和类型，再查看 offered/requested QoS。另一个终端能 echo 到 /cmd_vel，只证明那个终端收到了样本。</p>
 
 <p>至少有四类可能性：</p>
 
@@ -222,7 +218,7 @@ rmw_zenoh_cpp
 
 <p>Discovery 与数据传输有关联，但不应该简单地认为它们是同一条数据流、使用完全相同的网络路径。</p>
 
-### 补充判据 · 消息传输、QoS 与数据时间（W13，第 6313–6349 行）
+### 补充判据 · 消息传输、QoS 与数据时间
 
 <h4>3. 三种时间不要混淆</h4>
 
@@ -754,3 +750,9 @@ ros2 control list_hardware_interfaces
 </tr>
 </tbody>
 </table>
+
+<a name="references"></a>
+
+## 参考资料
+
+<ol><li><a href="https://github.com/ros2/ros2_documentation/blob/jazzy/source/Concepts/Intermediate/About-Quality-of-Service-Settings.rst">ROS 2 Jazzy · Quality of Service settings</a>　history、depth 及端点兼容性</li><li><a href="https://github.com/ros2/rmw_zenoh/blob/rolling/docs/design.md">rmw_zenoh · Design</a>　基于 Zenoh 的 RMW 实现与发现机制</li></ol>

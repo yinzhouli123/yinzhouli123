@@ -2,8 +2,6 @@
 
 [手册目录](README.md) · [离线 HTML 文件](integrated-control-stack-cheatsheet.html)
 
-ros2-control.zip · 原版内容转排
-
 <details>
 <summary>章节导航</summary>
 
@@ -17,6 +15,7 @@ ros2-control.zip · 原版内容转排
 - [现象 → 最小安全定位](#diagnose)
 - [现场观察顺序：先正常基线，再找差异](#section-9)
 - [基本原则与查表参数](#memory)
+- [参考资料](#references)
 
 </details>
 
@@ -94,8 +93,6 @@ Hardware:     UNCONFIGURED ⇄ INACTIVE ⇄ ACTIVE ; error失败 → FINALIZED
 Controller:   UNCONFIGURED ⇄ INACTIVE ⇄ ACTIVE
 ```
 
-<p>详细状态与值：<a href="canopen-canutils-cheatsheet.md#nmt">NMT</a> · <a href="canopen-canutils-cheatsheet.md#cia402">CiA 402</a> · <a href="ethercat-igh-cheatsheet.md#esm">ESM</a> · <a href="ros2-control-jazzy-cheatsheet.md#lifecycle">ros2_control lifecycle</a>。</p>
-
 <a name="startup"></a>
 
 ## 健康启动：三层证据逐步建立
@@ -116,9 +113,7 @@ Controller:   UNCONFIGURED ⇄ INACTIVE ⇄ ACTIVE
 
 ## 健康控制周期：不同频率也能正常协作
 
-
 ![在同相位的教学示例中，通信每毫秒运行一次，控制每两毫秒读取最新合格快照。](figures/two-rates.svg)
-
 
 ```
 示例：EtherCAT/CANopen 通信 1000 Hz，controller_manager 500 Hz
@@ -262,4 +257,8 @@ FINALIZED ≠ 零速 ≠ 抱闸 ≠ 电源隔离
 
 </details>
 
-<p><a href="canopen-canutils-cheatsheet.md">CANopen + can-utils</a> · <a href="ethercat-igh-cheatsheet.md">EtherCAT + IgH</a> · <a href="ros2-control-jazzy-cheatsheet.md">ROS 2 Jazzy ros2_control</a> · <a href="cia402-basic-values.md">CiA 402 值表</a></p>
+<a name="references"></a>
+
+## 参考资料
+
+<ol><li><a href="https://docs.etherlab.org/ethercat/1.6/pdf/ethercat_doc.pdf">IgH EtherCAT Master 1.6 · Manual</a>　过程数据域、主站工具与诊断</li><li><a href="https://www.can-cia.org/can-knowledge/canopen">CAN in Automation · CANopen</a>　CANopen 对象字典、通信服务与设备规范</li><li><a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/ros2_control_node.cpp">ros2_control · ros2_control_node.cpp</a>　周期起点、measured_period 与 read/update/write 调用顺序</li></ol>

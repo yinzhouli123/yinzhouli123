@@ -179,12 +179,12 @@ article nav{display:none}
     <p class="hero-desc">NMT 状态机、对象字典、PDO/SDO 字节与 SocketCAN 诊断顺序</p>
   </div>
   <div class="layout">
-    <aside><b>本页目录</b><a href="#section-1">CANopen + can-utils：从正常运行看整张图</a><a href="#normal">正常启动与运行</a><a href="#nmt">CANopen NMT 状态机</a><a href="#objects">对象字典与通信对象</a><a href="#ids">默认 connection set（Node-ID = N）</a><a href="#section-6">Heartbeat / NMT 值</a><a href="#section-7">SDO expedited 命令字节</a><a href="#cia402">CiA 402 常用对象与状态</a><a href="#tools">SocketCAN / can-utils 命令</a><a href="#diagnose">正常基线与诊断顺序</a></aside>
+    <aside><b>本页目录</b><a href="#section-1">CANopen + can-utils：从正常运行看整张图</a><a href="#normal">正常启动与运行</a><a href="#nmt">CANopen NMT 状态机</a><a href="#objects">对象字典与通信对象</a><a href="#ids">默认 connection set（Node-ID = N）</a><a href="#section-6">Heartbeat / NMT 值</a><a href="#section-7">SDO expedited 命令字节</a><a href="#cia402">CiA 402 常用对象与状态</a><a href="#tools">SocketCAN / can-utils 命令</a><a href="#diagnose">正常基线与诊断顺序</a><a href="#references">参考资料</a></aside>
     <article>
 <p class="muted">高密度速查 · CAN / CANopen / CiA 402 / SocketCAN / can-utils</p>
 <h2 id="section-1">CANopen + can-utils：从正常运行看整张图</h2>
 <p class="goal">先认出健康主线，再定位偏离。常量和命令用于查阅，不要求一次背完；具体 COB-ID、PDO mapping、bit rate 与对象权限以项目 DCF/EDS/驱动手册为准。</p>
-<nav><a href="#normal">正常主线</a><a href="#nmt">NMT 状态机</a><a href="#objects">对象与消息</a><a href="#ids">默认 CAN-ID</a><a href="#cia402">CiA 402</a><a href="#tools">can-utils</a><a href="#diagnose">诊断顺序</a><a href="integrated-control-stack-cheatsheet.html">三模块总图</a></nav>
+<nav><a href="#normal">正常主线</a><a href="#nmt">NMT 状态机</a><a href="#objects">对象与消息</a><a href="#ids">默认 CAN-ID</a><a href="#cia402">CiA 402</a><a href="#tools">can-utils</a><a href="#diagnose">诊断顺序</a></nav>
 <h2 id="normal">正常启动与运行</h2>
 <pre><code>上电 → Boot-up (0x700 + node-ID, data 00)
 → NMT Pre-operational：SDO 可用，PDO 不运行
@@ -337,7 +337,7 @@ Reset communication 82 → 重置通信部分并重新初始化
 <td>0x700+n</td>
 </tr>
 </tbody>
-</table></div><p>对象以 Index/Sub-index 寻址。常查：0x1001 错误寄存器、0x1017 心跳周期、0x1018 身份；0x1400/0x1600 起为 RPDO 通信/映射，0x1800/0x1A00 起为 TPDO 通信/映射。具体访问权限、映射能力与可改状态以设备手册为准。</p><p>SDO 做参数与诊断，PDO 交换过程数据。SDO 超时和对象错误码见 <a href="ethercat-igh-cheatsheet.html#workflow">EtherCAT工作速查#SDO 错误码</a>（CoE 共用相应 SDO 语义）。</p>
+</table></div><p>对象以 Index/Sub-index 寻址。常查：0x1001 错误寄存器、0x1017 心跳周期、0x1018 身份；0x1400/0x1600 起为 RPDO 通信/映射，0x1800/0x1A00 起为 TPDO 通信/映射。具体访问权限、映射能力与可改状态以设备手册为准。</p><p>SDO 用于参数访问与诊断，PDO 用于交换周期数据。超时先检查响应是否到达；收到 abort 响应时，按设备手册解释返回的错误码。</p>
 <h2 id="section-6">Heartbeat / NMT 值</h2>
 <div class="scroll"><table><tbody>
 <tr><th><code>00</code></th><td>Boot-up，随后进入 Pre-operational</td></tr>
@@ -408,7 +408,7 @@ Quick stop 请求/条件可进入 Quick stop active；路径以设备与选项�
 <tr><td><code>0x6064</code></td><td>Position actual value</td><td>通常 int32；检查单位与缩放</td></tr>
 </tbody>
 </table></div>
-<p>完整状态掩码见 <a href="cia402-basic-values.html">CiA 402 基本值速查</a>。Controlword 已发送不等于状态已转换；必须等待来自正确轴的新鲜 Statusword。</p>
+<p>用适用于该状态的掩码解析 Statusword；每次转换都应等待正确轴返回新鲜状态字。仅发送 Controlword 不足以确认状态已转换。</p>
 <h3>工程速查 · CiA 402 状态确认</h3><p>0x6040 为 Controlword，0x6041 为 Statusword，均为 16 位。下面是常用握手序列，不是全设备统一的停机/复位策略。</p><div class="scroll"><table>
 <thead>
 <tr>
@@ -477,7 +477,7 @@ Quick stop 请求/条件可进入 Quick stop active；路径以设备与选项�
 <li>SDO timeout 与 abort 的证据差别是什么？</li>
 <li>ERROR-ACTIVE、bus-off、EMCY 分别属于哪一层？</li>
 </ul></details>
-<p>主读：<a href="https://www.can-cia.org/can-knowledge/canopen">CiA CANopen</a> · <a href="https://www.can-cia.org/can-knowledge/network-management">CiA NMT</a> · <a href="https://www.can-cia.org/can-knowledge/error-control-protocols">CiA error control</a> · <a href="https://www.can-cia.org/can-knowledge/sdo-protocol">CiA SDO</a> · <a href="https://www.can-cia.org/can-knowledge/cia-402-series-canopen-device-profile-for-drives-and-motion-control">CiA 402</a> · <a href="https://docs.kernel.org/networking/can.html">Linux SocketCAN</a> · <a href="https://github.com/linux-can/can-utils">can-utils</a>。</p>
+<p>主读：CiA CANopen [1] · CiA NMT [3] · CiA error control [4] · CiA SDO [5] · CiA 402 [6] · Linux SocketCAN [2] · can-utils [7]。</p>
 <h3>工程速查 · 模式与常见对象</h3><div class="scroll"><table>
 <thead>
 <tr>
@@ -508,14 +508,14 @@ Quick stop 请求/条件可进入 Quick stop active；路径以设备与选项�
 <td>按设备回零参数</td>
 </tr>
 </tbody>
-</table></div><p>0x6060 为请求模式，0x6061 为实际模式；0x6064/0x606C/0x6077 为位置/速度/力矩反馈。单位、缩放、符号、限值和模式支持查驱动器手册。</p><p>Following Error 排查：比对目标与实际位置、首帧初始化、跳变、负载/卡滞、编码器和控制响应。0x6065 是常见误差窗口对象，启用条件和故障动作由设备决定，不能套用“单关节快停→全身快停”作为全部机器人的流程。</p><p>相关工作路径：can、<a href="ros2-control-jazzy-cheatsheet.html#cli">ros2_control工作速查</a>。本页从原通信/驱动笔记提取，不代替目标驱动器手册和实机验证。</p>
-</article>
+</table></div><p>0x6060 为请求模式，0x6061 为实际模式；0x6064/0x606C/0x6077 为位置/速度/力矩反馈。单位、缩放、符号、限值和模式支持查驱动器手册。</p><p>Following Error 排查：比对目标与实际位置、首帧初始化、跳变、负载/卡滞、编码器和控制响应。0x6065 是常见误差窗口对象，启用条件和故障动作由设备决定，不能套用“单关节快停→全身快停”作为全部机器人的流程。</p>
+<h2 id="references">参考资料</h2><ol><li><a href="https://www.can-cia.org/can-knowledge/canopen">CAN in Automation · CANopen</a>　CANopen 对象字典、通信服务与设备规范</li><li><a href="https://docs.kernel.org/networking/can.html">Linux kernel · SocketCAN</a>　CAN 网络设备接口与 CAN 帧</li><li><a href="https://www.can-cia.org/can-knowledge/network-management">CiA NMT</a></li><li><a href="https://www.can-cia.org/can-knowledge/error-control-protocols">CiA error control</a></li><li><a href="https://www.can-cia.org/can-knowledge/sdo-protocol">CiA SDO</a></li><li><a href="https://www.can-cia.org/can-knowledge/cia-402-series-canopen-device-profile-for-drives-and-motion-control">CiA 402</a></li><li><a href="https://github.com/linux-can/can-utils">can-utils</a></li></ol></article>
   </div>
 </main>
 
 <footer class="hb-foot"><div>
   <nav class="pager" aria-label="相邻手册"><a class="prev" href="ethercat-igh-cheatsheet.html"><small>← 上一本</small><b>EtherCAT + IgH CLI 高密度速查</b></a><a class="next" href="ros2-control-jazzy-cheatsheet.html"><small>下一本 →</small><b>ROS 2 Jazzy ros2_control 高密度速查</b></a></nav>
-  <p class="source"><span>SOURCE</span>ros2-control.zip · 原版内容转排</p>
+
 </div></footer>
 <script>
 (()=>{

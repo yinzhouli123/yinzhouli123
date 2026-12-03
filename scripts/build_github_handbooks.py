@@ -65,7 +65,7 @@ def main():
         page = [
             "# " + book.h1.get_text(strip=True),
             "[手册目录](README.md) · [离线 HTML 文件](" + path.name + ")",
-            book.select_one(".hero p").get_text(strip=True),
+            book.select_one(".hero-desc").get_text(strip=True),
             "<details>\n<summary>章节导航</summary>\n\n" + toc + "\n\n</details>",
             render(book.article),
         ]

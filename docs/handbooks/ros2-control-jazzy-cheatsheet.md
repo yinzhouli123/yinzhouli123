@@ -2,8 +2,6 @@
 
 [手册目录](README.md) · [离线 HTML 文件](ros2-control-jazzy-cheatsheet.html)
 
-ros2-control.zip · 原版内容转排
-
 <details>
 <summary>章节导航</summary>
 
@@ -17,6 +15,7 @@ ros2-control.zip · 原版内容转排
 - [实时线程硬边界](#realtime)
 - [三只时钟](#rates)
 - [Jazzy 常用观察命令](#cli)
+- [参考资料](#references)
 
 </details>
 
@@ -63,9 +62,9 @@ ros2-control.zip · 原版内容转排
 
 <p>STRICT 不是事务回滚保证，SwitchController 没有 atomic 参数。切换后同时检查返回结果、实际状态和接口 claim，设计部分切换失败时的动作。项目里的 SafetyController、realtime_controller_manager 与 phase timestamp 方案不等同上游标准组件。</p>
 
-<p>依据：<a href="https://control.ros.org/jazzy/doc/ros2_control/hardware_interface/doc/writing_new_hardware_component.html">硬件接口开发</a>、<a href="https://control.ros.org/jazzy/doc/ros2_control/controller_manager/doc/controller_chaining.html">控制链</a>、<a href="https://github.com/ros-controls/ros2_control/blob/b558c3ab693fbf9aa472392cafc0c0f14f9fc549/controller_manager_msgs/srv/SwitchController.srv">SwitchController 固定源码</a>。</p>
+<p>依据：硬件接口开发 [3]、控制链 [4]、SwitchController 固定源码 [5]。</p>
 
-### 补充判据 · ros2_control的核心结构（W13，第 6350–6408 行）
+### 补充判据 · ros2_control的核心结构
 
 <h4>5. 位置命令与力矩命令</h4>
 
@@ -207,7 +206,7 @@ shutdown → FINALIZED；unload 由 Controller Manager 移除实例
 
 <p>回调 SUCCESS/FAILURE/ERROR 分开处理。硬件 read/write 返回 ERROR 进入硬件 on_error；on_error SUCCESS 后回 Unconfigured，FAILURE/ERROR 后到 Finalized。控制器 update 错误另查对应控制器/管理器行为。</p>
 
-<p>依据：<a href="https://control.ros.org/jazzy/doc/ros2_control/hardware_interface/doc/lifecycle_of_a_hardware_component.html">硬件生命周期</a>、<a href="https://control.ros.org/jazzy/doc/ros2_control/hardware_interface/doc/handling_errors_during_read_write.html">I/O 错误</a>。</p>
+<p>依据：硬件生命周期 [6]、I/O 错误 [7]。</p>
 
 <a name="cycle"></a>
 
@@ -322,7 +321,7 @@ controller command interfaces
 </tbody>
 </table>
 
-<p>停止、抱闸、失联和恢复需要驱动器与机械负载证据，不能统一套用零力矩、保持最后命令或碰撞后退。心跳监测见 驱动开发清单；线程设置见 <a href="rt-linux.md">实时Linux工作速查</a>。</p>
+<p>停止、抱闸、失联和恢复需要驱动器与机械负载证据，不能统一套用零力矩、保持最后命令或碰撞后退。分别检查心跳周期、超时阈值和设备端的实际故障响应。</p>
 
 <a name="realtime"></a>
 
@@ -353,7 +352,7 @@ controller command interfaces
 <li>参数、SDO 与重配置由非实时路径处理，不能靠“用了 Service”断言无阻塞。</li>
 </ul>
 
-<p>依据：<a href="https://control.ros.org/jazzy/doc/api/realtime__buffer_8hpp_source.html">RealtimeBuffer 源码</a>、<a href="https://control.ros.org/jazzy/doc/realtime_tools/doc/index.html">realtime_tools</a>。</p>
+<p>依据：RealtimeBuffer 源码 [8]、realtime_tools [9]。</p>
 
 <a name="rates"></a>
 
@@ -374,7 +373,7 @@ controller command interfaces
 命令是否每个通信周期改变，取决于 controller/插值/驱动模式
 ```
 
-### 补充判据 · 控制频率、广播器与实时性（W13，第 6409–6446 行）
+### 补充判据 · 控制频率、广播器与实时性
 
 <h4>2. <code>joint_state_broadcaster</code></h4>
 
@@ -419,11 +418,11 @@ controller command interfaces
 
 </details>
 
-<p>主读：<a href="https://control.ros.org/jazzy/doc/getting_started/getting_started.html">ros2_control Jazzy Getting Started</a> · <a href="https://control.ros.org/jazzy/doc/ros2_control/controller_manager/doc/userdoc.html">Controller Manager</a> · <a href="https://control.ros.org/jazzy/doc/ros2_control/hardware_interface/doc/hardware_components_userdoc.html">Hardware Components</a>。</p>
+<p>主读：ros2_control Jazzy Getting Started [10] · Controller Manager [11] · Hardware Components [12]。</p>
 
 ### 工程速查 · 状态与接口占用
 
-<p>基线为 Jazzy 文档与 ros2_control 固定提交 <code>b558c3ab693fbf9aa472392cafc0c0f14f9fc549</code>。项目安装版本未锁定，使用时核对包版本与 <code>--help</code>；文档核对不等于已通过编译或真机验证。</p>
+<p>基线为 Jazzy 文档与 ros2_control 固定提交 <code>b558c3ab693fbf9aa472392cafc0c0f14f9fc549</code>。使用时须核对安装版本，使用时核对包版本与 <code>--help</code>；文档核对不等于已通过编译或真机验证。</p>
 
 ```bash
 ros2 control list_controllers
@@ -437,4 +436,10 @@ ros2 control set_hardware_component_state <hardware_name> active
 
 <p>管理入口是 controller_manager，不把硬件组件假设成独立 lifecycle node。接口名、被谁 claim、硬件状态与控制器状态分别核对。</p>
 
-<p>依据：<a href="https://control.ros.org/jazzy/doc/ros2_control/ros2controlcli/doc/userdoc.html">CLI</a>。</p>
+<p>依据：CLI [13]。</p>
+
+<a name="references"></a>
+
+## 参考资料
+
+<ol><li><a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/controller_manager.cpp">ros2_control · controller_manager.cpp</a>　控制器更新条件、接口释放与切换流程</li><li><a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/ros2_control_node.cpp">ros2_control · ros2_control_node.cpp</a>　周期起点、measured_period 与 read/update/write 调用顺序</li><li><a href="https://control.ros.org/jazzy/doc/ros2_control/hardware_interface/doc/writing_new_hardware_component.html">硬件接口开发</a></li><li><a href="https://control.ros.org/jazzy/doc/ros2_control/controller_manager/doc/controller_chaining.html">控制链</a></li><li><a href="https://github.com/ros-controls/ros2_control/blob/b558c3ab693fbf9aa472392cafc0c0f14f9fc549/controller_manager_msgs/srv/SwitchController.srv">SwitchController 固定源码</a></li><li><a href="https://control.ros.org/jazzy/doc/ros2_control/hardware_interface/doc/lifecycle_of_a_hardware_component.html">硬件生命周期</a></li><li><a href="https://control.ros.org/jazzy/doc/ros2_control/hardware_interface/doc/handling_errors_during_read_write.html">I/O 错误</a></li><li><a href="https://control.ros.org/jazzy/doc/api/realtime__buffer_8hpp_source.html">RealtimeBuffer 源码</a></li><li><a href="https://control.ros.org/jazzy/doc/realtime_tools/doc/index.html">realtime_tools</a></li><li><a href="https://control.ros.org/jazzy/doc/getting_started/getting_started.html">ros2_control Jazzy Getting Started</a></li><li><a href="https://control.ros.org/jazzy/doc/ros2_control/controller_manager/doc/userdoc.html">Controller Manager</a></li><li><a href="https://control.ros.org/jazzy/doc/ros2_control/hardware_interface/doc/hardware_components_userdoc.html">Hardware Components</a></li><li><a href="https://control.ros.org/jazzy/doc/ros2_control/ros2controlcli/doc/userdoc.html">CLI</a></li></ol>

@@ -179,7 +179,7 @@ article nav{display:none}
     <p class="hero-desc">Dockerfile 分层缓存、Compose 环境变量、ROS 2 容器排障 SOP</p>
   </div>
   <div class="layout">
-    <aside><b>本页目录</b><a href="#section-1">1. Docker 核心概念</a><a href="#section-2">1.1 核心对象</a><a href="#section-3">1.2 Dockerfile 与 Compose 的职责</a><a href="#section-4">2. Dockerfile 常用指令</a><a href="#section-5">2.1 高频指令速查</a><a href="#section-6">2.2 一个基础 Dockerfile</a><a href="#section-7">2.3 RUN、CMD、ENTRYPOINT 的区别</a><a href="#section-8">2.4 ARG 和 ENV</a><a href="#section-9">2.5 Dockerfile Layer 与 Build Cache</a><a href="#section-10">2.6 .dockerignore</a><a href="#section-11">2.7 COPY 与 Volume</a><a href="#section-12">3. Docker Compose</a><a href="#section-13">3.1 Compose 的作用</a><a href="#section-14">3.2 常用配置速查</a><a href="#section-15">3.3 一个完整示例</a><a href="#section-16">3.4 environment 与 .env</a><a href="#section-17">3.5 ports 与 EXPOSE</a><a href="#section-18">4. Docker 常用 CLI</a><a href="#section-19">4.1 查看 Docker 环境</a><a href="#section-20">4.2 Image 管理</a><a href="#section-21">4.3 Container 管理</a><a href="#section-22">4.4 进入容器</a><a href="#section-23">4.5 日志与状态</a><a href="#section-24">4.6 文件复制</a><a href="#section-25">4.7 Docker Compose 常用命令</a><a href="#section-26">4.8 清理与磁盘管理</a><a href="#section-27">5. 镜像与容器生命周期</a><a href="#section-28">5.1 核心区别</a><a href="#section-29">5.2 最容易混淆的命令</a><a href="#section-30">5.3 两种常见更新方式</a><a href="#section-31">6. Docker Volume、Network 与设备</a><a href="#section-32">6.1 Volume 类型</a><a href="#section-33">6.2 Network</a><a href="#section-34">6.3 网络模式</a><a href="#section-35">6.4 设备映射</a><a href="#section-36">7. ROS2 + Docker 实战注意事项</a><a href="#section-37">7.1 一个 ROS2 Compose 示例</a><a href="#section-38">7.2 ROS2 通信排查</a><a href="#section-39">7.3 ROS2 常用排查命令</a><a href="#section-40">7.4 C++ 源码挂载不等于重新编译</a><a href="#section-41">8. Docker 故障排查 SOP</a><a href="#section-42">Step 1：查看容器状态</a><a href="#section-43">Step 2：查看日志</a><a href="#section-44">Step 3：检查最终配置</a><a href="#section-45">Step 4：进入容器</a><a href="#section-46">Step 5：检查容器详细配置</a><a href="#section-47">常见故障与排查方向</a><a href="#section-48">9. 高频命令速记表</a><a href="#section-49">10. 学习资源</a><a href="#section-50">中文系统教程</a><a href="#section-51">Docker 官方教程</a><a href="#section-52">GitHub 实战仓库</a><a href="#section-53">11. 能力验收清单</a><a href="#section-54">Dockerfile</a><a href="#section-55">Docker Compose</a><a href="#section-56">Docker CLI</a><a href="#section-57">工程实践</a><a href="#section-58">12. 最终知识模型</a></aside>
+    <aside><b>本页目录</b><a href="#section-1">1. Docker 核心概念</a><a href="#section-2">1.1 核心对象</a><a href="#section-3">1.2 Dockerfile 与 Compose 的职责</a><a href="#section-4">2. Dockerfile 常用指令</a><a href="#section-5">2.1 高频指令速查</a><a href="#section-6">2.2 一个基础 Dockerfile</a><a href="#section-7">2.3 RUN、CMD、ENTRYPOINT 的区别</a><a href="#section-8">2.4 ARG 和 ENV</a><a href="#section-9">2.5 Dockerfile Layer 与 Build Cache</a><a href="#section-10">2.6 .dockerignore</a><a href="#section-11">2.7 COPY 与 Volume</a><a href="#section-12">3. Docker Compose</a><a href="#section-13">3.1 Compose 的作用</a><a href="#section-14">3.2 常用配置速查</a><a href="#section-15">3.3 一个完整示例</a><a href="#section-16">3.4 environment 与 .env</a><a href="#section-17">3.5 ports 与 EXPOSE</a><a href="#section-18">4. Docker 常用 CLI</a><a href="#section-19">4.1 查看 Docker 环境</a><a href="#section-20">4.2 Image 管理</a><a href="#section-21">4.3 Container 管理</a><a href="#section-22">4.4 进入容器</a><a href="#section-23">4.5 日志与状态</a><a href="#section-24">4.6 文件复制</a><a href="#section-25">4.7 Docker Compose 常用命令</a><a href="#section-26">4.8 清理与磁盘管理</a><a href="#section-27">5. 镜像与容器生命周期</a><a href="#section-28">5.1 核心区别</a><a href="#section-29">5.2 最容易混淆的命令</a><a href="#section-30">5.3 两种常见更新方式</a><a href="#section-31">6. Docker Volume、Network 与设备</a><a href="#section-32">6.1 Volume 类型</a><a href="#section-33">6.2 Network</a><a href="#section-34">6.3 网络模式</a><a href="#section-35">6.4 设备映射</a><a href="#section-36">7. ROS2 + Docker 实战注意事项</a><a href="#section-37">7.1 一个 ROS2 Compose 示例</a><a href="#section-38">7.2 ROS2 通信排查</a><a href="#section-39">7.3 ROS2 常用排查命令</a><a href="#section-40">7.4 C++ 源码挂载不等于重新编译</a><a href="#section-41">8. Docker 故障排查 SOP</a><a href="#section-42">Step 1：查看容器状态</a><a href="#section-43">Step 2：查看日志</a><a href="#section-44">Step 3：检查最终配置</a><a href="#section-45">Step 4：进入容器</a><a href="#section-46">Step 5：检查容器详细配置</a><a href="#section-47">常见故障与排查方向</a><a href="#section-48">9. 高频命令速记表</a><a href="#section-49">10. 学习资源</a><a href="#section-50">中文系统教程</a><a href="#section-51">Docker 官方教程</a><a href="#section-52">GitHub 实战仓库</a><a href="#section-53">11. 能力验收清单</a><a href="#section-54">Dockerfile</a><a href="#section-55">Docker Compose</a><a href="#section-56">Docker CLI</a><a href="#section-57">工程实践</a><a href="#section-58">12. 最终知识模型</a><a href="#references">参考资料</a></aside>
     <article><blockquote>
 <p>适用场景：Linux / Ubuntu 24.04 / ROS2 / C++ / 机器人软件开发<br/>
 核心目标：理解 Dockerfile、Compose、镜像构建、容器生命周期、部署更新和故障排查。</p>
@@ -357,7 +357,6 @@ CMD ["bash"]
 <li>CMD：容器启动时默认执行 bash。</li>
 </ul>
 <h2 id="section-7">2.3 RUN、CMD、ENTRYPOINT 的区别</h2>
-
 <h3>RUN：构建时执行</h3>
 <pre><code class="language-dockerfile">RUN apt-get update
 RUN apt-get install -y vim
@@ -466,10 +465,7 @@ __pycache__
 <li>不要把大型 rosbag 无意间放进 build context。</li>
 </ul>
 <h2 id="section-11">2.7 COPY 与 Volume</h2>
-
-<figure data-image="figures/mount-overlay.svg" style="max-width:34rem;margin:1.4rem auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 263" style="display:block;width:100%;height:auto" role="img" aria-label="镜像原目录保存构建时复制的文件；运行时绑定挂载到该目录后，容器从挂载源读取。" font-family="system-ui, sans-serif"><title>同一路径在容器中指向哪里？</title><defs><marker id="mount-overlay-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#37796b"/></marker></defs><rect x="0" y="0" width="430" height="263" rx="7" fill="#f5f6ef"/><text x="18" y="34" font-size="20" font-weight="650" text-anchor="start" fill="#173c40">同一路径在容器中指向哪里？</text><text x="18" y="70" font-size="15" font-weight="650" text-anchor="start" fill="#173c40">镜像内的目录</text><rect x="18" y="82" width="394" height="36" rx="7" fill="#e1e8dc"/><text x="32" y="106" font-size="15" font-weight="400" text-anchor="start" fill="#173c40">/app/config/      ←  构建时复制的文件</text><text x="18" y="151" font-size="15" font-weight="650" text-anchor="start" fill="#173c40">容器启动，绑定同一路径</text><rect x="18" y="164" width="394" height="42" rx="7" fill="#d1e8da"/><text x="32" y="191" font-size="17" font-weight="650" text-anchor="start" fill="#173c40">./config/      →      /app/config/</text><text x="18" y="241" font-size="15" font-weight="400" text-anchor="start" fill="#173c40">容器读取挂载源；镜像原目录的内容被遮住。</text></svg></figure>
-
-
+<figure data-image="figures/mount-overlay.svg" style="max-width:34rem;margin:1.4rem auto"><svg aria-label="镜像原目录保存构建时复制的文件；运行时绑定挂载到该目录后，容器从挂载源读取。" font-family="system-ui, sans-serif" role="img" style="display:block;width:100%;height:auto" viewbox="0 0 430 263" xmlns="http://www.w3.org/2000/svg"><title>同一路径在容器中指向哪里？</title><defs><marker id="mount-overlay-tip" markerheight="5" markerwidth="5" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#37796b"></path></marker></defs><rect fill="#f5f6ef" height="263" rx="7" width="430" x="0" y="0"></rect><text fill="#173c40" font-size="20" font-weight="650" text-anchor="start" x="18" y="34">同一路径在容器中指向哪里？</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="start" x="18" y="70">镜像内的目录</text><rect fill="#e1e8dc" height="36" rx="7" width="394" x="18" y="82"></rect><text fill="#173c40" font-size="15" font-weight="400" text-anchor="start" x="32" y="106">/app/config/      ←  构建时复制的文件</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="start" x="18" y="151">容器启动，绑定同一路径</text><rect fill="#d1e8da" height="42" rx="7" width="394" x="18" y="164"></rect><text fill="#173c40" font-size="17" font-weight="650" text-anchor="start" x="32" y="191">./config/      →      /app/config/</text><text fill="#173c40" font-size="15" font-weight="400" text-anchor="start" x="18" y="241">容器读取挂载源；镜像原目录的内容被遮住。</text></svg></figure>
 <p>COPY：</p>
 <pre><code class="language-dockerfile">COPY config.yaml /app/config.yaml
 </code></pre>
@@ -1111,8 +1107,7 @@ ros2 doctor --report
 env | grep RMW
 </code></pre>
 <h2 id="section-40">7.4 C++ 源码挂载不等于重新编译</h2>
-<p><strong>源码可见性与运行产物</strong>　W16 第 3982–4014 行的例题里，宿主机修改的源文件已经出现在容器中。沿源码、构建产物、安装目录和运行进程逐项核对：是否重新编译并安装，启动环境指向哪个工作空间，进程是否从新产物重新启动。配置文件是否支持热重载是另一项检查。</p>
-
+<p><strong>源码可见性与运行产物</strong>　假设宿主机修改的源文件已经出现在容器中。沿源码、构建产物、安装目录和运行进程逐项核对：是否重新编译并安装，启动环境指向哪个工作空间，进程是否从新产物重新启动。配置文件是否支持热重载是另一项检查。</p>
 <p>假设：</p>
 <pre><code class="language-yaml">volumes:
   - ./src:/robot_ws/src
@@ -1452,13 +1447,13 @@ Image
 <li>修改源码不等于重新编译，拉取镜像不等于替换容器。</li>
 <li>遇到问题先观察状态和日志，再进入容器验证，不要一上来就清理或重建。</li>
 <li>机器人部署尤其要关注网络、设备权限、数据持久化和版本可追溯性。</li>
-</ol></article>
+</ol><h2 id="references">参考资料</h2><ol><li><a href="https://docs.docker.com/reference/dockerfile/">Docker · Dockerfile reference</a>　镜像构建指令及 CMD、ENTRYPOINT 语义</li><li><a href="https://docs.docker.com/reference/compose-file/">Docker · Compose file reference</a>　服务、环境变量与 volumes 挂载配置</li></ol></article>
   </div>
 </main>
 
 <footer class="hb-foot"><div>
   <nav class="pager" aria-label="相邻手册"><a class="prev" href="async.html"><small>← 上一本</small><b>状态机与异步录制</b></a><a class="next" href="gitlab-ci.html"><small>下一本 →</small><b>GitLab CI、Runner 与跨架构构建</b></a></nav>
-  <p class="source"><span>SOURCE</span>W16 · 对话内完整 cheatsheet 转版</p>
+
 </div></footer>
 <script>
 (()=>{

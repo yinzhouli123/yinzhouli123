@@ -2,15 +2,14 @@
 
 [手册目录](README.md) · [离线 HTML 文件](fieldbus-cli-cheatsheet.html)
 
-ros2-control.zip · 原版内容转排
-
 <details>
 <summary>章节导航</summary>
 
 - [现场总线工具的适用层次](#section-1)
-- [IgH / EtherLab ethercat](#section-2)
+- [IgH / EtherLabethercat](#section-2)
 - [SocketCAN 接口与 can-utils](#section-3)
-- [主线课程](#section-4)
+- [工具选择与核查顺序](#section-4)
+- [参考资料](#references)
 
 </details>
 
@@ -73,7 +72,7 @@ ros2-control.zip · 原版内容转排
 
 <a name="section-4"></a>
 
-## 主线课程
+## 工具选择与核查顺序
 
 <ol>
 <li>IgH 工具边界：<code>master</code>、<code>slaves</code>、从站选择。</li>
@@ -86,6 +85,12 @@ ros2-control.zip · 原版内容转排
 <li>把原始 CAN 帧重新解释为 CANopen NMT、heartbeat、PDO 和 SDO。</li>
 </ol>
 
-<p>依据：<a href="https://docs.etherlab.org/ethercat/1.6/pdf/ethercat_doc.pdf">IgH EtherCAT Master 1.6 文档</a>；<a href="https://github.com/linux-can/can-utils">linux-can/can-utils</a>；<a href="https://docs.kernel.org/networking/can.html">Linux Kernel SocketCAN 文档</a>。</p>
+<p>依据：IgH EtherCAT Master 1.6 文档 [1]；linux-can/can-utils [3]；Linux Kernel SocketCAN 文档 [2]。</p>
 
 <p class="muted">具体选项以目标机器上的 <code>ethercat COMMAND --help</code> 和工具版本为准。</p>
+
+<a name="references"></a>
+
+## 参考资料
+
+<ol><li><a href="https://docs.etherlab.org/ethercat/1.6/pdf/ethercat_doc.pdf">IgH EtherCAT Master 1.6 · Manual</a>　过程数据域、主站工具与诊断</li><li><a href="https://docs.kernel.org/networking/can.html">Linux kernel · SocketCAN</a>　CAN 网络设备接口与 CAN 帧</li><li><a href="https://github.com/linux-can/can-utils">linux-can/can-utils</a></li></ol>

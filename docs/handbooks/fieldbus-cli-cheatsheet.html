@@ -179,7 +179,7 @@ article nav{display:none}
     <p class="hero-desc">按分层查阅 IgH ethercat 与 can-utils 现场命令</p>
   </div>
   <div class="layout">
-    <aside><b>本页目录</b><a href="#section-1">现场总线工具的适用层次</a><a href="#section-2">IgH / EtherLab ethercat</a><a href="#section-3">SocketCAN 接口与 can-utils</a><a href="#section-4">主线课程</a></aside>
+    <aside><b>本页目录</b><a href="#section-1">现场总线工具的适用层次</a><a href="#section-2">IgH / EtherLab ethercat</a><a href="#section-3">SocketCAN 接口与 can-utils</a><a href="#section-4">工具选择与核查顺序</a><a href="#references">参考资料</a></aside>
     <article>
 <p class="muted">现场总线命令行速查 · IgH/EtherLab 1.6 · Linux SocketCAN/can-utils</p>
 <h2 id="section-1">现场总线工具的适用层次</h2>
@@ -223,7 +223,7 @@ article nav{display:none}
 </tbody>
 </table></div>
 <p><code>ip</code> 属于 iproute2，用来配置 SocketCAN 网络接口；<code>candump/cansend/...</code> 才属于 can-utils。can-utils 只处理原始 CAN 帧，不会自动知道某帧是 CANopen heartbeat、PDO 还是 SDO。</p>
-<h2 id="section-4">主线课程</h2>
+<h2 id="section-4">工具选择与核查顺序</h2>
 <ol>
 <li>IgH 工具边界：<code>master</code>、<code>slaves</code>、从站选择。</li>
 <li>过程数据诊断：<code>config</code>、<code>domains</code>、<code>pdos</code>、WKC。</li>
@@ -234,15 +234,15 @@ article nav{display:none}
 <li><code>cansend</code>、<code>canplayer</code>、<code>cangen</code>，先在 <code>vcan</code> 练习。</li>
 <li>把原始 CAN 帧重新解释为 CANopen NMT、heartbeat、PDO 和 SDO。</li>
 </ol>
-<p>依据：<a href="https://docs.etherlab.org/ethercat/1.6/pdf/ethercat_doc.pdf">IgH EtherCAT Master 1.6 文档</a>；<a href="https://github.com/linux-can/can-utils">linux-can/can-utils</a>；<a href="https://docs.kernel.org/networking/can.html">Linux Kernel SocketCAN 文档</a>。</p>
+<p>依据：IgH EtherCAT Master 1.6 文档 [1]；linux-can/can-utils [3]；Linux Kernel SocketCAN 文档 [2]。</p>
 <p class="muted">具体选项以目标机器上的 <code>ethercat COMMAND --help</code> 和工具版本为准。</p>
-</article>
+<h2 id="references">参考资料</h2><ol><li><a href="https://docs.etherlab.org/ethercat/1.6/pdf/ethercat_doc.pdf">IgH EtherCAT Master 1.6 · Manual</a>　过程数据域、主站工具与诊断</li><li><a href="https://docs.kernel.org/networking/can.html">Linux kernel · SocketCAN</a>　CAN 网络设备接口与 CAN 帧</li><li><a href="https://github.com/linux-can/can-utils">linux-can/can-utils</a></li></ol></article>
   </div>
 </main>
 
 <footer class="hb-foot"><div>
   <nav class="pager" aria-label="相邻手册"><a class="prev" href="integrated-control-stack-cheatsheet.html"><small>← 上一本</small><b>ros2_control + CANopen + EtherCAT 综合速查</b></a><a class="next" href="executor.html"><small>下一本 →</small><b>C++ 执行模型与 ROS 2 Executor</b></a></nav>
-  <p class="source"><span>SOURCE</span>ros2-control.zip · 原版内容转排</p>
+
 </div></footer>
 <script>
 (()=>{

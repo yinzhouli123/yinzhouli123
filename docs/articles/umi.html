@@ -179,31 +179,31 @@ article nav{display:none}
 <p class="hero-desc">一个训练样本由决策时刻可用的观测和随后一段示范动作构成。动作标签可从夹具运动重建。</p>
 </div>
 <div class="layout">
-<aside><a href="#section-1">样本构成</a><a href="#section-2">观测时刻与采样频率</a><a href="#section-3">Action chunk 的固定锚点</a><a href="#section-4">样本核查</a></aside>
-<article><h2 id="section-1">样本构成</h2>
+<aside><a href="#section-1">样本构成</a><a href="#section-2">观测时刻与采样频率</a><a href="#section-3">Action chunk 的固定锚点</a><a href="#section-4">样本核查</a><a href="#references">参考资料</a></aside>
+<article><p>UMI（Universal Manipulation Interface）使用手持夹具采集人类示范，并将观测与后续运动配对，用于学习机器人策略。</p><h2 id="section-1">样本构成</h2>
 <div class="scroll"><table>
 <thead>
 <tr>
-  <th>分量</th>
-  <th>数据</th>
-  <th>时间范围</th>
+<th>分量</th>
+<th>数据</th>
+<th>时间范围</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-  <td>观测</td>
-  <td>图像、夹具状态、可用历史</td>
-  <td>决策前已采集且送达</td>
+<td>观测</td>
+<td>图像、夹具状态、可用历史</td>
+<td>决策前已采集且送达</td>
 </tr>
 <tr>
-  <td>动作标签</td>
-  <td>夹具位置、朝向和开口的后续变化</td>
-  <td>决策后的示范轨迹</td>
+<td>动作标签</td>
+<td>夹具位置、朝向和开口的后续变化</td>
+<td>决策后的示范轨迹</td>
 </tr>
 <tr>
-  <td>执行目标</td>
-  <td>策略预测的末端目标</td>
-  <td>部署时由控制系统跟踪</td>
+<td>执行目标</td>
+<td>策略预测的末端目标</td>
+<td>部署时由控制系统跟踪</td>
 </tr>
 </tbody>
 </table></div>
@@ -212,16 +212,16 @@ article nav{display:none}
 <p>100 ms 拍摄、120 ms 送达时，观测年龄为 20 ms；在 110 ms 的决策样本中该帧仍不可用。跨设备比较前需统一时基。</p>
 <p>1 kHz 控制周期为 1 ms；200 Hz 反馈平均每 5 个控制周期更新一次；30 Hz 图像约每 33 ms 更新一次。重复读取同一帧不会增加独立观测数。</p>
 <figure data-image="figures/sample-arrival.svg" style="max-width:34rem;margin:1.4rem auto"><svg aria-label="图像在 100 ms 拍摄，110 ms 做决策时仍不可用，120 ms 送达时已经过去 20 ms。" font-family="system-ui, sans-serif" role="img" style="display:block;width:100%;height:auto" viewbox="0 0 430 188" xmlns="http://www.w3.org/2000/svg"><title>一次拍摄，三个时刻</title><defs><marker id="sample-arrival-tip" markerheight="5" markerwidth="5" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#37796b"></path></marker></defs><rect fill="#f5f6ef" height="188" rx="7" width="430" x="0" y="0"></rect><text fill="#173c40" font-size="20" font-weight="650" text-anchor="start" x="18" y="34">一次拍摄，三个时刻</text><path d="M40 111H397" fill="none" marker-end="url(#sample-arrival-tip)" stroke="#37796b" stroke-width="2"></path><circle cx="53" cy="111" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="17" font-weight="650" text-anchor="middle" x="53" y="81">拍摄</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="53" y="141">100 ms</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="middle" x="53" y="168">采样时刻</text><circle cx="206" cy="111" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="17" font-weight="650" text-anchor="middle" x="206" y="81">决策</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="206" y="141">110 ms</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="middle" x="206" y="168">图像尚未送达</text><circle cx="361" cy="111" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="17" font-weight="650" text-anchor="middle" x="361" y="81">送达</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="361" y="141">120 ms</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="middle" x="361" y="168">观测年龄 20 ms</text></svg></figure><h2 id="section-3">Action chunk 的固定锚点</h2>
-<p>本课程采用局部相对位姿编码。同一批第 k 个目标为 <strong>Tₐ · ΔTₖ</strong>，Tₐ 是本次预测时的末端位姿。获得新观测并重新预测后才更新锚点。</p>
+<p>本文采用以预测起点为锚点的局部相对位姿编码。同一批第 k 个目标为 <strong>Tₐ · ΔTₖ</strong>，Tₐ 是本次预测时的末端位姿。获得新观测并重新预测后才更新锚点。</p>
 <p>一维算例：锚点为 10 cm，偏移为 +1、+2、+3 cm，目标为 <strong>11、12、13 cm</strong>。逐项累加会得到 11、13、16 cm，对应另一种编码。</p>
 <figure data-image="figures/chunk-anchor.svg" style="max-width:34rem;margin:1.4rem auto"><svg aria-label="锚点为 10 cm，三个相对目标分别为加 1、2、3 cm，对应 11、12、13 cm。" font-family="system-ui, sans-serif" role="img" style="display:block;width:100%;height:auto" viewbox="0 0 430 209" xmlns="http://www.w3.org/2000/svg"><title>同一批目标从同一锚点量起</title><defs><marker id="chunk-anchor-tip" markerheight="5" markerwidth="5" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#37796b"></path></marker></defs><rect fill="#f5f6ef" height="209" rx="7" width="430" x="0" y="0"></rect><text fill="#173c40" font-size="20" font-weight="650" text-anchor="start" x="18" y="34">同一批目标从同一锚点量起</text><circle cx="60" cy="68" fill="#25725f" r="5"></circle><path d="M66 68 H160" fill="none" marker-end="url(#chunk-anchor-tip)" stroke="#37796b" stroke-width="2"></path><text fill="#173c40" font-size="15" font-weight="650" text-anchor="start" x="169" y="73">11 cm</text><text fill="#173c40" font-size="13" font-weight="400" text-anchor="middle" x="110.0" y="62">+1</text><circle cx="60" cy="111" fill="#25725f" r="5"></circle><path d="M66 111 H258" fill="none" marker-end="url(#chunk-anchor-tip)" stroke="#37796b" stroke-width="2"></path><text fill="#173c40" font-size="15" font-weight="650" text-anchor="start" x="267" y="116">12 cm</text><text fill="#173c40" font-size="13" font-weight="400" text-anchor="middle" x="159.0" y="105">+2</text><circle cx="60" cy="154" fill="#25725f" r="5"></circle><path d="M66 154 H356" fill="none" marker-end="url(#chunk-anchor-tip)" stroke="#37796b" stroke-width="2"></path><text fill="#173c40" font-size="15" font-weight="650" text-anchor="start" x="365" y="159">13 cm</text><text fill="#173c40" font-size="13" font-weight="400" text-anchor="middle" x="208.0" y="148">+3</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="start" x="23" y="191">共同锚点 10 cm</text></svg></figure><h2 id="section-4">样本核查</h2>
 <p>核对图像采样与到达时刻、动作标签的未来时间窗、目标坐标系和批次锚点。另行记录推理与执行延迟。文中时间和频率均为教学算例。</p>
-<p>来源：W21《解释UMI示范到机器人执行》，第 233、588–719、1376–1442、1472–1515 行。</p></article>
+<h2 id="references">参考资料</h2><ul><li><a href="https://umi-gripper.github.io/">Chi 等 · Universal Manipulation Interface，RSS 2024</a>　手持示范采集、延迟匹配与相对轨迹表示</li><li><a href="https://github.com/real-stanford/universal_manipulation_interface/blob/d095ba9590df789df5189eea5ee7e431689038a6/diffusion_policy/dataset/umi_dataset.py">UMI · UmiDataset</a>　数据采样、位姿编码与动作序列构造</li></ul></article>
 </div>
 </main>
 <footer class="hb-foot"><div>
 <nav aria-label="阅读导航" class="pager"><a href="../index.html#reading">返回专题目录</a></nav>
-<p class="source"><span>SOURCE</span>W21 · 示范数据与动作表示</p>
+
 </div></footer>
 <script>
 (()=>{

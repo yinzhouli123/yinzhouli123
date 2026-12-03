@@ -179,10 +179,9 @@ article nav{display:none}
     <p class="hero-desc">转移函数、状态所有权、取消竞态、任务编号与验证矩阵</p>
   </div>
   <div class="layout">
-    <aside><b>本页目录</b><a href="#transition-function">转移函数与状态所有权</a><a href="#section-1">状态与转移条件</a><a href="#section-2">事件与线程分工</a><a href="#section-3">实际运行与区分性用例</a><a href="#section-4">复习要点</a><a href="#deadline">取消竞态与截止时间</a><a href="#test-matrix">验证矩阵与证据边界</a></aside>
+    <aside><b>本页目录</b><a href="#transition-function">转移函数与状态所有权</a><a href="#section-1">状态与转移条件</a><a href="#section-2">事件与线程分工</a><a href="#section-3">实际运行与区分性用例</a><a href="#section-4">复习要点</a><a href="#deadline">取消竞态与截止时间</a><a href="#test-matrix">验证矩阵与证据边界</a><a href="#references">参考资料</a></aside>
     <article><h2 id="transition-function">转移函数与状态所有权</h2>
-<p><strong>完成事件的提交条件</strong>　W02 第 289–319、897–912、2008–2023 行把三种时刻分开：后台入队、主线程取出、主线程核对编号并赋值。若旧成功抵达时新任务仍在启动，只有任务编号能区分归属；若当前任务正在取消，则按该练习的终结契约收尾。后两种交错属于推演。</p>
-
+<p><strong>完成事件的提交条件</strong>　区分三个时刻：后台入队、主线程取出、主线程核对编号并赋值。若旧成功抵达时新任务仍在启动，只有任务编号能区分归属；若当前任务正在取消，则按该练习的终结契约收尾。后两种交错属于推演。</p>
 <p>一次状态转移可以表示为 δ(当前状态, 事件, 守卫条件) → (下一状态, 动作)。录制练习中，主线程持有业务状态并提交转移；后台只报告带任务编号的结果。来自同一队列的两条成功事件可以具有不同的业务含义。</p>
 <div class="scroll"><table>
 <thead>
@@ -211,10 +210,7 @@ article nav{display:none}
 </tbody>
 </table></div>
 <p><strong>不变量</strong>：完成事件只可推进与其编号相同且当前允许该转移的任务。重复开始请求也须经过状态守卫。</p><h2 id="section-1">状态与转移条件</h2>
-
-<figure data-image="figures/recording-transitions.svg" style="margin:1.25rem auto;width:min(100%,32rem)"><svg style="display:block;width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 422" role="img" aria-label="正常流程与启动失败分支" font-family="system-ui, sans-serif"><title>录制任务如何改变状态</title><desc>正常流程与启动失败分支</desc><defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#267969"/></marker></defs><rect x="0" y="0" width="420" height="422" rx="8" fill="#f5f6ef" stroke="none"/><text x="22" y="34" text-anchor="start" font-size="20" font-weight="700" fill="#183845">录制任务如何改变状态</text><rect x="30" y="62" width="108" height="38" rx="8" fill="#d9ebe4" stroke="none"/><text x="84" y="87" text-anchor="middle" font-size="17" font-weight="700" fill="#183845">空闲</text><path d="M84 100v34" fill="none" stroke="#267969" stroke-width="2" marker-end="url(#tip)"/><rect x="30" y="137" width="108" height="38" rx="8" fill="#d9ebe4" stroke="none"/><text x="84" y="162" text-anchor="middle" font-size="17" font-weight="700" fill="#183845">启动中</text><path d="M84 175v34" fill="none" stroke="#267969" stroke-width="2" marker-end="url(#tip)"/><rect x="30" y="212" width="108" height="38" rx="8" fill="#1b6155" stroke="none"/><text x="84" y="237" text-anchor="middle" font-size="17" font-weight="700" fill="white">录制中</text><path d="M84 250v34" fill="none" stroke="#267969" stroke-width="2" marker-end="url(#tip)"/><rect x="30" y="287" width="108" height="38" rx="8" fill="#d9ebe4" stroke="none"/><text x="84" y="312" text-anchor="middle" font-size="17" font-weight="700" fill="#183845">保存中</text><path d="M84 325v34" fill="none" stroke="#267969" stroke-width="2" marker-end="url(#tip)"/><rect x="30" y="362" width="108" height="38" rx="8" fill="#d9ebe4" stroke="none"/><text x="84" y="387" text-anchor="middle" font-size="17" font-weight="700" fill="#183845">完成</text><text x="99" y="122" text-anchor="start" font-size="14" font-weight="400" fill="#183845">开始，分配新任务编号</text><text x="99" y="197" text-anchor="start" font-size="14" font-weight="400" fill="#183845">启动成功，编号匹配且仍接受结果</text><text x="99" y="272" text-anchor="start" font-size="14" font-weight="400" fill="#183845">停止，发起后台保存</text><text x="99" y="347" text-anchor="start" font-size="14" font-weight="400" fill="#183845">保存成功，编号匹配</text><path d="M138 155 H386 V80 H141" fill="none" stroke="#267969" stroke-width="2" marker-end="url(#tip)"/><text x="376" y="119" text-anchor="end" font-size="14" font-weight="400" fill="#183845">启动失败</text><text x="376" y="139" text-anchor="end" font-size="14" font-weight="400" fill="#183845">或启动超时</text></svg></figure>
-
-
+<figure data-image="figures/recording-transitions.svg" style="margin:1.25rem auto;width:min(100%,32rem)"><svg aria-label="正常流程与启动失败分支" font-family="system-ui, sans-serif" role="img" style="display:block;width:100%;height:auto" viewbox="0 0 420 422" xmlns="http://www.w3.org/2000/svg"><title>录制任务如何改变状态</title><desc>正常流程与启动失败分支</desc><defs><marker id="tip" markerheight="5" markerwidth="5" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0 L8 4 L0 8 Z" fill="#267969"></path></marker></defs><rect fill="#f5f6ef" height="422" rx="8" stroke="none" width="420" x="0" y="0"></rect><text fill="#183845" font-size="20" font-weight="700" text-anchor="start" x="22" y="34">录制任务如何改变状态</text><rect fill="#d9ebe4" height="38" rx="8" stroke="none" width="108" x="30" y="62"></rect><text fill="#183845" font-size="17" font-weight="700" text-anchor="middle" x="84" y="87">空闲</text><path d="M84 100v34" fill="none" marker-end="url(#tip)" stroke="#267969" stroke-width="2"></path><rect fill="#d9ebe4" height="38" rx="8" stroke="none" width="108" x="30" y="137"></rect><text fill="#183845" font-size="17" font-weight="700" text-anchor="middle" x="84" y="162">启动中</text><path d="M84 175v34" fill="none" marker-end="url(#tip)" stroke="#267969" stroke-width="2"></path><rect fill="#1b6155" height="38" rx="8" stroke="none" width="108" x="30" y="212"></rect><text fill="white" font-size="17" font-weight="700" text-anchor="middle" x="84" y="237">录制中</text><path d="M84 250v34" fill="none" marker-end="url(#tip)" stroke="#267969" stroke-width="2"></path><rect fill="#d9ebe4" height="38" rx="8" stroke="none" width="108" x="30" y="287"></rect><text fill="#183845" font-size="17" font-weight="700" text-anchor="middle" x="84" y="312">保存中</text><path d="M84 325v34" fill="none" marker-end="url(#tip)" stroke="#267969" stroke-width="2"></path><rect fill="#d9ebe4" height="38" rx="8" stroke="none" width="108" x="30" y="362"></rect><text fill="#183845" font-size="17" font-weight="700" text-anchor="middle" x="84" y="387">完成</text><text fill="#183845" font-size="14" font-weight="400" text-anchor="start" x="99" y="122">开始，分配新任务编号</text><text fill="#183845" font-size="14" font-weight="400" text-anchor="start" x="99" y="197">启动成功，编号匹配且仍接受结果</text><text fill="#183845" font-size="14" font-weight="400" text-anchor="start" x="99" y="272">停止，发起后台保存</text><text fill="#183845" font-size="14" font-weight="400" text-anchor="start" x="99" y="347">保存成功，编号匹配</text><path d="M138 155 H386 V80 H141" fill="none" marker-end="url(#tip)" stroke="#267969" stroke-width="2"></path><text fill="#183845" font-size="14" font-weight="400" text-anchor="end" x="376" y="119">启动失败</text><text fill="#183845" font-size="14" font-weight="400" text-anchor="end" x="376" y="139">或启动超时</text></svg></figure>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -266,7 +262,7 @@ article nav{display:none}
 <h2 id="section-2">事件与线程分工</h2>
 <p>后台执行耗时操作并投递事件；主线程取事件、检查类型与编号、提交状态。超时结束主线程的等待，后台可能继续运行。新阶段有独立的截止时间。</p>
 <h2 id="section-3">实际运行与区分性用例</h2>
-<p>在 late 场景中，新任务先成功、旧任务后返回。旧结果到达时状态与编号两项检查均可拒绝它。若要单独验证编号保护，应让旧成功在新任务仍处于启动中时到达。此顺序为课堂推演。</p>
+<p>在 late 场景中，新任务先成功、旧任务后返回。旧结果到达时状态与编号两项检查均可拒绝它。若要单独验证编号保护，应让旧成功在新任务仍处于启动中时到达。此顺序为条件推演。</p>
 <h2 id="section-4">复习要点</h2>
 <p><strong>核心概念</strong></p>
 <ul>
@@ -292,7 +288,7 @@ article nav{display:none}
 <li>取消竞态预测：能区分取消请求、取消确认和正常完成。</li>
 <li>能解释线程执行顺序的不确定性，以及异步为何不保证实时。</li>
 </ul><h2 id="deadline">取消竞态与截止时间</h2>
-<p>假设后台完成最后一次取消检查后，主线程才收到取消请求。此时后台仍可能返回成功。若取消中状态只接受“已取消”，主线程可能永久等待。W02 题设约定终结事件发出后后台已停止工作，因此可在编号匹配时接受成功、失败或已取消，按取消中的转移规则结束等待。真实系统的协议还须定义资源释放与终结确认的关系。</p>
+<p>假设后台完成最后一次取消检查后，主线程才收到取消请求。此时后台仍可能返回成功。若取消中状态只接受“已取消”，主线程可能永久等待。本例约定终结事件发出后后台已停止工作，因此可在编号匹配时接受成功、失败或已取消，按取消中的转移规则结束等待。真实系统的协议还须定义资源释放与终结确认的关系。</p>
 <p><strong>分阶段计时</strong>：启动截止时间属于本次启动。进入保存中时，旧的启动期限可能已经过去；若要检测保存超时，应在进入保存阶段时重新设定期限。超时表示等待期限届满，不能据此认定后台已终止。</p><h2 id="test-matrix">验证矩阵与证据边界</h2>
 <div class="scroll"><table>
 <thead>
@@ -306,37 +302,37 @@ article nav{display:none}
 <tr>
 <td>normal</td>
 <td>启动 1 次、保存 1 次，最终完成</td>
-<td>W02 运行记录</td>
+<td>示例程序运行记录</td>
 </tr>
 <tr>
 <td>failure</td>
 <td>首次启动失败后允许重试；共启动 2 次、保存 1 次</td>
-<td>W02 运行记录</td>
+<td>示例程序运行记录</td>
 </tr>
 <tr>
 <td>late</td>
 <td>任务 2 已进入录制中，任务 1 迟到的成功未改变状态</td>
-<td>W02 运行记录</td>
+<td>示例程序运行记录</td>
 </tr>
 <tr>
 <td>旧结果早于新结果</td>
 <td>新任务仍在启动中时，仅状态检查可能误收旧结果</td>
-<td>课堂推演</td>
+<td>条件推演</td>
 </tr>
 <tr>
 <td>取消与成功交错</td>
 <td>当前任务的终结事件按取消中规则收尾</td>
-<td>课堂推演</td>
+<td>条件推演</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>复查题</strong>：late 已通过，是否足以证明删除编号检查后测试会失败？不能。该次顺序下状态守卫也能拒绝旧事件。W02 第 287–335、897–912、2006–2063 行分别记录了状态提交、取消和迟到场景。</p></article>
+<p><strong>复查题</strong>：late 已通过，是否足以证明删除编号检查后测试会失败？不能。该次顺序下状态守卫也能拒绝旧事件。</p><h2 id="references">参考资料</h2><ol><li><a href="https://docs.python.org/zh-cn/3/library/queue.html">Python 标准库 · queue</a>　线程之间递交事件的接口</li><li><a href="https://docs.python.org/zh-cn/3/library/threading.html">Python 标准库 · threading</a>　线程终结、join 与事件通知</li></ol></article>
   </div>
 </main>
 
 <footer class="hb-foot"><div>
   <nav class="pager" aria-label="相邻手册"><a class="prev" href="middleware.html"><small>← 上一本</small><b>ROS 2 中间件与底盘通信排查</b></a><a class="next" href="docker.html"><small>下一本 →</small><b>Docker 与 Docker Compose</b></a></nav>
-  <p class="source"><span>SOURCE</span>W02 · 据课程、运行日志与总结重建，原附件不可访问</p>
+
 </div></footer>
 <script>
 (()=>{

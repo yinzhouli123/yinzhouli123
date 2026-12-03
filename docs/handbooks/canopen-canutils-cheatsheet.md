@@ -2,8 +2,6 @@
 
 [手册目录](README.md) · [离线 HTML 文件](canopen-canutils-cheatsheet.html)
 
-ros2-control.zip · 原版内容转排
-
 <details>
 <summary>章节导航</summary>
 
@@ -17,6 +15,7 @@ ros2-control.zip · 原版内容转排
 - [CiA 402 常用对象与状态](#cia402)
 - [SocketCAN / can-utils 命令](#tools)
 - [正常基线与诊断顺序](#diagnose)
+- [参考资料](#references)
 
 </details>
 
@@ -217,7 +216,7 @@ Reset communication 82 → 重置通信部分并重新初始化
 
 <p>对象以 Index/Sub-index 寻址。常查：0x1001 错误寄存器、0x1017 心跳周期、0x1018 身份；0x1400/0x1600 起为 RPDO 通信/映射，0x1800/0x1A00 起为 TPDO 通信/映射。具体访问权限、映射能力与可改状态以设备手册为准。</p>
 
-<p>SDO 做参数与诊断，PDO 交换过程数据。SDO 超时和对象错误码见 <a href="ethercat-igh-cheatsheet.md#workflow">EtherCAT工作速查#SDO 错误码</a>（CoE 共用相应 SDO 语义）。</p>
+<p>SDO 用于参数访问与诊断，PDO 用于交换周期数据。超时先检查响应是否到达；收到 abort 响应时，按设备手册解释返回的错误码。</p>
 
 <a name="section-6"></a>
 
@@ -307,7 +306,7 @@ Quick stop 请求/条件可进入 Quick stop active；路径以设备与选项�
 </tbody>
 </table>
 
-<p>完整状态掩码见 <a href="cia402-basic-values.md">CiA 402 基本值速查</a>。Controlword 已发送不等于状态已转换；必须等待来自正确轴的新鲜 Statusword。</p>
+<p>用适用于该状态的掩码解析 Statusword；每次转换都应等待正确轴返回新鲜状态字。仅发送 Controlword 不足以确认状态已转换。</p>
 
 ### 工程速查 · CiA 402 状态确认
 
@@ -404,7 +403,7 @@ Quick stop 请求/条件可进入 Quick stop active；路径以设备与选项�
 
 </details>
 
-<p>主读：<a href="https://www.can-cia.org/can-knowledge/canopen">CiA CANopen</a> · <a href="https://www.can-cia.org/can-knowledge/network-management">CiA NMT</a> · <a href="https://www.can-cia.org/can-knowledge/error-control-protocols">CiA error control</a> · <a href="https://www.can-cia.org/can-knowledge/sdo-protocol">CiA SDO</a> · <a href="https://www.can-cia.org/can-knowledge/cia-402-series-canopen-device-profile-for-drives-and-motion-control">CiA 402</a> · <a href="https://docs.kernel.org/networking/can.html">Linux SocketCAN</a> · <a href="https://github.com/linux-can/can-utils">can-utils</a>。</p>
+<p>主读：CiA CANopen [1] · CiA NMT [3] · CiA error control [4] · CiA SDO [5] · CiA 402 [6] · Linux SocketCAN [2] · can-utils [7]。</p>
 
 ### 工程速查 · 模式与常见对象
 
@@ -444,4 +443,8 @@ Quick stop 请求/条件可进入 Quick stop active；路径以设备与选项�
 
 <p>Following Error 排查：比对目标与实际位置、首帧初始化、跳变、负载/卡滞、编码器和控制响应。0x6065 是常见误差窗口对象，启用条件和故障动作由设备决定，不能套用“单关节快停→全身快停”作为全部机器人的流程。</p>
 
-<p>相关工作路径：can、<a href="ros2-control-jazzy-cheatsheet.md#cli">ros2_control工作速查</a>。本页从原通信/驱动笔记提取，不代替目标驱动器手册和实机验证。</p>
+<a name="references"></a>
+
+## 参考资料
+
+<ol><li><a href="https://www.can-cia.org/can-knowledge/canopen">CAN in Automation · CANopen</a>　CANopen 对象字典、通信服务与设备规范</li><li><a href="https://docs.kernel.org/networking/can.html">Linux kernel · SocketCAN</a>　CAN 网络设备接口与 CAN 帧</li><li><a href="https://www.can-cia.org/can-knowledge/network-management">CiA NMT</a></li><li><a href="https://www.can-cia.org/can-knowledge/error-control-protocols">CiA error control</a></li><li><a href="https://www.can-cia.org/can-knowledge/sdo-protocol">CiA SDO</a></li><li><a href="https://www.can-cia.org/can-knowledge/cia-402-series-canopen-device-profile-for-drives-and-motion-control">CiA 402</a></li><li><a href="https://github.com/linux-can/can-utils">can-utils</a></li></ol>

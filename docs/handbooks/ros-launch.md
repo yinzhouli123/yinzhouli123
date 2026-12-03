@@ -1,8 +1,6 @@
-# ROS2 Launch 功能速查
+# ROS 2 Launch 功能速查
 
 [手册目录](README.md) · [离线 HTML 文件](ros-launch.html)
-
-本地知识库 · 独立速查原稿转版
 
 <details>
 <summary>章节导航</summary>
@@ -23,6 +21,7 @@
 - [14. 日志级别](#section-14)
 - [快速对照](#section-15)
 - [Python 节点的日志输出](#section-16)
+- [参考资料](#references)
 
 </details>
 
@@ -390,3 +389,9 @@ adb_monitor = Node(
     condition=IfCondition(adb),
 )
 ```
+
+<a name="references"></a>
+
+## 参考资料
+
+<ol><li><a href="https://github.com/ros2/ros2_documentation/blob/jazzy/source/Tutorials/Intermediate/Launch/Launch-Main.rst">ROS 2 Jazzy · Launch tutorials</a>　参数、命名空间、事件处理与多节点启动</li></ol>

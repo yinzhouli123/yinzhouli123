@@ -2,8 +2,6 @@
 
 [手册目录](README.md) · [离线 HTML 文件](docker.html)
 
-W16 · 对话内完整 cheatsheet 转版
-
 <details>
 <summary>章节导航</summary>
 
@@ -65,6 +63,7 @@ W16 · 对话内完整 cheatsheet 转版
 - [Docker CLI](#section-56)
 - [工程实践](#section-57)
 - [12. 最终知识模型](#section-58)
+- [参考资料](#references)
 
 </details>
 
@@ -284,8 +283,6 @@ CMD ["bash"]
 
 ## 2.3 RUN、CMD、ENTRYPOINT 的区别
 
-
-
 ### RUN：构建时执行
 
 ```dockerfile
@@ -468,9 +465,7 @@ __pycache__
 
 ## 2.7 COPY 与 Volume
 
-
 ![镜像原目录保存构建时复制的文件；运行时绑定挂载到该目录后，容器从挂载源读取。](figures/mount-overlay.svg)
-
 
 <p>COPY：</p>
 
@@ -1359,8 +1354,7 @@ env | grep RMW
 
 ## 7.4 C++ 源码挂载不等于重新编译
 
-**源码可见性与运行产物**　W16 第 3982–4014 行的例题里，宿主机修改的源文件已经出现在容器中。沿源码、构建产物、安装目录和运行进程逐项核对：是否重新编译并安装，启动环境指向哪个工作空间，进程是否从新产物重新启动。配置文件是否支持热重载是另一项检查。
-
+<p><strong>源码可见性与运行产物</strong>　假设宿主机修改的源文件已经出现在容器中。沿源码、构建产物、安装目录和运行进程逐项核对：是否重新编译并安装，启动环境指向哪个工作空间，进程是否从新产物重新启动。配置文件是否支持热重载是另一项检查。</p>
 
 <p>假设：</p>
 
@@ -1809,3 +1803,9 @@ Docker
 <li>遇到问题先观察状态和日志，再进入容器验证，不要一上来就清理或重建。</li>
 <li>机器人部署尤其要关注网络、设备权限、数据持久化和版本可追溯性。</li>
 </ol>
+
+<a name="references"></a>
+
+## 参考资料
+
+<ol><li><a href="https://docs.docker.com/reference/dockerfile/">Docker · Dockerfile reference</a>　镜像构建指令及 CMD、ENTRYPOINT 语义</li><li><a href="https://docs.docker.com/reference/compose-file/">Docker · Compose file reference</a>　服务、环境变量与 volumes 挂载配置</li></ol>

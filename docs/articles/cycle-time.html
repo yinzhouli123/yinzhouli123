@@ -179,48 +179,48 @@ article nav{display:none}
 <p class="hero-desc">统一使用可比较的单调时钟。设 pₖ 为计划起点，sₖ 为实际起点，eₖ 为本轮终点。</p>
 </div>
 <div class="layout">
-<aside><a href="#p0">指标与采样点</a><a href="#p1">计算例</a><a href="#p2">分段测量与统计</a><a href="#p3">来源</a></aside>
-<article><h2 id="p0">指标与采样点</h2>
+<aside><a href="#p0">指标与采样点</a><a href="#p1">计算例</a><a href="#p2">分段测量与统计</a><a href="#p3">参考资料</a></aside>
+<article><p>控制循环按计划周期重复读取状态、计算控制量、提交命令。分析时需区分“多久启动一次”和“一次执行多久”。</p><h2 id="p0">指标与采样点</h2>
 <div class="scroll"><table>
 <thead>
 <tr>
-  <th>指标</th>
-  <th>公式</th>
-  <th>用途</th>
+<th>指标</th>
+<th>公式</th>
+<th>用途</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-  <td>实际周期</td>
-  <td>sₖ − sₖ₋₁</td>
-  <td>相邻两轮实际启动的间隔</td>
+<td>实际周期</td>
+<td>sₖ − sₖ₋₁</td>
+<td>相邻两轮实际启动的间隔</td>
 </tr>
 <tr>
-  <td>执行耗时</td>
-  <td>eₖ − sₖ</td>
-  <td>本轮从开始到结束的经过时间，包含中途等待</td>
+<td>执行耗时</td>
+<td>eₖ − sₖ</td>
+<td>本轮从开始到结束的经过时间，包含中途等待</td>
 </tr>
 <tr>
-  <td>启动延迟</td>
-  <td>sₖ − pₖ</td>
-  <td>实际启动相对计划的偏差</td>
+<td>启动延迟</td>
+<td>sₖ − pₖ</td>
+<td>实际启动相对计划的偏差</td>
 </tr>
 </tbody>
 </table></div>
-<p>在所读 ros2_control 实现中，主循环向 read、update、write 传入 measured_period。低频 controller 可能跳过若干轮，其实际更新间隔需单独记录。</p>
+<p>在本文列出的 ros2_control 源码版本中，主循环向 read、update、write 传入 measured_period。低频 controller 可能跳过若干轮，其实际更新间隔需单独记录。</p>
 <figure style="max-width:34rem;margin:1.4rem auto"><svg aria-label="measured_period 取相邻两轮的实际起点之差。本轮执行耗时取本轮终点与起点之差。" font-family="system-ui, sans-serif" role="img" style="display:block;width:100%;height:auto" viewbox="0 0 430 212" xmlns="http://www.w3.org/2000/svg"><title>周期与耗时从哪里量起</title><defs><marker id="period-interval-tip" markerheight="5" markerwidth="5" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#37796b"></path></marker></defs><rect fill="#f5f6ef" height="212" rx="7" width="430" x="0" y="0"></rect><text fill="#173c40" font-size="20" font-weight="650" text-anchor="start" x="18" y="34">周期与耗时从哪里量起</text><path d="M42 103H394" fill="none" marker-end="url(#period-interval-tip)" stroke="#37796b" stroke-width="2"></path><circle cx="52" cy="103" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="52" y="85">上轮起点</text><circle cx="235" cy="103" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="235" y="85">本轮起点</text><circle cx="361" cy="103" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="361" y="85">本轮终点</text><path d="M52 127v8H235v-8" fill="none" stroke="#37796b" stroke-width="2"></path><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="143.5" y="156">measured_period</text><path d="M235 166v8H361v-8" fill="none" stroke="#37796b" stroke-width="2"></path><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="298.0" y="195">本轮执行耗时</text></svg>
 </figure><h2 id="p1">计算例</h2>
 <p>上轮实际起点 0 ms，本轮计划起点 10 ms、实际起点 12 ms、终点 14 ms。实际周期 <strong>12 ms</strong>，执行耗时 <strong>2 ms</strong>，启动延迟 <strong>2 ms</strong>。若仅将终点改为 15 ms，只有执行耗时变为 3 ms。</p>
 <h2 id="p2">分段测量与统计</h2>
 <p>按“请求锁 → 取得锁 → 完成复制”打点，分别计算等待与复制耗时。记录平均值、最大观测值、超期次数及反馈年龄。统计输出放到高频路径之外；并发读取统计量时同样需要同步。有限样本的最大值不能作为 WCET 上界。</p>
-<h2 id="p3">来源</h2>
-<p>W01《学习ROS2执行模型》，第 27490–27505、28045–28065 行；W13《ROS2执行模型问答》，第 4588–4655、6491–6525 行。</p>
-<p><a href="../handbooks/ros2-control-source.html#period">查阅配套手册与图解 →</a></p></article>
+
+
+<h2 id="p3">参考资料</h2><ul><li><a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/ros2_control_node.cpp">ros2_control · ros2_control_node.cpp</a>　周期起点、measured_period 与 read/update/write 调用顺序</li><li><a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/controller_manager.cpp">ros2_control · controller_manager.cpp</a>　控制器更新条件、接口释放与切换流程</li></ul></article>
 </div>
 </main>
 <footer class="hb-foot"><div>
 <nav aria-label="阅读导航" class="pager"><a href="../index.html#reading">返回专题目录</a></nav>
-<p class="source"><span>SOURCE</span>W01、W13</p>
+
 </div></footer>
 <script>
 (()=>{

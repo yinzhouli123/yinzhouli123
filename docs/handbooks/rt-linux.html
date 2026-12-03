@@ -179,7 +179,7 @@ article nav{display:none}
     <p class="hero-desc">环境记录、进入实时循环前检查、周期超期与隔离定位</p>
   </div>
   <div class="layout">
-    <aside><b>本页目录</b><a href="#section-1">先记录环境</a><a href="#section-2">应用进入实时循环前</a><a href="#section-3">周期与超期</a><a href="#section-4">测量与定位</a><a href="#section-5">电源与内存拓扑</a></aside>
+    <aside><b>本页目录</b><a href="#section-1">先记录环境</a><a href="#section-2">应用进入实时循环前</a><a href="#section-3">周期与超期</a><a href="#section-4">测量与定位</a><a href="#section-5">电源与内存拓扑</a><a href="#references">参考资料</a></aside>
     <article>
 <p>基线为 Linux 6.12 文档与 Linux man-pages。这里保存配置与测量顺序，不包含目标机器的延迟实测结果。</p>
 <h2 id="section-1">先记录环境</h2>
@@ -191,7 +191,7 @@ cat /proc/sys/kernel/sched_rt_runtime_us
 cat /proc/interrupts
 </code></pre>
 <p>确认内核配置/发行版实时支持、CPU/IRQ 布局、调度权限和 memlock 限额。PREEMPT_RT 保留 raw spinlocks 等不可抢占路径，不能单凭内核名称宣称整机硬实时。</p>
-<p>依据：<a href="https://docs.kernel.org/6.12/locking/locktypes.html">内核锁类型</a>。</p>
+<p>依据：内核锁类型 [1]。</p>
 <h2 id="section-2">应用进入实时循环前</h2>
 <ul>
 <li>预分配并初始化实际路径的缓冲、Model/Data、栈与线程资源，避免首次使用时加载和分配。</li>
@@ -200,11 +200,11 @@ cat /proc/interrupts
 <li>CPU 隔离优先评估 cpuset；isolcpus 的调度域隔离已不推荐，隔离不能消除 IRQ/IPI/SMI。</li>
 <li>IRQ 同核或分核以驱动路径测量决定，不统一指定。</li>
 </ul>
-<p>依据：<a href="https://man7.org/linux/man-pages/man2/mlock.2.html">mlock</a>、<a href="https://man7.org/linux/man-pages/man7/sched.7.html">调度</a>、<a href="https://docs.kernel.org/6.12/admin-guide/kernel-parameters.html">内核参数</a>。</p>
+<p>依据：mlock [2]、调度 [3]、内核参数 [4]。</p>
 <h2 id="section-3">周期与超期</h2>
 <p>使用一致的单调时钟；Linux 可用 <code>clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, ...)</code>。EINTR 用同一绝对时刻重试，其他错误显式处理。绝对等待只避免累计相对等待误差，不保证准时醒来。</p>
-<p>记录唤醒延迟、read/update/write、总线交换和数据年龄；超期后按控制方案跳过过期释放点或降级，避免连续突发“追赶”。RT 数据交接与队列满处理见 <a href="ros2-control-jazzy-cheatsheet.html#cli">ros2_control工作速查#实时数据路径</a>。</p>
-<p>依据：<a href="https://man7.org/linux/man-pages/man2/clock_nanosleep.2.html">clock_nanosleep</a>。</p>
+<p>记录唤醒延迟、read/update/write、总线交换和数据年龄；超期后按控制方案跳过过期释放点或降级，避免连续突发“追赶”。在实时线程入口读取已提交的完整快照，并定义队列满时的处理策略。</p>
+<p>依据：clock_nanosleep [5]。</p>
 <h2 id="section-4">测量与定位</h2>
 <pre><code class="language-bash"># 示例：CPU 2、优先级 80、一个测量线程、10 分钟；实际按机器调整
 sudo cyclictest -m -p 80 -a 2 -t 1 -D 10m -h 200 --histfile=hist.txt
@@ -212,13 +212,13 @@ sudo cyclictest -m -p 80 -a 2 -t 1 -D 10m -h 200 --histfile=hist.txt
 <p>分别测空载、代表性压力与真实控制负载，并记录配置、温度、时长、直方图溢出、最大观测值和丢周期。cyclictest 只测定时唤醒，有限测试最大值不是最坏上界；没有统一“小于 50 μs 就够用”的验收线。</p>
 <p>定位时按需要使用 ftrace 的调度/irqsoff 跟踪；IRQ entry→exit 只代表处理函数区间，不等于全部关中断时间。跟踪本身会扰动结果。</p>
 <h2 id="section-5">电源与内存拓扑</h2>
-<p>performance governor 不保证物理频率恒定。SMT、Turbo、C-state 改动做受控对比并记录热稳定状态；<code>processor.max_cstate=0</code> 不能直接解释为 C0。按实际驱动查参数，不统一套用 idle=poll。单路 CPU 也可能有多个 NUMA 节点，按实际拓扑核对线程与内存位置。</p></article>
+<p>performance governor 不保证物理频率恒定。SMT、Turbo、C-state 改动做受控对比并记录热稳定状态；<code>processor.max_cstate=0</code> 不能直接解释为 C0。按实际驱动查参数，不统一套用 idle=poll。单路 CPU 也可能有多个 NUMA 节点，按实际拓扑核对线程与内存位置。</p><h2 id="references">参考资料</h2><ol><li><a href="https://docs.kernel.org/6.12/locking/locktypes.html">内核锁类型</a></li><li><a href="https://man7.org/linux/man-pages/man2/mlock.2.html">mlock</a></li><li><a href="https://man7.org/linux/man-pages/man7/sched.7.html">调度</a></li><li><a href="https://docs.kernel.org/6.12/admin-guide/kernel-parameters.html">内核参数</a></li><li><a href="https://man7.org/linux/man-pages/man2/clock_nanosleep.2.html">clock_nanosleep</a></li></ol></article>
   </div>
 </main>
 
 <footer class="hb-foot"><div>
   <nav class="pager" aria-label="相邻手册"><a class="prev" href="gitlab-ci.html"><small>← 上一本</small><b>GitLab CI、Runner 与跨架构构建</b></a><a class="next" href="ros-launch.html"><small>下一本 →</small><b>ROS 2 Launch 功能速查</b></a></nav>
-  <p class="source"><span>SOURCE</span>本地知识库 · 独立速查原稿转版</p>
+
 </div></footer>
 <script>
 (()=>{

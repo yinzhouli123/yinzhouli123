@@ -2,8 +2,6 @@
 
 [手册目录](README.md) · [离线 HTML 文件](ethercat-igh-cheatsheet.html)
 
-ros2-control.zip · 原版内容转排
-
 <details>
 <summary>章节导航</summary>
 
@@ -15,6 +13,7 @@ ros2-control.zip · 原版内容转排
 - [一个健康周期的五个信号](#health)
 - [IgH / EtherLab CLI 1.6](#cli)
 - [现场只读排查](#workflow)
+- [参考资料](#references)
 
 </details>
 
@@ -123,9 +122,7 @@ OP：      完整 Inputs + Outputs 周期运行
 
 ## 周期过程数据：内容、内存、通道
 
-
 ![Domain 组织主站过程映像，FMMU 映射逻辑与本地地址，SyncManager 协调缓冲区访问，PDO mapping 定义字段布局。](figures/process-image.svg)
-
 
 <table>
 <thead><tr><th>概念</th><th>回答的问题</th></tr></thead>
@@ -192,7 +189,7 @@ Input bytes:  27 00 20 03 00 00 → Statusword=0x0027, actual=800
 
 <p>FMMU 管逻辑地址映射；SyncManager 管 EtherCAT 与设备应用侧的数据交接。CoE 常见 0x1600/0x1A00 为 PDO mapping，0x1C12/0x1C13 为 PDO assignment。是否支持动态修改、修改顺序和允许状态，查 ESI 与设备手册。</p>
 
-<p>依据：<a href="https://infosys.beckhoff.com/content/1033/el2535/1036980875.html">Beckhoff 从站状态机</a>。</p>
+<p>依据：Beckhoff 从站状态机 [2]。</p>
 
 <a name="health"></a>
 
@@ -221,7 +218,7 @@ Input bytes:  27 00 20 03 00 00 → Statusword=0x0027, actual=800
 <li>正常但数据错：继续核对映射语义、长度、字节序与设备数据有效位。</li>
 </ul>
 
-<p>依据：<a href="https://infosys.beckhoff.com/content/1033/tc3_io_intro/1446515467.html">Beckhoff 命令与 WKC</a>。</p>
+<p>依据：Beckhoff 命令与 WKC [3]。</p>
 
 ### 工程速查 · DC 与时序
 
@@ -229,7 +226,7 @@ Input bytes:  27 00 20 03 00 00 → Statusword=0x0027, actual=800
 
 <p>周期抖动、DC 时钟误差、命令年龄分别测量。cyclictest 只覆盖主机唤醒延迟，不代替 DC 诊断。SM watchdog 报警时先查帧到达与负载，不直接延长 timeout 掩盖问题。</p>
 
-<p>依据：<a href="https://infosys.beckhoff.com/content/1033/ethercatsystem/2469102219.html">Beckhoff DC</a>。主机侧见 <a href="rt-linux.md">实时Linux工作速查</a>。</p>
+<p>依据： Beckhoff DC [4] 。</p>
 
 <a name="cli"></a>
 
@@ -323,7 +320,7 @@ Input bytes:  27 00 20 03 00 00 → Statusword=0x0027, actual=800
 
 <p>SDO 参数流程放在非实时配置路径，遵守主站库的通道串行与超时约束。不同从站是否可并行取决于实现。</p>
 
-<p>依据：<a href="https://software-dl.ti.com/processor-industrial-sw/esd/ind_comms_sdk/am243x/09_00_00_03/docs/am243x/ethercat_slave/group___s_d_o_abort.html">TI SDO Abort Codes</a>。</p>
+<p>依据：TI SDO Abort Codes [5]。</p>
 
 <a name="workflow"></a>
 
@@ -356,16 +353,22 @@ Input bytes:  27 00 20 03 00 00 → Statusword=0x0027, actual=800
 
 </details>
 
-<p>主读：<a href="https://www.ethercat.org/en/technology.html">ETG EtherCAT Technology</a> · <a href="https://www.ethercat.org/en/compendium.htm">EtherCAT Compendium</a> · <a href="https://docs.etherlab.org/ethercat/1.6/pdf/ethercat_doc.pdf">IgH Master 1.6</a>。</p>
+
 
 ### 工程速查 · 排查顺序
 
-<p>核对基线：2026-11-19 的 Beckhoff 官方资料与原学习笔记；不是特定主站/驱动的实机验收记录。</p>
+<p>适用范围：以下判据用于核对主站与从站的协议状态。实际驱动器的映射与同步参数应对照 ESI 和设备手册确认。</p>
 
 <ol>
 <li>物理链路：供电、网口 link、线缆、从站顺序，核对 Vendor ID / Product Code / Revision 与 ESI。</li>
 <li>主站帧收发：Wireshark 用 <code>ecat</code> 或 <code>eth.type == 0x88a4</code>；IgH 可用 <code>ethercat slaves</code>（其他主站用自身工具）。</li>
 <li>从站状态与 AL Status Code：定位卡在什么转换，再查 SM、FMMU、PDO 和 DC 配置。</li>
 <li>比对预期/实际 WKC，检查过程映像的长度、偏移、字节序、单位和数据新鲜度。</li>
-<li>总线 OP 后仍需确认驱动 CiA 402 状态、模式反馈与初始目标，见 <a href="canopen-canutils-cheatsheet.md#ids">CANopen与驱动器速查</a>。</li>
+<li>总线 OP 后仍需确认驱动 CiA 402 状态、模式反馈与初始目标。</li>
 </ol>
+
+<a name="references"></a>
+
+## 参考资料
+
+<ol><li><a href="https://docs.etherlab.org/ethercat/1.6/pdf/ethercat_doc.pdf">IgH EtherCAT Master 1.6 · Manual</a>　过程数据域、主站工具与诊断</li><li><a href="https://infosys.beckhoff.com/content/1033/el2535/1036980875.html">Beckhoff 从站状态机</a></li><li><a href="https://infosys.beckhoff.com/content/1033/tc3_io_intro/1446515467.html">Beckhoff 命令与 WKC</a></li><li><a href="https://infosys.beckhoff.com/content/1033/ethercatsystem/2469102219.html">Beckhoff DC</a></li><li><a href="https://software-dl.ti.com/processor-industrial-sw/esd/ind_comms_sdk/am243x/09_00_00_03/docs/am243x/ethercat_slave/group___s_d_o_abort.html">TI SDO Abort Codes</a></li></ol>

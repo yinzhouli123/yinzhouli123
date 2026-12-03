@@ -2,8 +2,6 @@
 
 [手册目录](README.md) · [离线 HTML 文件](rt-linux.html)
 
-本地知识库 · 独立速查原稿转版
-
 <details>
 <summary>章节导航</summary>
 
@@ -12,6 +10,7 @@
 - [周期与超期](#section-3)
 - [测量与定位](#section-4)
 - [电源与内存拓扑](#section-5)
+- [参考资料](#references)
 
 </details>
 
@@ -32,7 +31,7 @@ cat /proc/interrupts
 
 <p>确认内核配置/发行版实时支持、CPU/IRQ 布局、调度权限和 memlock 限额。PREEMPT_RT 保留 raw spinlocks 等不可抢占路径，不能单凭内核名称宣称整机硬实时。</p>
 
-<p>依据：<a href="https://docs.kernel.org/6.12/locking/locktypes.html">内核锁类型</a>。</p>
+<p>依据：内核锁类型 [1]。</p>
 
 <a name="section-2"></a>
 
@@ -46,7 +45,7 @@ cat /proc/interrupts
 <li>IRQ 同核或分核以驱动路径测量决定，不统一指定。</li>
 </ul>
 
-<p>依据：<a href="https://man7.org/linux/man-pages/man2/mlock.2.html">mlock</a>、<a href="https://man7.org/linux/man-pages/man7/sched.7.html">调度</a>、<a href="https://docs.kernel.org/6.12/admin-guide/kernel-parameters.html">内核参数</a>。</p>
+<p>依据：mlock [2]、调度 [3]、内核参数 [4]。</p>
 
 <a name="section-3"></a>
 
@@ -54,9 +53,9 @@ cat /proc/interrupts
 
 <p>使用一致的单调时钟；Linux 可用 <code>clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, ...)</code>。EINTR 用同一绝对时刻重试，其他错误显式处理。绝对等待只避免累计相对等待误差，不保证准时醒来。</p>
 
-<p>记录唤醒延迟、read/update/write、总线交换和数据年龄；超期后按控制方案跳过过期释放点或降级，避免连续突发“追赶”。RT 数据交接与队列满处理见 <a href="ros2-control-jazzy-cheatsheet.md#cli">ros2_control工作速查#实时数据路径</a>。</p>
+<p>记录唤醒延迟、read/update/write、总线交换和数据年龄；超期后按控制方案跳过过期释放点或降级，避免连续突发“追赶”。在实时线程入口读取已提交的完整快照，并定义队列满时的处理策略。</p>
 
-<p>依据：<a href="https://man7.org/linux/man-pages/man2/clock_nanosleep.2.html">clock_nanosleep</a>。</p>
+<p>依据：clock_nanosleep [5]。</p>
 
 <a name="section-4"></a>
 
@@ -76,3 +75,9 @@ sudo cyclictest -m -p 80 -a 2 -t 1 -D 10m -h 200 --histfile=hist.txt
 ## 电源与内存拓扑
 
 <p>performance governor 不保证物理频率恒定。SMT、Turbo、C-state 改动做受控对比并记录热稳定状态；<code>processor.max_cstate=0</code> 不能直接解释为 C0。按实际驱动查参数，不统一套用 idle=poll。单路 CPU 也可能有多个 NUMA 节点，按实际拓扑核对线程与内存位置。</p>
+
+<a name="references"></a>
+
+## 参考资料
+
+<ol><li><a href="https://docs.kernel.org/6.12/locking/locktypes.html">内核锁类型</a></li><li><a href="https://man7.org/linux/man-pages/man2/mlock.2.html">mlock</a></li><li><a href="https://man7.org/linux/man-pages/man7/sched.7.html">调度</a></li><li><a href="https://docs.kernel.org/6.12/admin-guide/kernel-parameters.html">内核参数</a></li><li><a href="https://man7.org/linux/man-pages/man2/clock_nanosleep.2.html">clock_nanosleep</a></li></ol>

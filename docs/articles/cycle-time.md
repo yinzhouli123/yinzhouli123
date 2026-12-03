@@ -1,5 +1,7 @@
 # 控制循环计时：周期、耗时与启动延迟
 
+控制循环按计划周期重复读取状态、计算控制量、提交命令。分析时需区分“多久启动一次”和“一次执行多久”。
+
 统一使用可比较的单调时钟。设 pₖ 为计划起点，sₖ 为实际起点，eₖ 为本轮终点。
 
 <a name="p0"></a>
@@ -12,7 +14,7 @@
 | 执行耗时 | eₖ − sₖ | 本轮从开始到结束的经过时间，包含中途等待 |
 | 启动延迟 | sₖ − pₖ | 实际启动相对计划的偏差 |
 
-在所读 ros2_control 实现中，主循环向 read、update、write 传入 measured_period。低频 controller 可能跳过若干轮，其实际更新间隔需单独记录。
+在本文列出的 ros2_control 源码版本中，主循环向 read、update、write 传入 measured_period。低频 controller 可能跳过若干轮，其实际更新间隔需单独记录。
 
 ![周期与耗时从哪里量起](../handbooks/figures/period-interval.svg)
 
@@ -30,6 +32,7 @@
 
 <a name="p3"></a>
 
-## 来源
+## 参考资料
 
-W01《学习ROS2执行模型》，第 27490–27505、28045–28065 行；W13《ROS2执行模型问答》，第 4588–4655、6491–6525 行。
+- [ros2_control · ros2_control_node.cpp](https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/ros2_control_node.cpp)　周期起点、measured_period 与 read/update/write 调用顺序
+- [ros2_control · controller_manager.cpp](https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/controller_manager.cpp)　控制器更新条件、接口释放与切换流程

@@ -179,42 +179,42 @@ article nav{display:none}
 <p class="hero-desc">就绪表示实体有工作可取。一个回调开始执行，还需要可用的 Executor 线程与 Callback Group 的执行权限。</p>
 </div>
 <div class="layout">
-<aside><a href="#p0">执行条件</a><a href="#p1">三线程算例</a><a href="#p2">并发验证</a><a href="#p3">来源</a></aside>
-<article><h2 id="p0">执行条件</h2>
+<aside><a href="#p0">执行条件</a><a href="#p1">三线程算例</a><a href="#p2">并发验证</a><a href="#p3">参考资料</a></aside>
+<article><p>在 ROS 2 中，Executor 从就绪实体选取工作，执行线程调用相应的 callback。Callback Group 定义哪些回调可以同时执行。</p><h2 id="p0">执行条件</h2>
 <div class="scroll"><table>
 <thead>
 <tr>
-  <th>条件</th>
-  <th>判定依据</th>
+<th>条件</th>
+<th>判定依据</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-  <td>工作就绪</td>
-  <td>订阅有可取样本，或定时器等实体触发</td>
+<td>工作就绪</td>
+<td>订阅有可取样本，或定时器等实体触发</td>
 </tr>
 <tr>
-  <td>线程可用</td>
-  <td>至少一个执行线程可以承担本次调用</td>
+<td>线程可用</td>
+<td>至少一个执行线程可以承担本次调用</td>
 </tr>
 <tr>
-  <td>回调组放行</td>
-  <td>同一 MutuallyExclusive 组在任一时刻至多执行一个回调；Reentrant 允许并发</td>
+<td>回调组放行</td>
+<td>同一 MutuallyExclusive 组在任一时刻至多执行一个回调；Reentrant 允许并发</td>
 </tr>
 </tbody>
 </table></div>
 <h2 id="p1">三线程算例</h2>
 <p>相机回调执行 500 ms，期间占用一个执行线程。若定时器与相机同属默认互斥组，即使另外两个线程空闲，定时器也须等相机回调返回。分属可并发的组时，空闲线程才有机会执行定时器。若两者访问同一可变对象，仍需同步读写。</p>
 <h2 id="p2">并发验证</h2>
-<p>固定负载和线程数，仅改变分组。记录回调名称、线程 ID、进入与退出时间。两个执行区间重叠，可以确认该次并发；线程 ID 不同只能确认由不同线程执行。此对照为课堂实验设计。</p>
-<h2 id="p3">来源</h2>
-<p>W01《学习ROS2执行模型》，第 15452–15536 行；W13《ROS2执行模型问答》，第 229–310 行。</p>
-<p><a href="../handbooks/executor.html#dispatch-check">查阅配套手册与图解 →</a></p></article>
+<p>固定负载和线程数，仅改变分组。记录回调名称、线程 ID、进入与退出时间。两个执行区间重叠，可以确认该次并发；线程 ID 不同只能确认由不同线程执行。该对照用于检验组权限是否限制并发。</p>
+
+
+<h2 id="p3">参考资料</h2><ul><li><a href="https://github.com/ros2/ros2_documentation/blob/jazzy/source/Concepts/Intermediate/About-Executors.rst">ROS 2 Jazzy · Executors</a>　wait set、线程与就绪工作项的调度语义</li><li><a href="https://github.com/ros2/ros2_documentation/blob/jazzy/source/How-To-Guides/Using-callback-groups.rst">ROS 2 Jazzy · Using Callback Groups</a>　互斥组、可重入组和同步等待的约束</li></ul></article>
 </div>
 </main>
 <footer class="hb-foot"><div>
 <nav aria-label="阅读导航" class="pager"><a href="../index.html#reading">返回专题目录</a></nav>
-<p class="source"><span>SOURCE</span>W01、W13</p>
+
 </div></footer>
 <script>
 (()=>{

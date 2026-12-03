@@ -1,5 +1,7 @@
 # 控制器切换：接口归属、命令缓冲与硬件反馈
 
+在 ros2_control 中，controller 计算目标并写入 command interface；硬件插件在 write() 阶段读取该接口，将目标转换为设备命令。
+
 controller 停用后停止正常 update；若 hardware 仍处于 Active，周期 write 可能继续。下次输出取决于缓冲值和硬件插件的发送规则。
 
 <a name="p0"></a>
@@ -34,6 +36,7 @@ STRICT 表示切换请求的严格处理策略。部分步骤已执行时，须�
 
 <a name="p3"></a>
 
-## 来源
+## 参考资料
 
-W01《学习ROS2执行模型》，第 30765–30795、31178–31289 行；W13《ROS2执行模型问答》，第 5333 起、6447–6490 行。
+- [ros2_control · controller_manager.cpp](https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/controller_manager.cpp)　控制器更新条件、接口释放与切换流程
+- [ros2_control · ros2_control_node.cpp](https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/ros2_control_node.cpp)　周期起点、measured_period 与 read/update/write 调用顺序

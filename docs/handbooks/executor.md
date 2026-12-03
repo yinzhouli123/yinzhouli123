@@ -2,8 +2,6 @@
 
 [手册目录](README.md) · [离线 HTML 文件](executor.html)
 
-W01 · 对话内完整 cheatsheet 转版
-
 <details>
 <summary>章节导航</summary>
 
@@ -22,12 +20,13 @@ W01 · 对话内完整 cheatsheet 转版
 - [10. ROS 2 工程 Debug 方法](#section-45)
 - [11. 与 ros2_control 的知识连接](#section-51)
 - [12. 常见工程设计原则](#section-52)
-- [13. 学习成果与能力评估](#section-53)
-- [已完成的互动学习](#section-54)
-- [已纠正的重要误区](#section-55)
-- [尚待实践验证](#section-56)
+- [13. 调度语义自检](#section-53)
+- [判定条件](#section-54)
+- [常见误判](#section-55)
+- [运行时检查](#section-56)
 - [14. 后续最值得做的实践](#section-57)
 - [15. 最终记忆版](#section-58)
+- [参考资料](#references)
 
 </details>
 
@@ -35,7 +34,7 @@ W01 · 对话内完整 cheatsheet 转版
 <p>面向 ROS 2 / C++ 机器人软件工程师<br/>
 学习范围：C++ 执行基础 → ROS 2 执行链路 → Executor → Callback Group → 并发与同步 → Service → 工程 Debug<br/>
 版本：V1.0<br/>
-学习状态：第一轮互动式概念学习与模拟故障诊断已完成，实际代码实验待验证。</p>
+适用说明：示例仅用于说明调度机制。</p>
 </blockquote>
 
 <hr/>
@@ -44,9 +43,7 @@ W01 · 对话内完整 cheatsheet 转版
 
 ## 执行路径与诊断顺序
 
-配套速查：[消息已经就绪，为什么另外两个线程还在等？](../articles/callback-ready.md)
-
-<p>典型订阅回调从“端点有可处理工作”到“回调执行完毕”，至少要区分以下观察点。讨论范围为课程中的常规 rclcpp Executor 和 wait-set 模型。</p>
+<p>典型订阅回调从“端点有可处理工作”到“回调执行完毕”，至少要区分以下观察点。讨论范围为常规 rclcpp Executor 和 wait-set 模型。</p>
 
 <table>
 <thead>
@@ -84,8 +81,6 @@ W01 · 对话内完整 cheatsheet 转版
 
 ![A 与 B 的就绪和调度时序](figures/executor-timing.svg)
 
-
-
 <a name="future-check"></a>
 
 ## Service 等待链：如何证伪一个死锁假设
@@ -119,7 +114,7 @@ W01 · 对话内完整 cheatsheet 转版
 </tbody>
 </table>
 
-<p>可记录请求编号、回调进入/退出时间和线程 ID 来区分“没有启动”“等待响应”和“执行缓慢”。W01 第 7800–7918 行为课程推演，W13 的并发问答可作补充。</p>
+<p>可记录请求编号、回调进入/退出时间和线程 ID 来区分“没有启动”“等待响应”和“执行缓慢”。本例仅分析等待条件，确认实际阻塞位置需检查运行时记录。</p>
 
 <a name="section-1"></a>
 
@@ -544,8 +539,6 @@ rclcpp::Subscription<Msg>::SharedPtr subscription_;
 
 ## 3. ROS 2 消息到 Callback 的完整链路
 
-
-
 <p>假设：</p>
 
 <ul>
@@ -643,59 +636,6 @@ ros2 topic type /odom
 <a name="section-14"></a>
 
 ## 4. Executor
-
-### 补充判据 · ROS 2 的基本执行模型（W13，第 6094–6147 行）
-
-<h4>1. 进程、节点、线程、回调、Executor</h4>
-
-<table>
-<thead>
-<tr>
-<th>概念</th>
-<th>含义</th>
-<th>容易混淆的地方</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>进程 Process</strong></td>
-<td>操作系统中运行的程序实例，通常有独立地址空间</td>
-<td>不保证互不影响，仍会竞争 CPU 等资源</td>
-</tr>
-<tr>
-<td><strong>节点 Node</strong></td>
-<td>组织某项功能及其 ROS 通信接口的模块</td>
-<td>节点不等于进程，也不等于线程</td>
-</tr>
-<tr>
-<td><strong>线程 Thread</strong></td>
-<td>实际执行代码的执行单元</td>
-<td>一个线程不必独占一个 CPU 核心</td>
-</tr>
-<tr>
-<td><strong>回调 Callback</strong></td>
-<td>事件就绪后执行的函数</td>
-<td>创建回调不等于为它创建线程</td>
-</tr>
-<tr>
-<td><strong>Executor</strong></td>
-<td>等待就绪工作，选择回调，并由执行线程运行</td>
-<td>通常不是 DDS 接收线程直接执行用户回调</td>
-</tr>
-</tbody>
-</table>
-
-<p>一个进程可以有多个节点、多个 Executor 和多个线程。这几个数量没有一一对应关系。</p>
-
-```mermaid
-flowchart LR
-    E["消息到达 / 定时器就绪"] --> R["Executor 发现可执行工作"]
-    R --> G{"回调组允许执行？"}
-    G -->|允许且有执行线程| C["线程执行回调"]
-    C --> O["操作系统安排线程使用 CPU"]
-```
-
-<p>图中是概念关系；真正运行回调代码，必须同时具备执行资格和 CPU 时间。</p>
 
 <a name="section-15"></a>
 
@@ -920,6 +860,59 @@ executor.spin_some();
 
 <hr/>
 
+### 补充判据 · ROS 2 的基本执行模型
+
+<h4>1. 进程、节点、线程、回调、Executor</h4>
+
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+<th>容易混淆的地方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>进程 Process</strong></td>
+<td>操作系统中运行的程序实例，通常有独立地址空间</td>
+<td>不保证互不影响，仍会竞争 CPU 等资源</td>
+</tr>
+<tr>
+<td><strong>节点 Node</strong></td>
+<td>组织某项功能及其 ROS 通信接口的模块</td>
+<td>节点不等于进程，也不等于线程</td>
+</tr>
+<tr>
+<td><strong>线程 Thread</strong></td>
+<td>实际执行代码的执行单元</td>
+<td>一个线程不必独占一个 CPU 核心</td>
+</tr>
+<tr>
+<td><strong>回调 Callback</strong></td>
+<td>事件就绪后执行的函数</td>
+<td>创建回调不等于为它创建线程</td>
+</tr>
+<tr>
+<td><strong>Executor</strong></td>
+<td>等待就绪工作，选择回调，并由执行线程运行</td>
+<td>通常不是 DDS 接收线程直接执行用户回调</td>
+</tr>
+</tbody>
+</table>
+
+<p>一个进程可以有多个节点、多个 Executor 和多个线程。这几个数量没有一一对应关系。</p>
+
+```mermaid
+flowchart LR
+    E["消息到达 / 定时器就绪"] --> R["Executor 发现可执行工作"]
+    R --> G{"回调组允许执行？"}
+    G -->|允许且有执行线程| C["线程执行回调"]
+    C --> O["操作系统安排线程使用 CPU"]
+```
+
+<p>图中是概念关系；真正运行回调代码，必须同时具备执行资格和 CPU 时间。</p>
+
 <a name="section-21"></a>
 
 ## 5. Wait Set
@@ -994,47 +987,6 @@ Service D：Not Ready
 <a name="section-24"></a>
 
 ## 6. SingleThreadedExecutor 与 MultiThreadedExecutor
-
-### 补充判据 · 线程、CPU、并发与异步（W13，第 6148–6204 行）
-
-<h4>1. 线程与 CPU 核心</h4>
-
-<ul>
-<li>操作系统安排线程使用逻辑核心。</li>
-<li>多个线程可以轮流使用同一个逻辑核心。</li>
-<li>同一个线程可以被调度到不同核心，除非特别设置亲和性。</li>
-<li>一个物理核心可能提供多个逻辑核心，但并非所有 CPU 都如此。</li>
-<li>“8 核 16 线程”不代表程序最多只能创建 16 个线程。</li>
-<li>等待锁、休眠、等待 I/O 的线程，不是在持续占用 CPU 执行。</li>
-</ul>
-
-<h4>4. 把任务移到后台，不等于消除等待</h4>
-
-```text
-交给工作线程 → 控制线程立即等结果
-```
-
-<p>控制线程仍然被阻塞。</p>
-
-<p>真正不阻塞的安排是：</p>
-
-```text
-交接任务 → 当前周期使用已有有效结果继续
-后台完成 → 后续周期接收新结果
-```
-
-<p>这会引入结果延迟，只有算法允许时才能采用。</p>
-
-<h4>5. 线程暂停，不等于任务结束</h4>
-
-<p>线程被操作系统暂停时：</p>
-
-<ul>
-<li>回调还没结束。</li>
-<li>Executor 执行线程仍被该回调占用。</li>
-<li>互斥回调组仍受该回调占用。</li>
-<li>持有的锁不会自动释放。</li>
-</ul>
 
 <a name="section-25"></a>
 
@@ -1137,62 +1089,52 @@ Thread 103：空闲
 
 <hr/>
 
+### 补充判据 · 线程、CPU、并发与异步
+
+<h4>1. 线程与 CPU 核心</h4>
+
+<ul>
+<li>操作系统安排线程使用逻辑核心。</li>
+<li>多个线程可以轮流使用同一个逻辑核心。</li>
+<li>同一个线程可以被调度到不同核心，除非特别设置亲和性。</li>
+<li>一个物理核心可能提供多个逻辑核心，但并非所有 CPU 都如此。</li>
+<li>“8 核 16 线程”不代表程序最多只能创建 16 个线程。</li>
+<li>等待锁、休眠、等待 I/O 的线程，不是在持续占用 CPU 执行。</li>
+</ul>
+
+<h4>4. 把任务移到后台，不等于消除等待</h4>
+
+```text
+交给工作线程 → 控制线程立即等结果
+```
+
+<p>控制线程仍然被阻塞。</p>
+
+<p>真正不阻塞的安排是：</p>
+
+```text
+交接任务 → 当前周期使用已有有效结果继续
+后台完成 → 后续周期接收新结果
+```
+
+<p>这会引入结果延迟，只有算法允许时才能采用。</p>
+
+<h4>5. 线程暂停，不等于任务结束</h4>
+
+<p>线程被操作系统暂停时：</p>
+
+<ul>
+<li>回调还没结束。</li>
+<li>Executor 执行线程仍被该回调占用。</li>
+<li>互斥回调组仍受该回调占用。</li>
+<li>持有的锁不会自动释放。</li>
+</ul>
+
 <a name="section-29"></a>
 
 ## 7. Callback Group
 
-**自建线程也在写时**　设接收线程更新整批关节反馈，回调在锁内复制。如果接收线程没有取得同一把锁，复制仍可能与写入交错。W13 第 4254–4267 行用这个例子补足了 W01 的读写双方加锁练习；复制完成后，处理私有副本可以在临界区外继续。
-
-
-### 补充判据 · 共享数据、同步与生命周期（W13，第 6205–6276 行）
-
-<h4>2. <code>shared_ptr</code> 与共享内存不是一回事</h4>
-
-<table>
-<thead>
-<tr>
-<th>概念</th>
-<th>解决的问题</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>shared_ptr</code></td>
-<td>谁还持有对象，对象什么时候释放</td>
-</tr>
-<tr>
-<td>进程间共享内存</td>
-<td>不同进程怎样访问同一块底层内存</td>
-</tr>
-<tr>
-<td><code>mutex</code></td>
-<td>多个线程怎样安全访问共享数据</td>
-</tr>
-</tbody>
-</table>
-
-<p>复制 <code>shared_ptr</code> 不复制对象，也不自动保护对象字段。</p>
-
-<h4>5. 死锁与优先级反转</h4>
-
-<p><strong>死锁</strong>：形成循环等待。</p>
-
-```text
-A 持有锁 1，等锁 2
-B 持有锁 2，等锁 1
-```
-
-<p>增加线程不能解除这种等待。减少嵌套持锁、统一拿锁顺序，可以避免部分问题。</p>
-
-<p><strong>优先级反转</strong>：高优先级线程等待低优先级线程持有的资源，却因中优先级任务抢占而被间接拖延。优先级继承可以缓解部分情况，但需要系统和锁支持。</p>
-
-<h4>6. 自建线程如何退出？</h4>
-
-<p>典型顺序：</p>
-
-<p><strong>通知停止 → 必要时唤醒 → 线程自行退出 → <code>join()</code> 等待完成 → 释放资源。</strong></p>
-
-<p><code>join()</code> 不会强制停止线程。<code>rclcpp::shutdown()</code> 也不会自动结束所有自建线程。</p>
+<p><strong>自建线程也在写时</strong>　设接收线程更新整批关节反馈，回调在锁内复制。如果接收线程没有取得同一把锁，复制仍可能与写入交错。复制完成后，处理私有副本可以在临界区外继续。</p>
 
 <a name="section-30"></a>
 
@@ -1331,6 +1273,56 @@ Thread 2：motor_callback(msg2)
 <p>三者不能互相替代。</p>
 
 <hr/>
+
+### 补充判据 · 共享数据、同步与生命周期
+
+<h4>2. <code>shared_ptr</code> 与共享内存不是一回事</h4>
+
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>解决的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shared_ptr</code></td>
+<td>谁还持有对象，对象什么时候释放</td>
+</tr>
+<tr>
+<td>进程间共享内存</td>
+<td>不同进程怎样访问同一块底层内存</td>
+</tr>
+<tr>
+<td><code>mutex</code></td>
+<td>多个线程怎样安全访问共享数据</td>
+</tr>
+</tbody>
+</table>
+
+<p>复制 <code>shared_ptr</code> 不复制对象，也不自动保护对象字段。</p>
+
+<h4>5. 死锁与优先级反转</h4>
+
+<p><strong>死锁</strong>：形成循环等待。</p>
+
+```text
+A 持有锁 1，等锁 2
+B 持有锁 2，等锁 1
+```
+
+<p>增加线程不能解除这种等待。减少嵌套持锁、统一拿锁顺序，可以避免部分问题。</p>
+
+<p><strong>优先级反转</strong>：高优先级线程等待低优先级线程持有的资源，却因中优先级任务抢占而被间接拖延。优先级继承可以缓解部分情况，但需要系统和锁支持。</p>
+
+<h4>6. 自建线程如何退出？</h4>
+
+<p>典型顺序：</p>
+
+<p><strong>通知停止 → 必要时唤醒 → 线程自行退出 → <code>join()</code> 等待完成 → 释放资源。</strong></p>
+
+<p><code>join()</code> 不会强制停止线程。<code>rclcpp::shutdown()</code> 也不会自动结束所有自建线程。</p>
 
 <a name="section-35"></a>
 
@@ -1794,72 +1786,17 @@ write()
 
 <a name="section-53"></a>
 
-## 13. 学习成果与能力评估
+## 13. 调度语义自检
 
 <a name="section-54"></a>
 
-## 已完成的互动学习
+## 判定条件
 
-<table>
-<thead>
-<tr>
-<th>阶段</th>
-<th>内容</th>
-<th>当前评价</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>C++ 执行基础</td>
-<td>近期概念通过</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Node / Subscription / Callback</td>
-<td>近期概念通过</td>
-</tr>
-<tr>
-<td>3</td>
-<td>消息执行链路</td>
-<td>近期概念通过</td>
-</tr>
-<tr>
-<td>4</td>
-<td>Executor / Wait Set</td>
-<td>近期概念通过</td>
-</tr>
-<tr>
-<td>5</td>
-<td>Single / MultiThreadedExecutor</td>
-<td>近期概念通过</td>
-</tr>
-<tr>
-<td>6</td>
-<td>Callback Group / Reentrant</td>
-<td>近期概念通过</td>
-</tr>
-<tr>
-<td>7</td>
-<td>Service / Future</td>
-<td>近期概念通过</td>
-</tr>
-<tr>
-<td>8</td>
-<td>Mutex / Callback Group 死锁</td>
-<td>近期概念通过</td>
-</tr>
-<tr>
-<td>9</td>
-<td>日志与综合 Debug</td>
-<td>模拟案例通过</td>
-</tr>
-</tbody>
-</table>
+<table><tr><th>待判定项</th><th>可用证据</th></tr><tr><td>工作就绪</td><td>实体有数据可取，或定时器到期</td></tr><tr><td>发生并发</td><td>两个回调的实际执行区间重叠</td></tr><tr><td>形成等待环</td><td>记录每个等待方占用的线程、回调组和所等条件</td></tr></table>
 
 <a name="section-55"></a>
 
-## 已纠正的重要误区
+## 常见误判
 
 <ol>
 <li>创建 Subscription 不等于执行 Callback。</li>
@@ -1876,7 +1813,7 @@ write()
 
 <a name="section-56"></a>
 
-## 尚待实践验证
+## 运行时检查
 
 <ul>
 <li>在 Ubuntu 24.04 上编译并运行最小 Executor 工程。</li>
@@ -1887,8 +1824,6 @@ write()
 <li>实际验证不同 Callback Group 的并发行为。</li>
 <li>在真实机器人节点中分析 Callback 延迟。</li>
 </ul>
-
-<p>特别注意：本次课程中的模拟日志和代码推理不等同于真实运行证据。实验 A 代码已经提供，但尚未获得实际编译运行结果。</p>
 
 <hr/>
 
@@ -2028,3 +1963,9 @@ Callback 执行
 ```
 
 <p>逐层排查。</p>
+
+<a name="references"></a>
+
+## 参考资料
+
+<ol><li><a href="https://github.com/ros2/ros2_documentation/blob/jazzy/source/Concepts/Intermediate/About-Executors.rst">ROS 2 Jazzy · Executors</a>　wait set、线程与就绪工作项的调度语义</li><li><a href="https://github.com/ros2/ros2_documentation/blob/jazzy/source/How-To-Guides/Using-callback-groups.rst">ROS 2 Jazzy · Using Callback Groups</a>　互斥组、可重入组和同步等待的约束</li></ol>

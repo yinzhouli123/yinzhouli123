@@ -1,5 +1,7 @@
 # 反馈快照的一致性、新鲜度与采样同步
 
+快照是控制器在一次读取中取得的一组反馈值。判断这些值能否用于当前控制周期，需要分别核查采样时刻、批次和读取过程。
+
 快照固定一次读取所得的字段值。访问安全、批次一致、数据年龄与采样同步各有独立判据。
 
 <a name="p0"></a>
@@ -33,6 +35,7 @@
 
 <a name="p3"></a>
 
-## 来源
+## 参考资料
 
-W09《ROS中间件入门》，第 4410–4444 行；W13《ROS2执行模型问答》，第 6277–6312 行；W21《解释UMI示范到机器人执行》，第 1498–1515 行。
+- [ROS 2 Jazzy · Quality of Service settings](https://github.com/ros2/ros2_documentation/blob/jazzy/source/Concepts/Intermediate/About-Quality-of-Service-Settings.rst)　history、depth 及端点兼容性
+- [Chi 等 · Universal Manipulation Interface，RSS 2024](https://umi-gripper.github.io/)　手持示范采集、延迟匹配与相对轨迹表示

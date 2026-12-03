@@ -1,5 +1,7 @@
 # UMI 示范数据：观测对齐、动作标签与位姿锚点
 
+UMI（Universal Manipulation Interface）使用手持夹具采集人类示范，并将观测与后续运动配对，用于学习机器人策略。
+
 一个训练样本由决策时刻可用的观测和随后一段示范动作构成。动作标签可从夹具运动重建。
 
 <a name="section-1"></a>
@@ -28,7 +30,7 @@
 
 ## Action chunk 的固定锚点
 
-本课程采用局部相对位姿编码。同一批第 k 个目标为 **Tₐ · ΔTₖ**，Tₐ 是本次预测时的末端位姿。获得新观测并重新预测后才更新锚点。
+本文采用以预测起点为锚点的局部相对位姿编码。同一批第 k 个目标为 **Tₐ · ΔTₖ**，Tₐ 是本次预测时的末端位姿。获得新观测并重新预测后才更新锚点。
 
 一维算例：锚点为 10 cm，偏移为 +1、+2、+3 cm，目标为 **11、12、13 cm**。逐项累加会得到 11、13、16 cm，对应另一种编码。
 
@@ -40,4 +42,7 @@
 
 核对图像采样与到达时刻、动作标签的未来时间窗、目标坐标系和批次锚点。另行记录推理与执行延迟。文中时间和频率均为教学算例。
 
-来源：W21《解释UMI示范到机器人执行》，第 233、588–719、1376–1442、1472–1515 行。
+## 参考资料
+
+- [Chi 等 · Universal Manipulation Interface，RSS 2024](https://umi-gripper.github.io/)　手持示范采集、延迟匹配与相对轨迹表示
+- [UMI · UmiDataset](https://github.com/real-stanford/universal_manipulation_interface/blob/d095ba9590df789df5189eea5ee7e431689038a6/diffusion_policy/dataset/umi_dataset.py)　数据采样、位姿编码与动作序列构造

@@ -1,5 +1,7 @@
 # Executor 回调调度与并发条件
 
+在 ROS 2 中，Executor 从就绪实体选取工作，执行线程调用相应的 callback。Callback Group 定义哪些回调可以同时执行。
+
 就绪表示实体有工作可取。一个回调开始执行，还需要可用的 Executor 线程与 Callback Group 的执行权限。
 
 <a name="p0"></a>
@@ -22,10 +24,11 @@
 
 ## 并发验证
 
-固定负载和线程数，仅改变分组。记录回调名称、线程 ID、进入与退出时间。两个执行区间重叠，可以确认该次并发；线程 ID 不同只能确认由不同线程执行。此对照为课堂实验设计。
+固定负载和线程数，仅改变分组。记录回调名称、线程 ID、进入与退出时间。两个执行区间重叠，可以确认该次并发；线程 ID 不同只能确认由不同线程执行。该对照用于检验组权限是否限制并发。
 
 <a name="p3"></a>
 
-## 来源
+## 参考资料
 
-W01《学习ROS2执行模型》，第 15452–15536 行；W13《ROS2执行模型问答》，第 229–310 行。
+- [ROS 2 Jazzy · Executors](https://github.com/ros2/ros2_documentation/blob/jazzy/source/Concepts/Intermediate/About-Executors.rst)　wait set、线程与就绪工作项的调度语义
+- [ROS 2 Jazzy · Using Callback Groups](https://github.com/ros2/ros2_documentation/blob/jazzy/source/How-To-Guides/Using-callback-groups.rst)　互斥组、可重入组和同步等待的约束

@@ -179,18 +179,17 @@ article nav{display:none}
     <p class="hero-desc">从消息到达、Wait Set、Callback Group 到死锁证伪与 Debug</p>
   </div>
   <div class="layout">
-    <aside><b>本页目录</b><a href="#dispatch-check">执行路径与诊断顺序</a><a href="#future-check">Service 等待链：如何证伪一个死锁假设</a><a href="#section-1">0. 核心知识框架</a><a href="#section-2">1. C++ 执行基础</a><a href="#section-9">2. ROS 2 Node、Subscription 与 Callback</a><a href="#section-13">3. ROS 2 消息到 Callback 的完整链路</a><a href="#section-14">4. Executor</a><a href="#section-21">5. Wait Set</a><a href="#section-24">6. SingleThreadedExecutor 与 MultiThreadedExecutor</a><a href="#section-29">7. Callback Group</a><a href="#section-35">8. Service、Client、Server 与 Future</a><a href="#section-41">9. Deadlock 与并发问题</a><a href="#section-45">10. ROS 2 工程 Debug 方法</a><a href="#section-51">11. 与 ros2_control 的知识连接</a><a href="#section-52">12. 常见工程设计原则</a><a href="#section-53">13. 学习成果与能力评估</a><a href="#section-54">已完成的互动学习</a><a href="#section-55">已纠正的重要误区</a><a href="#section-56">尚待实践验证</a><a href="#section-57">14. 后续最值得做的实践</a><a href="#section-58">15. 最终记忆版</a></aside>
+    <aside><b>本页目录</b><a href="#dispatch-check">执行路径与诊断顺序</a><a href="#future-check">Service 等待链：如何证伪一个死锁假设</a><a href="#section-1">0. 核心知识框架</a><a href="#section-2">1. C++ 执行基础</a><a href="#section-9">2. ROS 2 Node、Subscription 与 Callback</a><a href="#section-13">3. ROS 2 消息到 Callback 的完整链路</a><a href="#section-14">4. Executor</a><a href="#section-21">5. Wait Set</a><a href="#section-24">6. SingleThreadedExecutor 与 MultiThreadedExecutor</a><a href="#section-29">7. Callback Group</a><a href="#section-35">8. Service、Client、Server 与 Future</a><a href="#section-41">9. Deadlock 与并发问题</a><a href="#section-45">10. ROS 2 工程 Debug 方法</a><a href="#section-51">11. 与 ros2_control 的知识连接</a><a href="#section-52">12. 常见工程设计原则</a><a href="#section-53">13. 调度语义自检</a><a href="#section-54">判定条件</a><a href="#section-55">常见误判</a><a href="#section-56">运行时检查</a><a href="#section-57">14. 后续最值得做的实践</a><a href="#section-58">15. 最终记忆版</a><a href="#references">参考资料</a></aside>
     <article><blockquote>
 <p>面向 ROS 2 / C++ 机器人软件工程师<br/>
 学习范围：C++ 执行基础 → ROS 2 执行链路 → Executor → Callback Group → 并发与同步 → Service → 工程 Debug<br/>
 版本：V1.0<br/>
-学习状态：第一轮互动式概念学习与模拟故障诊断已完成，实际代码实验待验证。</p>
+适用说明：示例仅用于说明调度机制。</p>
 </blockquote>
 <hr/>
 <h2 id="dispatch-check">执行路径与诊断顺序</h2>
-<p>配套速查：<a href="../articles/callback-ready.html">消息已经就绪，为什么另外两个线程还在等？</a></p>
 
-<p>典型订阅回调从“端点有可处理工作”到“回调执行完毕”，至少要区分以下观察点。讨论范围为课程中的常规 rclcpp Executor 和 wait-set 模型。</p>
+<p>典型订阅回调从“端点有可处理工作”到“回调执行完毕”，至少要区分以下观察点。讨论范围为常规 rclcpp Executor 和 wait-set 模型。</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -223,9 +222,7 @@ article nav{display:none}
 </tbody>
 </table></div>
 <p><strong>时序算例</strong>：单线程上 A 从 0 ms 执行至 20 ms；B 在 5 ms 就绪。假设 A 持续占用唯一执行线程，则 B 最早只能在 20 ms 开始，至少等待 15 ms。若有多个线程且 A、B 同属一个 MutuallyExclusive 组，组权限仍限制 B；若分属可并发的组，则需另查线程是否空闲。数字为教学设定。</p>
-
-<figure data-image="figures/executor-timing.svg" style="margin:1.25rem auto;width:min(100%,32rem)"><svg style="display:block;width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 268" role="img" aria-label="A 与 B 的就绪和调度时序" font-family="system-ui, sans-serif"><title>单线程上的就绪与执行</title><desc>A 与 B 的就绪和调度时序</desc><defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#267969"/></marker></defs><rect x="0" y="0" width="420" height="268" rx="8" fill="#f5f6ef" stroke="none"/><text x="22" y="34" text-anchor="start" font-size="20" font-weight="700" fill="#183845">单线程上的就绪与执行</text><path d="M56 76 V207" fill="none" stroke="#c7d2cd" stroke-width="2"/><text x="56" y="230" text-anchor="middle" font-size="14" font-weight="400" fill="#183845">0 ms</text><path d="M131 76 V207" fill="none" stroke="#c7d2cd" stroke-width="2"/><text x="131" y="230" text-anchor="middle" font-size="14" font-weight="400" fill="#183845">5 ms</text><path d="M356 76 V207" fill="none" stroke="#c7d2cd" stroke-width="2"/><text x="356" y="230" text-anchor="middle" font-size="14" font-weight="400" fill="#183845">20 ms</text><rect x="56" y="82" width="300" height="38" rx="8" fill="#1b6155" stroke="none"/><text x="206" y="107" text-anchor="middle" font-size="16" font-weight="700" fill="white">A 占用唯一执行线程</text><rect x="131" y="156" width="225" height="37" rx="8" fill="#fae9bd" stroke="none"/><text x="243" y="180" text-anchor="middle" font-size="15" font-weight="700" fill="#183845">B 已就绪，等待 ≥ 15 ms</text><text x="131" y="146" text-anchor="middle" font-size="14" font-weight="400" fill="#183845">B 就绪</text><text x="356" y="63" text-anchor="middle" font-size="14" font-weight="400" fill="#183845">A 结束</text><path d="M356 195 v9 h39" fill="none" stroke="#267969" stroke-width="2" marker-end="url(#tip)"/><text x="396" y="251" text-anchor="end" font-size="15" font-weight="400" fill="#183845">20 ms 起，B 才有机会执行</text></svg></figure>
-
+<figure data-image="figures/executor-timing.svg" style="margin:1.25rem auto;width:min(100%,32rem)"><svg aria-label="A 与 B 的就绪和调度时序" font-family="system-ui, sans-serif" role="img" style="display:block;width:100%;height:auto" viewbox="0 0 420 268" xmlns="http://www.w3.org/2000/svg"><title>单线程上的就绪与执行</title><desc>A 与 B 的就绪和调度时序</desc><defs><marker id="tip" markerheight="5" markerwidth="5" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0 L8 4 L0 8 Z" fill="#267969"></path></marker></defs><rect fill="#f5f6ef" height="268" rx="8" stroke="none" width="420" x="0" y="0"></rect><text fill="#183845" font-size="20" font-weight="700" text-anchor="start" x="22" y="34">单线程上的就绪与执行</text><path d="M56 76 V207" fill="none" stroke="#c7d2cd" stroke-width="2"></path><text fill="#183845" font-size="14" font-weight="400" text-anchor="middle" x="56" y="230">0 ms</text><path d="M131 76 V207" fill="none" stroke="#c7d2cd" stroke-width="2"></path><text fill="#183845" font-size="14" font-weight="400" text-anchor="middle" x="131" y="230">5 ms</text><path d="M356 76 V207" fill="none" stroke="#c7d2cd" stroke-width="2"></path><text fill="#183845" font-size="14" font-weight="400" text-anchor="middle" x="356" y="230">20 ms</text><rect fill="#1b6155" height="38" rx="8" stroke="none" width="300" x="56" y="82"></rect><text fill="white" font-size="16" font-weight="700" text-anchor="middle" x="206" y="107">A 占用唯一执行线程</text><rect fill="#fae9bd" height="37" rx="8" stroke="none" width="225" x="131" y="156"></rect><text fill="#183845" font-size="15" font-weight="700" text-anchor="middle" x="243" y="180">B 已就绪，等待 ≥ 15 ms</text><text fill="#183845" font-size="14" font-weight="400" text-anchor="middle" x="131" y="146">B 就绪</text><text fill="#183845" font-size="14" font-weight="400" text-anchor="middle" x="356" y="63">A 结束</text><path d="M356 195 v9 h39" fill="none" marker-end="url(#tip)" stroke="#267969" stroke-width="2"></path><text fill="#183845" font-size="15" font-weight="400" text-anchor="end" x="396" y="251">20 ms 起，B 才有机会执行</text></svg></figure>
 <h2 id="future-check">Service 等待链：如何证伪一个死锁假设</h2>
 <p>设 A 在回调中等待 future，完成工作 B 需要 Executor 调度。先画等待链，再逐一改变条件。</p>
 <div class="scroll"><table>
@@ -254,7 +251,7 @@ article nav{display:none}
 </tr>
 </tbody>
 </table></div>
-<p>可记录请求编号、回调进入/退出时间和线程 ID 来区分“没有启动”“等待响应”和“执行缓慢”。W01 第 7800–7918 行为课程推演，W13 的并发问答可作补充。</p><h2 id="section-1">0. 核心知识框架</h2>
+<p>可记录请求编号、回调进入/退出时间和线程 ID 来区分“没有启动”“等待响应”和“执行缓慢”。本例仅分析等待条件，确认实际阻塞位置需检查运行时记录。</p><h2 id="section-1">0. 核心知识框架</h2>
 <p>整个专题实际上围绕一个问题：</p>
 <p><strong>ROS 2 程序中的 Callback 究竟由谁、在什么条件下、使用哪个线程执行？</strong></p>
 <p>需要理解四个层次：</p>
@@ -557,7 +554,6 @@ Thread B 持有锁 B，等待锁 A
 <p>如果只创建临时对象而没有保存，临时 <code>SharedPtr</code> 销毁后，Subscription 可能随之销毁。</p>
 <hr/>
 <h2 id="section-13">3. ROS 2 消息到 Callback 的完整链路</h2>
-
 <p>假设：</p>
 <ul>
 <li>Node A 发布 <code>/odom</code>。</li>
@@ -803,7 +799,7 @@ executor.spin();
 <li>实时控制循环：不能仅靠 <code>spin_some()</code> 保证实时性。</li>
 </ul>
 <hr/>
-<h3>补充判据 · ROS 2 的基本执行模型（W13，第 6094–6147 行）</h3><h4>1. 进程、节点、线程、回调、Executor</h4><div class="scroll"><table>
+<h3>补充判据 · ROS 2 的基本执行模型</h3><h4>1. 进程、节点、线程、回调、Executor</h4><div class="scroll"><table>
 <thead>
 <tr>
 <th>概念</th>
@@ -958,7 +954,7 @@ Thread 103：空闲
 <p>线程 ID 不等于 Callback Group ID。</p>
 <p>判断实际并发，应该观察 Callback 的开始、结束时间区间是否重叠。</p>
 <hr/>
-<h3>补充判据 · 线程、CPU、并发与异步（W13，第 6148–6204 行）</h3><h4>1. 线程与 CPU 核心</h4><ul>
+<h3>补充判据 · 线程、CPU、并发与异步</h3><h4>1. 线程与 CPU 核心</h4><ul>
 <li>操作系统安排线程使用逻辑核心。</li>
 <li>多个线程可以轮流使用同一个逻辑核心。</li>
 <li>同一个线程可以被调度到不同核心，除非特别设置亲和性。</li>
@@ -975,8 +971,7 @@ Thread 103：空闲
 <li>持有的锁不会自动释放。</li>
 </ul>
 <h2 id="section-29">7. Callback Group</h2>
-<p><strong>自建线程也在写时</strong>　设接收线程更新整批关节反馈，回调在锁内复制。如果接收线程没有取得同一把锁，复制仍可能与写入交错。W13 第 4254–4267 行用这个例子补足了 W01 的读写双方加锁练习；复制完成后，处理私有副本可以在临界区外继续。</p>
-
+<p><strong>自建线程也在写时</strong>　设接收线程更新整批关节反馈，回调在锁内复制。如果接收线程没有取得同一把锁，复制仍可能与写入交错。复制完成后，处理私有副本可以在临界区外继续。</p>
 <h3 id="section-30">7.1 两种类型</h3>
 <div class="scroll"><table>
 <thead>
@@ -1074,7 +1069,7 @@ Thread 2：motor_callback(msg2)
 </ul>
 <p>三者不能互相替代。</p>
 <hr/>
-<h3>补充判据 · 共享数据、同步与生命周期（W13，第 6205–6276 行）</h3><h4>2. <code>shared_ptr</code> 与共享内存不是一回事</h4><div class="scroll"><table>
+<h3>补充判据 · 共享数据、同步与生命周期</h3><h4>2. <code>shared_ptr</code> 与共享内存不是一回事</h4><div class="scroll"><table>
 <thead>
 <tr>
 <th>概念</th>
@@ -1422,65 +1417,10 @@ write()
 <li>修复后必须验证，而不只是看到日志恢复。</li>
 </ol>
 <hr/>
-<h2 id="section-53">13. 学习成果与能力评估</h2>
-<h2 id="section-54">已完成的互动学习</h2>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>阶段</th>
-<th>内容</th>
-<th>当前评价</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>C++ 执行基础</td>
-<td>近期概念通过</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Node / Subscription / Callback</td>
-<td>近期概念通过</td>
-</tr>
-<tr>
-<td>3</td>
-<td>消息执行链路</td>
-<td>近期概念通过</td>
-</tr>
-<tr>
-<td>4</td>
-<td>Executor / Wait Set</td>
-<td>近期概念通过</td>
-</tr>
-<tr>
-<td>5</td>
-<td>Single / MultiThreadedExecutor</td>
-<td>近期概念通过</td>
-</tr>
-<tr>
-<td>6</td>
-<td>Callback Group / Reentrant</td>
-<td>近期概念通过</td>
-</tr>
-<tr>
-<td>7</td>
-<td>Service / Future</td>
-<td>近期概念通过</td>
-</tr>
-<tr>
-<td>8</td>
-<td>Mutex / Callback Group 死锁</td>
-<td>近期概念通过</td>
-</tr>
-<tr>
-<td>9</td>
-<td>日志与综合 Debug</td>
-<td>模拟案例通过</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="section-55">已纠正的重要误区</h2>
+<h2 id="section-53">13. 调度语义自检</h2>
+<h2 id="section-54">判定条件</h2>
+<div class="scroll"><table><tr><th>待判定项</th><th>可用证据</th></tr><tr><td>工作就绪</td><td>实体有数据可取，或定时器到期</td></tr><tr><td>发生并发</td><td>两个回调的实际执行区间重叠</td></tr><tr><td>形成等待环</td><td>记录每个等待方占用的线程、回调组和所等条件</td></tr></table></div>
+<h2 id="section-55">常见误判</h2>
 <ol>
 <li>创建 Subscription 不等于执行 Callback。</li>
 <li>消息到达不等于 Callback 立即执行。</li>
@@ -1493,7 +1433,7 @@ write()
 <li>不使用业务 Mutex，也可能发生 Callback Group 死锁。</li>
 <li>程序部分功能卡住，不代表整个进程都死锁。</li>
 </ol>
-<h2 id="section-56">尚待实践验证</h2>
+<h2 id="section-56">运行时检查</h2>
 <ul>
 <li>在 Ubuntu 24.04 上编译并运行最小 Executor 工程。</li>
 <li>实际复现 Callback Group 死锁。</li>
@@ -1503,7 +1443,7 @@ write()
 <li>实际验证不同 Callback Group 的并发行为。</li>
 <li>在真实机器人节点中分析 Callback 延迟。</li>
 </ul>
-<p>特别注意：本次课程中的模拟日志和代码推理不等同于真实运行证据。实验 A 代码已经提供，但尚未获得实际编译运行结果。</p>
+
 <hr/>
 <h2 id="section-57">14. 后续最值得做的实践</h2>
 <p>不再安排大量新概念，优先完成三个实践：</p>
@@ -1612,13 +1552,13 @@ Callback 执行
   ↓
 共享数据与同步
 </code></pre>
-<p>逐层排查。</p></article>
+<p>逐层排查。</p><h2 id="references">参考资料</h2><ol><li><a href="https://github.com/ros2/ros2_documentation/blob/jazzy/source/Concepts/Intermediate/About-Executors.rst">ROS 2 Jazzy · Executors</a>　wait set、线程与就绪工作项的调度语义</li><li><a href="https://github.com/ros2/ros2_documentation/blob/jazzy/source/How-To-Guides/Using-callback-groups.rst">ROS 2 Jazzy · Using Callback Groups</a>　互斥组、可重入组和同步等待的约束</li></ol></article>
   </div>
 </main>
 
 <footer class="hb-foot"><div>
   <nav class="pager" aria-label="相邻手册"><a class="prev" href="fieldbus-cli-cheatsheet.html"><small>← 上一本</small><b>EtherCAT 与 SocketCAN 命令行速查</b></a><a class="next" href="ros2-control-source.html"><small>下一本 →</small><b>ros2_control 源码导读</b></a></nav>
-  <p class="source"><span>SOURCE</span>W01 · 对话内完整 cheatsheet 转版</p>
+
 </div></footer>
 <script>
 (()=>{
