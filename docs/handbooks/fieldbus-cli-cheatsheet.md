@@ -74,6 +74,8 @@
 
 ## 工具选择与核查顺序
 
+面对“轴状态不更新”，先明确承载这条反馈的总线。SocketCAN 上观察到某个 CAN-ID 后，要结合节点配置与 PDO 映射解释载荷；在 IgH 系统上则核对从站位置、过程数据映射和 domain 状态。两条路径最终都要落到同一问题：应用读到的字段，是否来自预期轴的本次有效反馈？
+
 <ol>
 <li>IgH 工具边界：<code>master</code>、<code>slaves</code>、从站选择。</li>
 <li>过程数据诊断：<code>config</code>、<code>domains</code>、<code>pdos</code>、WKC。</li>

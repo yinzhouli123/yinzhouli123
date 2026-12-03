@@ -465,6 +465,8 @@ __pycache__
 <li>不要把大型 rosbag 无意间放进 build context。</li>
 </ul>
 <h2 id="section-11">2.7 COPY 与 Volume</h2>
+<p>假设镜像构建时已将配置复制到 /app/config。启动容器时若将宿主机的空目录挂到同一路径，进程看到的便是空目录。用同一镜像分别在有挂载和无挂载条件下读取该路径，再对照容器的 Mounts，就能判断文件缺在镜像层，还是被运行时挂载遮住了。</p>
+
 <figure data-image="figures/mount-overlay.svg" style="max-width:34rem;margin:1.4rem auto"><svg aria-label="镜像原目录保存构建时复制的文件；运行时绑定挂载到该目录后，容器从挂载源读取。" font-family="system-ui, sans-serif" role="img" style="display:block;width:100%;height:auto" viewbox="0 0 430 263" xmlns="http://www.w3.org/2000/svg"><title>同一路径在容器中指向哪里？</title><defs><marker id="mount-overlay-tip" markerheight="5" markerwidth="5" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#37796b"></path></marker></defs><rect fill="#f5f6ef" height="263" rx="7" width="430" x="0" y="0"></rect><text fill="#173c40" font-size="20" font-weight="650" text-anchor="start" x="18" y="34">同一路径在容器中指向哪里？</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="start" x="18" y="70">镜像内的目录</text><rect fill="#e1e8dc" height="36" rx="7" width="394" x="18" y="82"></rect><text fill="#173c40" font-size="15" font-weight="400" text-anchor="start" x="32" y="106">/app/config/      ←  构建时复制的文件</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="start" x="18" y="151">容器启动，绑定同一路径</text><rect fill="#d1e8da" height="42" rx="7" width="394" x="18" y="164"></rect><text fill="#173c40" font-size="17" font-weight="650" text-anchor="start" x="32" y="191">./config/      →      /app/config/</text><text fill="#173c40" font-size="15" font-weight="400" text-anchor="start" x="18" y="241">容器读取挂载源；镜像原目录的内容被遮住。</text></svg></figure>
 <p>COPY：</p>
 <pre><code class="language-dockerfile">COPY config.yaml /app/config.yaml

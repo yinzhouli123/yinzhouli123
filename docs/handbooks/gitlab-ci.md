@@ -27,6 +27,8 @@
 
 ## 调度与数据传递
 
+读一条 build → test 依赖时，先区分三种现象。Pipeline 里没有 test，先检查创建规则；test 已出现但一直 pending，检查依赖状态、匹配标签与 Runner 槽位；test 已运行却找不到二进制，则沿 build 的产物路径和 test 的下载目录追踪。只有最后一种现象能说明任务已经进入执行环境。
+
 <table>
 <thead>
 <tr>

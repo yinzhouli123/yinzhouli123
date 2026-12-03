@@ -331,6 +331,8 @@ shutdown → FINALIZED；unload 由 Controller Manager 移除实例</code></pre>
 下一通信周期产生新 Inputs → 新 StateSnapshot</code></pre>
 <p><code>period</code> 是相邻 update 起始时间差，不是 update 函数执行耗时。积分/差分使用实际 period，不要硬编码 <code>0.002</code>。</p>
 <h2 id="snapshot">状态快照契约</h2>
+<p>硬件 read() 将一组关节值交给 controller 前，应明确“这一组”的提交边界。例如，设备按轴异步上报，锁能保护一次内存复制，却无法自动让六个轴属于同一采样批次。若控制器要求同批反馈，插件需要保存批次标识，收齐后再发布；若允许跨批次，则应提供可判断时间差的依据。</p>
+
 <pre><code>通信线程：
   在 next_snapshot 中收齐六轴 → 解码/校验 → 记录 received_at/sequence
   → 检查 valid_axes_mask、batch、WKC/valid、age、skew、drive fault

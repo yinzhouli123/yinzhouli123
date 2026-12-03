@@ -184,7 +184,9 @@ article nav{display:none}
 <p><strong>测量年龄 = 消费时刻 − 采样时刻</strong>，前提是两个时间戳已换算到同一时基。只有接收时戳时，可以计算接收后的等待时间。</p>
 <p>算例：100 ms 拍摄、120 ms 送达，到达时图像已有 20 ms 的年龄。重放 110 ms 的在线决策时，该图像尚不可用。减小 QoS history depth 可减少历史样本积压，采集与传输延迟仍需单独测量。</p>
 <figure style="max-width:34rem;margin:1.4rem auto"><svg aria-label="图像在 100 ms 拍摄，110 ms 做决策时仍不可用，120 ms 送达时已经过去 20 ms。" font-family="system-ui, sans-serif" role="img" style="display:block;width:100%;height:auto" viewbox="0 0 430 188" xmlns="http://www.w3.org/2000/svg"><title>一次拍摄，三个时刻</title><defs><marker id="sample-arrival-tip" markerheight="5" markerwidth="5" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#37796b"></path></marker></defs><rect fill="#f5f6ef" height="188" rx="7" width="430" x="0" y="0"></rect><text fill="#173c40" font-size="20" font-weight="650" text-anchor="start" x="18" y="34">一次拍摄，三个时刻</text><path d="M40 111H397" fill="none" marker-end="url(#sample-arrival-tip)" stroke="#37796b" stroke-width="2"></path><circle cx="53" cy="111" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="17" font-weight="650" text-anchor="middle" x="53" y="81">拍摄</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="53" y="141">100 ms</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="middle" x="53" y="168">采样时刻</text><circle cx="206" cy="111" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="17" font-weight="650" text-anchor="middle" x="206" y="81">决策</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="206" y="141">110 ms</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="middle" x="206" y="168">图像尚未送达</text><circle cx="361" cy="111" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="17" font-weight="650" text-anchor="middle" x="361" y="81">送达</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="361" y="141">120 ms</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="middle" x="361" y="168">观测年龄 20 ms</text></svg>
-</figure><h2 id="p1">快照判据</h2>
+</figure>
+<p>沿用这帧图像。若控制器在 135 ms 才取用它，图像年龄为 35 ms，其中 20 ms 在送达前经过，15 ms 在送达后经过。若只保存接收时间，日志就只能算出后面的 15 ms。同一帧下轮再用时，要保留原采样时戳，否则重复读取会把旧观测记成新观测。</p>
+<h2 id="p1">快照判据</h2>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -217,10 +219,14 @@ article nav{display:none}
 </tbody>
 </table></div>
 <p>多关节目标应固定名称与下标映射。接口若要求全量更新，缺轴应拒收整条命令；允许部分更新时，须定义缺失轴的处理。</p>
+
+<p>设六个关节本轮应属于批次 42。写线程更新前五轴后释放锁，读线程此时复制，最后一轴仍属于批次 41。每次访问都可以正确加锁，读出的六个数却跨了两批。若协议要求整批一致，写方须先组好完整批次，再一次提交。即使批次一致，各轴是否同时采样仍要比较各自的采样时刻。</p>
 <h2 id="p2">诊断记录</h2>
 <p>在采集、接收、消费三个位置关联同一序号。序号停滞时定位最后一次有效采集或提交；序号递增而年龄持续超限时，分段比较传输与消费延迟。</p>
 
 
+
+<p>比较两个相邻消费周期：若消费端两次都拿到序号 42，先看采集端是否已产生 43；若已产生，再查 43 是否到达并完成提交。若采样频率本就低于消费频率，重复序号可能完全符合预期。此时能否继续使用这批数据，由允许的最大年龄决定。</p>
 <h2 id="p3">参考资料</h2><ul><li><a href="https://github.com/ros2/ros2_documentation/blob/jazzy/source/Concepts/Intermediate/About-Quality-of-Service-Settings.rst">ROS 2 Jazzy · Quality of Service settings</a>　history、depth 及端点兼容性</li><li><a href="https://umi-gripper.github.io/">Chi 等 · Universal Manipulation Interface，RSS 2024</a>　手持示范采集、延迟匹配与相对轨迹表示</li></ul></article>
 </div>
 </main>

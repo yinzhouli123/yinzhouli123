@@ -203,6 +203,8 @@ article nav{display:none}
 </tbody>
 </table></div>
 <p>STRICT 表示切换请求的严格处理策略。部分步骤已执行时，须查询实际状态；请求结果不足以证明输出连续。</p>
+
+<p>假设位置控制器 A 正在输出目标，现请求由 B 接管。若 B 需要的接口在预检时便发生冲突，应先查 A 是否仍在更新。若日志已记录 A 停用，随后才记录 B 激活失败，则应从 A 最后一次更新往后追踪。两种情况下，请求方都可能只看到“切换失败”，需要检查的周期却不同。</p>
 <h2 id="p1">命令交接与故障边界</h2>
 <div class="scroll"><table>
 <thead>
@@ -235,6 +237,9 @@ article nav{display:none}
 <p>若设计要求维持当前位置，先确认位置反馈有效且新鲜，再用该值初始化目标，核对第一条实际发送的命令与驱动模式反馈。初始零值、NaN 或单独一个有限数值，都不足以确认有效位置。</p>
 
 
+
+<p>设切换前 A 的最后目标为 0.80 rad，关节反馈为 0.62 rad。两者不同很正常，设备可能仍在趋近目标。若接管意图是保持切换时的位置，沿用 0.80 rad 会保留 0.18 rad 的偏差；直接填零则会引入反方向的偏差。只有确认 0.62 rad 属于该轴、单位正确、样本足够新，才有依据选它作为首个保持目标。</p>
+<p>回放切换记录时，按周期对齐三个值：B 写入的首个目标、插件实际发送的目标和下一次有效反馈。前两者不同，先查发送条件与缓冲交接；两者一致而位置尚未到达，再看模式确认和跟踪过程。关节有惯性，下一帧位置未等于目标，本身不能证明命令丢失。</p>
 <h2 id="p3">参考资料</h2><ul><li><a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/controller_manager.cpp">ros2_control · controller_manager.cpp</a>　控制器更新条件、接口释放与切换流程</li><li><a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/ros2_control_node.cpp">ros2_control · ros2_control_node.cpp</a>　周期起点、measured_period 与 read/update/write 调用顺序</li></ul></article>
 </div>
 </main>

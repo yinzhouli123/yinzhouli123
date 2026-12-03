@@ -69,6 +69,8 @@ Node(
 
 ## 2. 话题重映射
 
+设节点使用相对话题名 scan，并运行于 /front 命名空间。默认解析为 /front/scan；若将 scan 重映射到相对名 lidar，则应在 /front/lidar 上查找端点。若目标写成绝对名 /lidar，端点会出现在根命名空间。用 ros2 node info 核对运行节点实际注册的名称，再决定在哪个话题上观察数据。
+
 ```python
 Node(
     package="my_pkg",

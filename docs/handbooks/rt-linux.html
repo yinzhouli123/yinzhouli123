@@ -206,6 +206,8 @@ cat /proc/interrupts
 <p>记录唤醒延迟、read/update/write、总线交换和数据年龄；超期后按控制方案跳过过期释放点或降级，避免连续突发“追赶”。在实时线程入口读取已提交的完整快照，并定义队列满时的处理策略。</p>
 <p>依据：clock_nanosleep [5]。</p>
 <h2 id="section-4">测量与定位</h2>
+<p>设目标周期为 1 ms，一次采样中线程比计划晚 250 µs 才进入循环，循环体随后用时 100 µs。若只检查函数耗时，会漏掉启动前的 250 µs。对照系统延迟测量与应用自己的计划起点、实际起点和终点，才能判断应追查线程唤醒，还是循环内的等待。</p>
+
 <pre><code class="language-bash"># 示例：CPU 2、优先级 80、一个测量线程、10 分钟；实际按机器调整
 sudo cyclictest -m -p 80 -a 2 -t 1 -D 10m -h 200 --histfile=hist.txt
 </code></pre>

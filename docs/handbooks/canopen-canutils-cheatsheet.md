@@ -67,6 +67,8 @@
 
 ## CANopen NMT 状态机
 
+同一节点可以已经报告 Operational，而电机尚未使能。前者回答 CANopen 节点处于哪种通信状态；要判断轴是否进入 Operation enabled，还需查看该轴有效的 CiA 402 Statusword。把心跳与轴状态标到同一时间线上，就能区分节点上线和驱动状态转移。
+
 ```
 上电/Reset → Initialization → 发 Boot-up 00 → Pre-operational
 

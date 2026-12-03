@@ -122,6 +122,8 @@ OP：      完整 Inputs + Outputs 周期运行
 
 ## 周期过程数据：内容、内存、通道
 
+追踪一个位置反馈时，先从 PDO mapping 确定对象、位宽与顺序，再核对应用从 domain process image 中读取的偏移和类型。即使 Working Counter 符合期望，应用从相邻偏移取数仍可能得到一个看似合理的位置。报文被处理和字段被正确解释，要用两种证据确认。
+
 ![Domain 组织主站过程映像，FMMU 映射逻辑与本地地址，SyncManager 协调缓冲区访问，PDO mapping 定义字段布局。](figures/process-image.svg)
 
 <table>
