@@ -166,8 +166,8 @@ article nav{display:none}
 <a class="brand" href="../index.html#reading">返回精选文章</a>
 <nav aria-label="位置" class="crumbs">
 <span class="sep">/</span><a href="../index.html#reading">返回精选文章</a>
-<span class="sep group-sep">/</span><span class="group-crumb">课程综合速查</span>
-<span class="sep">/</span><span class="here">状态机与异步录制</span>
+<span class="sep group-sep">/</span><span class="group-crumb">具身学习</span>
+<span class="sep">/</span><span class="here">从手持示范到动作序列：UMI 的观测、时间与位姿</span>
 </nav>
 <span class="spacer"></span>
 <button class="hb-btn" onclick="window.print()" type="button">打印本页</button>
@@ -176,7 +176,7 @@ article nav{display:none}
 <div class="hero">
 <p class="hero-meta">具身学习 · 示范数据</p>
 <h1>从手持示范到动作序列：UMI 的观测、时间与位姿</h1>
-<p class="hero-desc">转移函数、状态所有权、取消竞态、任务编号与验证矩阵</p>
+<p class="hero-desc">从观测时刻、动作标签和位姿锚点理解手持示范。</p>
 </div>
 <div class="layout">
 <aside><a href="#section-1">在哪一刻切出训练样本</a><a href="#section-2">对齐哪个时间戳</a><a href="#section-3">一批目标共用哪个位姿锚点</a><a href="#section-4">检查一条样本</a></aside>
@@ -224,12 +224,12 @@ article nav{display:none}
 <p>本文采用课程讨论的相对位姿表示。设本次预测时的末端位姿为 Tₐ，序列中第 k 个相对目标为 ΔTₖ，并约定它在锚点局部坐标系中表达。对应目标为 Tₐ · ΔTₖ。一批预测中的锚点保持固定；机器人到达 B、获取新观测并再次预测时，锚点更新为 Tᵦ。</p>
 <p>用一维平移检验这一约定：锚点在 10 cm，序列为 1、2、3 cm，三个绝对目标分别为 11、12、13 cm。如果把它们逐项累加，就会得到 11、13、16 cm。两种答案对应不同的动作编码，读取其他数据集时需查明其约定。</p>
 <h2 id="section-4">检查一条样本</h2>
-<p>沿同一时刻逐项核对：图像是什么时候拍的，决策时是否已经收到；标签覆盖哪一段未来运动；相对位姿以哪一帧为锚点。三处都明确后，才有条件区分误差来自时间错配、参考系解释，还是执行侧的目标跟踪。文中数字均为说明这些判据的算例。</p></article>
+<p>沿同一时刻逐项核对：图像是什么时候拍的，决策时是否已经收到；标签覆盖哪一段未来运动；相对位姿以哪一帧为锚点。三处都明确后，才有条件区分误差来自时间错配、参考系解释，还是执行侧的目标跟踪。文中数字均为说明这些判据的算例。</p><p>课堂来源：W21《解释 UMI 示范到机器人执行》，第 1376–1442、1472–1515 行。</p></article>
 </div>
 </main>
 <footer class="hb-foot"><div>
-<nav aria-label="相邻手册" class="pager"><a class="prev" href="../index.html#reading">返回精选文章</a><a class="next" href="../index.html#reading">返回精选文章</a></nav>
-<p class="source"><span>SOURCE</span>W02 · 据课程、运行日志与总结重建，原附件不可访问</p>
+<nav aria-label="阅读导航" class="pager"><a href="../index.html#reading">返回问题目录</a></nav>
+<p class="source"><span>SOURCE</span>W21 · 示范数据与动作表示</p>
 </div></footer>
 <script>
 (()=>{

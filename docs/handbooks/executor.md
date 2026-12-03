@@ -44,6 +44,8 @@ W01 · 对话内完整 cheatsheet 转版
 
 ## 执行路径与诊断顺序
 
+跨窗口例题：[消息已经就绪，为什么另外两个线程还在等？](../articles/callback-ready.md)
+
 <p>典型订阅回调从“端点有可处理工作”到“回调执行完毕”，至少要区分以下观察点。讨论范围为课程中的常规 rclcpp Executor 和 wait-set 模型。</p>
 
 <table>

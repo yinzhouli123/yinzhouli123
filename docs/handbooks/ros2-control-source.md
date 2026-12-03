@@ -62,6 +62,8 @@ W01 源码精读 · 固定提交逐段核对
 
 ## 目标周期、实测间隔与等待分支
 
+跨窗口例题：[一轮只用了 2 ms，为什么控制循环还是晚了？](../articles/cycle-time.md)
+
 
 ![measured_period 取相邻两轮的实际起点之差。本轮执行耗时取本轮终点与起点之差。](figures/period-interval.svg)
 
@@ -124,6 +126,8 @@ W01 源码精读 · 固定提交逐段核对
 <a name="switch"></a>
 
 ## 切换：用失败点判断现有输出
+
+跨窗口例题：[旧 controller 停用后，下一次 write 会发什么？](../articles/command-handoff.md)
 
 <p>先查看请求检查中对 STRICT 与 BEST_EFFORT 的分支，再区分请求检查和实际切换。若新 controller 在前置检查阶段被拒绝，旧 controller 尚未因该请求停用；若故障出现在停用旧 controller 之后，需读取后续处置和接口状态才能判断输出连续性。</p>
 

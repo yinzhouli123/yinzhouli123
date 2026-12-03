@@ -181,6 +181,8 @@ article nav{display:none}
   <div class="layout">
     <aside><b>本页目录</b><a href="#section-1">一、先建立全局认知</a><a href="#section-2">先区分这几个容易混淆的概念</a><a href="#section-3">二、ROS 2 的一次通信究竟如何发生？</a><a href="#section-4">三、DDS、Participant、RTPS 与发现机制</a><a href="#section-5">1. DDS 的几个核心对象</a><a href="#section-6">2. 为什么节点能发现，却收不到消息？</a><a href="#section-7">3. 多机通信要检查什么？</a><a href="#section-8">四、QoS：ROS 2 中间件最重要的知识之一</a><a href="#section-9">1. 五项核心策略</a><a href="#section-10">2. QoS 兼容性：必须会判断</a><a href="#section-11">3. Deadline、Liveliness 与安全停车</a><a href="#section-12">五、RMW、Fast DDS、Cyclone DDS 与 Zenoh</a><a href="#section-13">1. 常见通信路径</a><a href="#section-14">2. 什么情况下考虑 Zenoh？</a><a href="#section-15">六、从 /cmd_vel 到电机：完整工程链路</a><a href="#section-16">你需要牢牢记住的几个边界</a><a href="#section-17">七、常用命令速查表</a><a href="#section-18">1. ROS 2 通信观察</a><a href="#section-19">2. 环境和网络</a><a href="#section-20">3. ros2_control 排查</a><a href="#section-21">八、把所有知识点变成一套排障决策树</a><a href="#section-22">九、最容易混淆的 10 个知识点</a></aside>
     <article><h2 id="section-1">一、先建立全局认知</h2>
+<p>跨窗口例题：<a href="../articles/feedback-age.html">控制器读到了一批完整反馈，为什么还可能是旧的？</a></p>
+
 <p>ROS 2 中间件学习最重要的不是背诵某个 API，而是理解：<strong>发现到对方、建立兼容通信、传递数据、执行控制，是不同的环节。一个环节成功，不代表后面的环节也成功。</strong></p>
 <p><strong>应用层：ROS 2 Node</strong>
 Publisher / Subscriber / Topic / Message / QoS</p>
