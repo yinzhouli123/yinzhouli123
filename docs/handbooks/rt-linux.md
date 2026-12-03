@@ -54,7 +54,7 @@ cat /proc/interrupts
 
 <p>使用一致的单调时钟；Linux 可用 <code>clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, ...)</code>。EINTR 用同一绝对时刻重试，其他错误显式处理。绝对等待只避免累计相对等待误差，不保证准时醒来。</p>
 
-<p>记录唤醒延迟、read/update/write、总线交换和数据年龄；超期后按控制方案跳过过期释放点或降级，避免连续突发“追赶”。RT 数据交接与队列满处理见 <a href="control-work.md">ros2_control工作速查#实时数据路径</a>。</p>
+<p>记录唤醒延迟、read/update/write、总线交换和数据年龄；超期后按控制方案跳过过期释放点或降级，避免连续突发“追赶”。RT 数据交接与队列满处理见 <a href="ros2-control-jazzy-cheatsheet.md#cli">ros2_control工作速查#实时数据路径</a>。</p>
 
 <p>依据：<a href="https://man7.org/linux/man-pages/man2/clock_nanosleep.2.html">clock_nanosleep</a>。</p>
 

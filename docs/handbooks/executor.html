@@ -803,6 +803,47 @@ executor.spin();
 <li>实时控制循环：不能仅靠 <code>spin_some()</code> 保证实时性。</li>
 </ul>
 <hr/>
+<h3>W13 课堂对照 · ROS 2 的基本执行模型（W13，第 6094–6147 行）</h3><h4>1. 进程、节点、线程、回调、Executor</h4><div class="scroll"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+<th>容易混淆的地方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>进程 Process</strong></td>
+<td>操作系统中运行的程序实例，通常有独立地址空间</td>
+<td>不保证互不影响，仍会竞争 CPU 等资源</td>
+</tr>
+<tr>
+<td><strong>节点 Node</strong></td>
+<td>组织某项功能及其 ROS 通信接口的模块</td>
+<td>节点不等于进程，也不等于线程</td>
+</tr>
+<tr>
+<td><strong>线程 Thread</strong></td>
+<td>实际执行代码的执行单元</td>
+<td>一个线程不必独占一个 CPU 核心</td>
+</tr>
+<tr>
+<td><strong>回调 Callback</strong></td>
+<td>事件就绪后执行的函数</td>
+<td>创建回调不等于为它创建线程</td>
+</tr>
+<tr>
+<td><strong>Executor</strong></td>
+<td>等待就绪工作，选择回调，并由执行线程运行</td>
+<td>通常不是 DDS 接收线程直接执行用户回调</td>
+</tr>
+</tbody>
+</table></div><p>一个进程可以有多个节点、多个 Executor 和多个线程。这几个数量没有一一对应关系。</p><pre><code class="language-mermaid">flowchart LR
+    E["消息到达 / 定时器就绪"] --&gt; R["Executor 发现可执行工作"]
+    R --&gt; G{"回调组允许执行？"}
+    G --&gt;|允许且有执行线程| C["线程执行回调"]
+    C --&gt; O["操作系统安排线程使用 CPU"]
+</code></pre><p>图中是概念关系；真正运行回调代码，必须同时具备执行资格和 CPU 时间。</p>
 <h2 id="section-21">5. Wait Set</h2>
 <h3 id="section-22">5.1 Wait Set 是什么？</h3>
 <p>Wait Set 是 Executor 感知可执行实体就绪状态的重要机制。</p>
@@ -917,7 +958,25 @@ Thread 103：空闲
 <p>线程 ID 不等于 Callback Group ID。</p>
 <p>判断实际并发，应该观察 Callback 的开始、结束时间区间是否重叠。</p>
 <hr/>
+<h3>W13 课堂对照 · 线程、CPU、并发与异步（W13，第 6148–6204 行）</h3><h4>1. 线程与 CPU 核心</h4><ul>
+<li>操作系统安排线程使用逻辑核心。</li>
+<li>多个线程可以轮流使用同一个逻辑核心。</li>
+<li>同一个线程可以被调度到不同核心，除非特别设置亲和性。</li>
+<li>一个物理核心可能提供多个逻辑核心，但并非所有 CPU 都如此。</li>
+<li>“8 核 16 线程”不代表程序最多只能创建 16 个线程。</li>
+<li>等待锁、休眠、等待 I/O 的线程，不是在持续占用 CPU 执行。</li>
+</ul><h4>4. 把任务移到后台，不等于消除等待</h4><pre><code class="language-text">交给工作线程 → 控制线程立即等结果
+</code></pre><p>控制线程仍然被阻塞。</p><p>真正不阻塞的安排是：</p><pre><code class="language-text">交接任务 → 当前周期使用已有有效结果继续
+后台完成 → 后续周期接收新结果
+</code></pre><p>这会引入结果延迟，只有算法允许时才能采用。</p><h4>5. 线程暂停，不等于任务结束</h4><p>线程被操作系统暂停时：</p><ul>
+<li>回调还没结束。</li>
+<li>Executor 执行线程仍被该回调占用。</li>
+<li>互斥回调组仍受该回调占用。</li>
+<li>持有的锁不会自动释放。</li>
+</ul>
 <h2 id="section-29">7. Callback Group</h2>
+<p><strong>自建线程也在写时</strong>　设接收线程更新整批关节反馈，回调在锁内复制。如果接收线程没有取得同一把锁，复制仍可能与写入交错。W13 第 4254–4267 行用这个例子补足了 W01 的读写双方加锁练习；复制完成后，处理私有副本可以在临界区外继续。</p>
+
 <h3 id="section-30">7.1 两种类型</h3>
 <div class="scroll"><table>
 <thead>
@@ -1015,6 +1074,30 @@ Thread 2：motor_callback(msg2)
 </ul>
 <p>三者不能互相替代。</p>
 <hr/>
+<h3>W13 课堂对照 · 共享数据、同步与生命周期（W13，第 6205–6276 行）</h3><h4>2. <code>shared_ptr</code> 与共享内存不是一回事</h4><div class="scroll"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>解决的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shared_ptr</code></td>
+<td>谁还持有对象，对象什么时候释放</td>
+</tr>
+<tr>
+<td>进程间共享内存</td>
+<td>不同进程怎样访问同一块底层内存</td>
+</tr>
+<tr>
+<td><code>mutex</code></td>
+<td>多个线程怎样安全访问共享数据</td>
+</tr>
+</tbody>
+</table></div><p>复制 <code>shared_ptr</code> 不复制对象，也不自动保护对象字段。</p><h4>5. 死锁与优先级反转</h4><p><strong>死锁</strong>：形成循环等待。</p><pre><code class="language-text">A 持有锁 1，等锁 2
+B 持有锁 2，等锁 1
+</code></pre><p>增加线程不能解除这种等待。减少嵌套持锁、统一拿锁顺序，可以避免部分问题。</p><p><strong>优先级反转</strong>：高优先级线程等待低优先级线程持有的资源，却因中优先级任务抢占而被间接拖延。优先级继承可以缓解部分情况，但需要系统和锁支持。</p><h4>6. 自建线程如何退出？</h4><p>典型顺序：</p><p><strong>通知停止 → 必要时唤醒 → 线程自行退出 → <code>join()</code> 等待完成 → 释放资源。</strong></p><p><code>join()</code> 不会强制停止线程。<code>rclcpp::shutdown()</code> 也不会自动替你管理所有自建线程。</p>
 <h2 id="section-35">8. Service、Client、Server 与 Future</h2>
 <h3 id="section-36">8.1 Topic 与 Service</h3>
 <div class="scroll"><table>

@@ -181,6 +181,8 @@ article nav{display:none}
   <div class="layout">
     <aside><b>本页目录</b><a href="#transition-function">转移函数与状态所有权</a><a href="#section-1">状态与转移条件</a><a href="#section-2">事件与线程分工</a><a href="#section-3">实际运行与区分性用例</a><a href="#section-4">复习要点</a><a href="#deadline">取消竞态与截止时间</a><a href="#test-matrix">验证矩阵与证据边界</a></aside>
     <article><h2 id="transition-function">转移函数与状态所有权</h2>
+<p><strong>收到成功事件后先看什么？</strong>　W02 第 289–319、897–912、2008–2023 行把三种时刻分开：后台入队、主线程取出、主线程核对编号并赋值。若旧成功抵达时新任务仍在启动，只有任务编号能区分归属；若当前任务正在取消，则按该练习的终结契约收尾。后两种交错属于推演。</p>
+
 <p>一次状态转移可以表示为 δ(当前状态, 事件, 守卫条件) → (下一状态, 动作)。录制练习中，主线程持有业务状态并提交转移；后台只报告带任务编号的结果。来自同一队列的两条成功事件可以具有不同的业务含义。</p>
 <div class="scroll"><table>
 <thead>

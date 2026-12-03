@@ -1111,6 +1111,8 @@ ros2 doctor --report
 env | grep RMW
 </code></pre>
 <h2 id="section-40">7.4 C++ 源码挂载不等于重新编译</h2>
+<p><strong>能读到新源码，为什么进程仍旧？</strong>　W16 第 3982–4014 行的例题里，宿主机修改的源文件已经出现在容器中。沿源码、构建产物、安装目录和运行进程逐项核对：是否重新编译并安装，启动环境指向哪个工作空间，进程是否从新产物重新启动。配置文件是否支持热重载是另一项检查。</p>
+
 <p>假设：</p>
 <pre><code class="language-yaml">volumes:
   - ./src:/robot_ws/src
@@ -1455,7 +1457,7 @@ Image
 </main>
 
 <footer class="hb-foot"><div>
-  <nav class="pager" aria-label="相邻手册"><a class="prev" href="async.html"><small>← 上一本</small><b>状态机与异步录制</b></a><a class="next" href="cpu-architecture.html"><small>下一本 →</small><b>CPU 架构与容器平台</b></a></nav>
+  <nav class="pager" aria-label="相邻手册"><a class="prev" href="async.html"><small>← 上一本</small><b>状态机与异步录制</b></a><a class="next" href="gitlab-ci.html"><small>下一本 →</small><b>GitLab CI、Runner 与跨架构构建</b></a></nav>
   <p class="source"><span>SOURCE</span>W16 · 对话内完整 cheatsheet 转版</p>
 </div></footer>
 <script>

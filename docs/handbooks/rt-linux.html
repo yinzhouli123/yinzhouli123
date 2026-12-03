@@ -203,7 +203,7 @@ cat /proc/interrupts
 <p>依据：<a href="https://man7.org/linux/man-pages/man2/mlock.2.html">mlock</a>、<a href="https://man7.org/linux/man-pages/man7/sched.7.html">调度</a>、<a href="https://docs.kernel.org/6.12/admin-guide/kernel-parameters.html">内核参数</a>。</p>
 <h2 id="section-3">周期与超期</h2>
 <p>使用一致的单调时钟；Linux 可用 <code>clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, ...)</code>。EINTR 用同一绝对时刻重试，其他错误显式处理。绝对等待只避免累计相对等待误差，不保证准时醒来。</p>
-<p>记录唤醒延迟、read/update/write、总线交换和数据年龄；超期后按控制方案跳过过期释放点或降级，避免连续突发“追赶”。RT 数据交接与队列满处理见 <a href="control-work.html">ros2_control工作速查#实时数据路径</a>。</p>
+<p>记录唤醒延迟、read/update/write、总线交换和数据年龄；超期后按控制方案跳过过期释放点或降级，避免连续突发“追赶”。RT 数据交接与队列满处理见 <a href="ros2-control-jazzy-cheatsheet.html#cli">ros2_control工作速查#实时数据路径</a>。</p>
 <p>依据：<a href="https://man7.org/linux/man-pages/man2/clock_nanosleep.2.html">clock_nanosleep</a>。</p>
 <h2 id="section-4">测量与定位</h2>
 <pre><code class="language-bash"># 示例：CPU 2、优先级 80、一个测量线程、10 分钟；实际按机器调整
@@ -217,7 +217,7 @@ sudo cyclictest -m -p 80 -a 2 -t 1 -D 10m -h 200 --histfile=hist.txt
 </main>
 
 <footer class="hb-foot"><div>
-  <nav class="pager" aria-label="相邻手册"><a class="prev" href="control-work.html"><small>← 上一本</small><b>ros2_control 工作速查</b></a><a class="next" href="ros-launch.html"><small>下一本 →</small><b>ROS 2 Launch 功能速查</b></a></nav>
+  <nav class="pager" aria-label="相邻手册"><a class="prev" href="gitlab-ci.html"><small>← 上一本</small><b>GitLab CI、Runner 与跨架构构建</b></a><a class="next" href="ros-launch.html"><small>下一本 →</small><b>ROS 2 Launch 功能速查</b></a></nav>
   <p class="source"><span>SOURCE</span>本地知识库 · 独立速查原稿转版</p>
 </div></footer>
 <script>

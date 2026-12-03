@@ -55,6 +55,8 @@ def main():
         if path.name == "index.html":
             continue
         book = load(path)
+        if book.article is None:  # Legacy chapter bookmarks have no reading edition.
+            continue
         for link in book.article.select("a[href]"):
             link["href"] = rewrite_target(link["href"])
         for nav in book.article.select("nav"):

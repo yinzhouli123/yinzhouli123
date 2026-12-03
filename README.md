@@ -2,7 +2,7 @@
 
 # 机器人工程学习手记
 
-**[进入在线手记](https://yinzhouli123.github.io/yinzhouli123/)** · [浏览 19 本工程速查手册](docs/handbooks/README.md)
+**[进入在线手记](https://yinzhouli123.github.io/yinzhouli123/)** · [浏览 14 本工程速查手册](docs/handbooks/README.md)
 
 ## 一台机器人怎样工作？
 
