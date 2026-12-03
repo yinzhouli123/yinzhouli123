@@ -188,7 +188,7 @@ article nav{display:none}
 </blockquote>
 <hr/>
 <h2 id="dispatch-check">执行路径与诊断顺序</h2>
-<p>跨窗口例题：<a href="../articles/callback-ready.html">消息已经就绪，为什么另外两个线程还在等？</a></p>
+<p>配套速查：<a href="../articles/callback-ready.html">消息已经就绪，为什么另外两个线程还在等？</a></p>
 
 <p>典型订阅回调从“端点有可处理工作”到“回调执行完毕”，至少要区分以下观察点。讨论范围为课程中的常规 rclcpp Executor 和 wait-set 模型。</p>
 <div class="scroll"><table>
@@ -557,7 +557,7 @@ Thread B 持有锁 B，等待锁 A
 <p>如果只创建临时对象而没有保存，临时 <code>SharedPtr</code> 销毁后，Subscription 可能随之销毁。</p>
 <hr/>
 <h2 id="section-13">3. ROS 2 消息到 Callback 的完整链路</h2>
-<p>这是本课程最重要的知识模型。</p>
+
 <p>假设：</p>
 <ul>
 <li>Node A 发布 <code>/odom</code>。</li>
@@ -803,7 +803,7 @@ executor.spin();
 <li>实时控制循环：不能仅靠 <code>spin_some()</code> 保证实时性。</li>
 </ul>
 <hr/>
-<h3>W13 课堂对照 · ROS 2 的基本执行模型（W13，第 6094–6147 行）</h3><h4>1. 进程、节点、线程、回调、Executor</h4><div class="scroll"><table>
+<h3>补充判据 · ROS 2 的基本执行模型（W13，第 6094–6147 行）</h3><h4>1. 进程、节点、线程、回调、Executor</h4><div class="scroll"><table>
 <thead>
 <tr>
 <th>概念</th>
@@ -958,7 +958,7 @@ Thread 103：空闲
 <p>线程 ID 不等于 Callback Group ID。</p>
 <p>判断实际并发，应该观察 Callback 的开始、结束时间区间是否重叠。</p>
 <hr/>
-<h3>W13 课堂对照 · 线程、CPU、并发与异步（W13，第 6148–6204 行）</h3><h4>1. 线程与 CPU 核心</h4><ul>
+<h3>补充判据 · 线程、CPU、并发与异步（W13，第 6148–6204 行）</h3><h4>1. 线程与 CPU 核心</h4><ul>
 <li>操作系统安排线程使用逻辑核心。</li>
 <li>多个线程可以轮流使用同一个逻辑核心。</li>
 <li>同一个线程可以被调度到不同核心，除非特别设置亲和性。</li>
@@ -1074,7 +1074,7 @@ Thread 2：motor_callback(msg2)
 </ul>
 <p>三者不能互相替代。</p>
 <hr/>
-<h3>W13 课堂对照 · 共享数据、同步与生命周期（W13，第 6205–6276 行）</h3><h4>2. <code>shared_ptr</code> 与共享内存不是一回事</h4><div class="scroll"><table>
+<h3>补充判据 · 共享数据、同步与生命周期（W13，第 6205–6276 行）</h3><h4>2. <code>shared_ptr</code> 与共享内存不是一回事</h4><div class="scroll"><table>
 <thead>
 <tr>
 <th>概念</th>
@@ -1097,7 +1097,7 @@ Thread 2：motor_callback(msg2)
 </tbody>
 </table></div><p>复制 <code>shared_ptr</code> 不复制对象，也不自动保护对象字段。</p><h4>5. 死锁与优先级反转</h4><p><strong>死锁</strong>：形成循环等待。</p><pre><code class="language-text">A 持有锁 1，等锁 2
 B 持有锁 2，等锁 1
-</code></pre><p>增加线程不能解除这种等待。减少嵌套持锁、统一拿锁顺序，可以避免部分问题。</p><p><strong>优先级反转</strong>：高优先级线程等待低优先级线程持有的资源，却因中优先级任务抢占而被间接拖延。优先级继承可以缓解部分情况，但需要系统和锁支持。</p><h4>6. 自建线程如何退出？</h4><p>典型顺序：</p><p><strong>通知停止 → 必要时唤醒 → 线程自行退出 → <code>join()</code> 等待完成 → 释放资源。</strong></p><p><code>join()</code> 不会强制停止线程。<code>rclcpp::shutdown()</code> 也不会自动替你管理所有自建线程。</p>
+</code></pre><p>增加线程不能解除这种等待。减少嵌套持锁、统一拿锁顺序，可以避免部分问题。</p><p><strong>优先级反转</strong>：高优先级线程等待低优先级线程持有的资源，却因中优先级任务抢占而被间接拖延。优先级继承可以缓解部分情况，但需要系统和锁支持。</p><h4>6. 自建线程如何退出？</h4><p>典型顺序：</p><p><strong>通知停止 → 必要时唤醒 → 线程自行退出 → <code>join()</code> 等待完成 → 释放资源。</strong></p><p><code>join()</code> 不会强制停止线程。<code>rclcpp::shutdown()</code> 也不会自动结束所有自建线程。</p>
 <h2 id="section-35">8. Service、Client、Server 与 Future</h2>
 <h3 id="section-36">8.1 Topic 与 Service</h3>
 <div class="scroll"><table>

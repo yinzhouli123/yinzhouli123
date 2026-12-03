@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <meta content="#172a3d" name="theme-color"/>
-<title>从手持示范到动作序列：UMI 的观测、时间与位姿</title>
+<title>UMI 示范数据：观测对齐、动作标签与位姿锚点</title>
 <style>/* 机器人工程手记 · 速查手册主题（由 scripts/style_handbooks.py 注入每个 HTML，保证单文件离线可读） */
 :root{--paper:#f6f1e6;--paper-2:#efe8d8;--card:#fffcf6;--ink:#172a3d;--ink-2:#2c4357;--muted:#56677a;--faint:#8a95a0;--rule:#dcd3c2;--rule-2:#c9bfab;--navy:#172a3d;--navy-2:#1f364c;--navy-line:#2f4a62;--on-navy:#f6f1e6;--on-navy-2:#a9bccb;--mint:#7fd1c0;--mint-ink:#2b7a6c;--signal:#ef8a5a;--signal-ink:#b4532a;--serif:"Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong",serif;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;--mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box}
@@ -167,7 +167,7 @@ article nav{display:none}
 <nav aria-label="位置" class="crumbs">
 <span class="sep">/</span><a href="../index.html#reading">返回精选文章</a>
 <span class="sep group-sep">/</span><span class="group-crumb">具身学习</span>
-<span class="sep">/</span><span class="here">从手持示范到动作序列：UMI 的观测、时间与位姿</span>
+<span class="sep">/</span><span class="here">UMI 示范数据：观测对齐、动作标签与位姿锚点</span>
 </nav>
 <span class="spacer"></span>
 <button class="hb-btn" onclick="window.print()" type="button">打印本页</button>
@@ -175,60 +175,52 @@ article nav{display:none}
 <main>
 <div class="hero">
 <p class="hero-meta">具身学习 · 示范数据</p>
-<h1>从手持示范到动作序列：UMI 的观测、时间与位姿</h1>
-<p class="hero-desc">从观测时刻、动作标签和位姿锚点理解手持示范。</p>
+<h1>UMI 示范数据：观测对齐、动作标签与位姿锚点</h1>
+<p class="hero-desc">一个训练样本由决策时刻可用的观测和随后一段示范动作构成。动作标签可从夹具运动重建。</p>
 </div>
 <div class="layout">
-<aside><a href="#section-1">在哪一刻切出训练样本</a><a href="#section-2">对齐哪个时间戳</a><a href="#section-3">一批目标共用哪个位姿锚点</a><a href="#section-4">检查一条样本</a></aside>
-<article><p>在拿杯子的示范中，夹具先靠近杯柄，随后闭合并抬升。要把这段连续运动整理成训练样本，需要确定三个量：决策时刻可获得的观测、此后要预测的动作，以及动作所用的参考系。</p>
-<h2 id="section-1">在哪一刻切出训练样本</h2>
-<p>选取夹具刚靠近杯柄、尚未闭合的时刻 t。此时已经获得的图像、夹具状态和可用历史可组成输入。沿示范继续向后读取，随后一段末端位置、朝向和开口的变化可构成动作标签。采集阶段可以没有机械臂下发指令的记录；标签来自后来实际发生的夹具运动。</p>
+<aside><a href="#section-1">样本构成</a><a href="#section-2">观测时刻与采样频率</a><a href="#section-3">Action chunk 的固定锚点</a><a href="#section-4">样本核查</a></aside>
+<article><h2 id="section-1">样本构成</h2>
 <div class="scroll"><table>
 <thead>
 <tr>
-<th>数据</th>
-<th>训练时的用途</th>
-<th>部署时的可用条件</th>
+  <th>分量</th>
+  <th>数据</th>
+  <th>时间范围</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>t 附近的图像和夹具状态</td>
-<td>构造观测</td>
-<td>决策前已采集且已送达</td>
+  <td>观测</td>
+  <td>图像、夹具状态、可用历史</td>
+  <td>决策前已采集且送达</td>
 </tr>
 <tr>
-<td>t 之后的示范运动</td>
-<td>构造动作序列标签</td>
-<td>需要模型预测</td>
+  <td>动作标签</td>
+  <td>夹具位置、朝向和开口的后续变化</td>
+  <td>决策后的示范轨迹</td>
 </tr>
 <tr>
-<td>预测的末端目标</td>
-<td>定义执行侧的目标</td>
-<td>由具体机器人的控制系统跟踪</td>
+  <td>执行目标</td>
+  <td>策略预测的末端目标</td>
+  <td>部署时由控制系统跟踪</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="section-2">对齐哪个时间戳</h2>
-
-<figure data-image="figures/sample-arrival.svg" style="max-width:34rem;margin:1.4rem auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 188" style="display:block;width:100%;height:auto" role="img" aria-label="图像在 100 ms 拍摄，110 ms 做决策时仍不可用，120 ms 送达时已经过去 20 ms。" font-family="system-ui, sans-serif"><title>一次拍摄，三个时刻</title><defs><marker id="sample-arrival-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#37796b"/></marker></defs><rect x="0" y="0" width="430" height="188" rx="7" fill="#f5f6ef"/><text x="18" y="34" font-size="20" font-weight="650" text-anchor="start" fill="#173c40">一次拍摄，三个时刻</text><path d="M40 111H397" fill="none" stroke="#37796b" stroke-width="2" marker-end="url(#sample-arrival-tip)"/><circle cx="53" cy="111" r="5" fill="#25725f"/><text x="53" y="81" font-size="17" font-weight="650" text-anchor="middle" fill="#173c40">拍摄</text><text x="53" y="141" font-size="15" font-weight="650" text-anchor="middle" fill="#173c40">100 ms</text><text x="53" y="168" font-size="14" font-weight="400" text-anchor="middle" fill="#173c40">采样时刻</text><circle cx="206" cy="111" r="5" fill="#25725f"/><text x="206" y="81" font-size="17" font-weight="650" text-anchor="middle" fill="#173c40">决策</text><text x="206" y="141" font-size="15" font-weight="650" text-anchor="middle" fill="#173c40">110 ms</text><text x="206" y="168" font-size="14" font-weight="400" text-anchor="middle" fill="#173c40">图像尚未送达</text><circle cx="361" cy="111" r="5" fill="#25725f"/><text x="361" y="81" font-size="17" font-weight="650" text-anchor="middle" fill="#173c40">送达</text><text x="361" y="141" font-size="15" font-weight="650" text-anchor="middle" fill="#173c40">120 ms</text><text x="361" y="168" font-size="14" font-weight="400" text-anchor="middle" fill="#173c40">观测年龄 20 ms</text></svg></figure>
-
-
-<p>假设图像在 100 ms 拍摄，120 ms 才送达，且两个时间戳已换算到同一时基。送达时观测已经有 20 ms 的年龄。如果将它配给 120 ms 的夹具位姿，夹具在这 20 ms 内的位移会被错误地归入同一观测。反过来，在模拟 110 ms 的在线决策时，即使离线文件里已有这张照片，也不能假定它当时已经送达。</p>
-<p>30 Hz 相机约每 33 ms 产生一帧；1 kHz 控制循环约每 1 ms 执行一次。把同一帧复制到多个控制周期不会增加新的视觉观测。训练采样间隔应结合动作变化速度、传感器更新时间和部署时可获得的信息确定。</p>
-<h2 id="section-3">一批目标共用哪个位姿锚点</h2>
-
-<figure data-image="figures/chunk-anchor.svg" style="max-width:34rem;margin:1.4rem auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 209" style="display:block;width:100%;height:auto" role="img" aria-label="锚点为 10 cm，三个相对目标分别为加 1、2、3 cm，对应 11、12、13 cm。" font-family="system-ui, sans-serif"><title>同一批目标从同一锚点量起</title><defs><marker id="chunk-anchor-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#37796b"/></marker></defs><rect x="0" y="0" width="430" height="209" rx="7" fill="#f5f6ef"/><text x="18" y="34" font-size="20" font-weight="650" text-anchor="start" fill="#173c40">同一批目标从同一锚点量起</text><circle cx="60" cy="68" r="5" fill="#25725f"/><path d="M66 68 H160" fill="none" stroke="#37796b" stroke-width="2" marker-end="url(#chunk-anchor-tip)"/><text x="169" y="73" font-size="15" font-weight="650" text-anchor="start" fill="#173c40">11 cm</text><text x="110.0" y="62" font-size="13" font-weight="400" text-anchor="middle" fill="#173c40">+1</text><circle cx="60" cy="111" r="5" fill="#25725f"/><path d="M66 111 H258" fill="none" stroke="#37796b" stroke-width="2" marker-end="url(#chunk-anchor-tip)"/><text x="267" y="116" font-size="15" font-weight="650" text-anchor="start" fill="#173c40">12 cm</text><text x="159.0" y="105" font-size="13" font-weight="400" text-anchor="middle" fill="#173c40">+2</text><circle cx="60" cy="154" r="5" fill="#25725f"/><path d="M66 154 H356" fill="none" stroke="#37796b" stroke-width="2" marker-end="url(#chunk-anchor-tip)"/><text x="365" y="159" font-size="15" font-weight="650" text-anchor="start" fill="#173c40">13 cm</text><text x="208.0" y="148" font-size="13" font-weight="400" text-anchor="middle" fill="#173c40">+3</text><text x="23" y="191" font-size="15" font-weight="650" text-anchor="start" fill="#173c40">共同锚点 10 cm</text></svg></figure>
-
-
-<p>本文采用课程讨论的相对位姿表示。设本次预测时的末端位姿为 Tₐ，序列中第 k 个相对目标为 ΔTₖ，并约定它在锚点局部坐标系中表达。对应目标为 Tₐ · ΔTₖ。一批预测中的锚点保持固定；机器人到达 B、获取新观测并再次预测时，锚点更新为 Tᵦ。</p>
-<p>用一维平移检验这一约定：锚点在 10 cm，序列为 1、2、3 cm，三个绝对目标分别为 11、12、13 cm。如果把它们逐项累加，就会得到 11、13、16 cm。两种答案对应不同的动作编码，读取其他数据集时需查明其约定。</p>
-<h2 id="section-4">检查一条样本</h2>
-<p>沿同一时刻逐项核对：图像是什么时候拍的，决策时是否已经收到；标签覆盖哪一段未来运动；相对位姿以哪一帧为锚点。三处都明确后，才有条件区分误差来自时间错配、参考系解释，还是执行侧的目标跟踪。文中数字均为说明这些判据的算例。</p><p>课堂来源：W21《解释 UMI 示范到机器人执行》，第 1376–1442、1472–1515 行。</p></article>
+<p>拿杯子示范中，可选夹具接近杯柄、尚未闭合作为决策时刻。随后闭合与抬升的轨迹用于构造标签。</p>
+<h2 id="section-2">观测时刻与采样频率</h2>
+<p>100 ms 拍摄、120 ms 送达时，观测年龄为 20 ms；在 110 ms 的决策样本中该帧仍不可用。跨设备比较前需统一时基。</p>
+<p>1 kHz 控制周期为 1 ms；200 Hz 反馈平均每 5 个控制周期更新一次；30 Hz 图像约每 33 ms 更新一次。重复读取同一帧不会增加独立观测数。</p>
+<figure data-image="figures/sample-arrival.svg" style="max-width:34rem;margin:1.4rem auto"><svg aria-label="图像在 100 ms 拍摄，110 ms 做决策时仍不可用，120 ms 送达时已经过去 20 ms。" font-family="system-ui, sans-serif" role="img" style="display:block;width:100%;height:auto" viewbox="0 0 430 188" xmlns="http://www.w3.org/2000/svg"><title>一次拍摄，三个时刻</title><defs><marker id="sample-arrival-tip" markerheight="5" markerwidth="5" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#37796b"></path></marker></defs><rect fill="#f5f6ef" height="188" rx="7" width="430" x="0" y="0"></rect><text fill="#173c40" font-size="20" font-weight="650" text-anchor="start" x="18" y="34">一次拍摄，三个时刻</text><path d="M40 111H397" fill="none" marker-end="url(#sample-arrival-tip)" stroke="#37796b" stroke-width="2"></path><circle cx="53" cy="111" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="17" font-weight="650" text-anchor="middle" x="53" y="81">拍摄</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="53" y="141">100 ms</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="middle" x="53" y="168">采样时刻</text><circle cx="206" cy="111" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="17" font-weight="650" text-anchor="middle" x="206" y="81">决策</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="206" y="141">110 ms</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="middle" x="206" y="168">图像尚未送达</text><circle cx="361" cy="111" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="17" font-weight="650" text-anchor="middle" x="361" y="81">送达</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="361" y="141">120 ms</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="middle" x="361" y="168">观测年龄 20 ms</text></svg></figure><h2 id="section-3">Action chunk 的固定锚点</h2>
+<p>本课程采用局部相对位姿编码。同一批第 k 个目标为 <strong>Tₐ · ΔTₖ</strong>，Tₐ 是本次预测时的末端位姿。获得新观测并重新预测后才更新锚点。</p>
+<p>一维算例：锚点为 10 cm，偏移为 +1、+2、+3 cm，目标为 <strong>11、12、13 cm</strong>。逐项累加会得到 11、13、16 cm，对应另一种编码。</p>
+<figure data-image="figures/chunk-anchor.svg" style="max-width:34rem;margin:1.4rem auto"><svg aria-label="锚点为 10 cm，三个相对目标分别为加 1、2、3 cm，对应 11、12、13 cm。" font-family="system-ui, sans-serif" role="img" style="display:block;width:100%;height:auto" viewbox="0 0 430 209" xmlns="http://www.w3.org/2000/svg"><title>同一批目标从同一锚点量起</title><defs><marker id="chunk-anchor-tip" markerheight="5" markerwidth="5" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#37796b"></path></marker></defs><rect fill="#f5f6ef" height="209" rx="7" width="430" x="0" y="0"></rect><text fill="#173c40" font-size="20" font-weight="650" text-anchor="start" x="18" y="34">同一批目标从同一锚点量起</text><circle cx="60" cy="68" fill="#25725f" r="5"></circle><path d="M66 68 H160" fill="none" marker-end="url(#chunk-anchor-tip)" stroke="#37796b" stroke-width="2"></path><text fill="#173c40" font-size="15" font-weight="650" text-anchor="start" x="169" y="73">11 cm</text><text fill="#173c40" font-size="13" font-weight="400" text-anchor="middle" x="110.0" y="62">+1</text><circle cx="60" cy="111" fill="#25725f" r="5"></circle><path d="M66 111 H258" fill="none" marker-end="url(#chunk-anchor-tip)" stroke="#37796b" stroke-width="2"></path><text fill="#173c40" font-size="15" font-weight="650" text-anchor="start" x="267" y="116">12 cm</text><text fill="#173c40" font-size="13" font-weight="400" text-anchor="middle" x="159.0" y="105">+2</text><circle cx="60" cy="154" fill="#25725f" r="5"></circle><path d="M66 154 H356" fill="none" marker-end="url(#chunk-anchor-tip)" stroke="#37796b" stroke-width="2"></path><text fill="#173c40" font-size="15" font-weight="650" text-anchor="start" x="365" y="159">13 cm</text><text fill="#173c40" font-size="13" font-weight="400" text-anchor="middle" x="208.0" y="148">+3</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="start" x="23" y="191">共同锚点 10 cm</text></svg></figure><h2 id="section-4">样本核查</h2>
+<p>核对图像采样与到达时刻、动作标签的未来时间窗、目标坐标系和批次锚点。另行记录推理与执行延迟。文中时间和频率均为教学算例。</p>
+<p>来源：W21《解释UMI示范到机器人执行》，第 233、588–719、1376–1442、1472–1515 行。</p></article>
 </div>
 </main>
 <footer class="hb-foot"><div>
-<nav aria-label="阅读导航" class="pager"><a href="../index.html#reading">返回问题目录</a></nav>
+<nav aria-label="阅读导航" class="pager"><a href="../index.html#reading">返回专题目录</a></nav>
 <p class="source"><span>SOURCE</span>W21 · 示范数据与动作表示</p>
 </div></footer>
 <script>

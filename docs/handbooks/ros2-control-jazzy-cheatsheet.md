@@ -53,7 +53,7 @@ ros2-control.zip · 原版内容转排
 </tbody>
 </table>
 
-### 工程速查原稿 · 接口导出与控制器链
+### 工程速查 · 接口导出与控制器链
 
 <p>接口命名 <code>{component}/{interface}</code>。joint 对应关节，sensor 主要提供状态，gpio 表达非关节控制量。标准 effort 为关节力矩 Nm 或移动关节力 N，电流需在硬件层换算。</p>
 
@@ -65,7 +65,7 @@ ros2-control.zip · 原版内容转排
 
 <p>依据：<a href="https://control.ros.org/jazzy/doc/ros2_control/hardware_interface/doc/writing_new_hardware_component.html">硬件接口开发</a>、<a href="https://control.ros.org/jazzy/doc/ros2_control/controller_manager/doc/controller_chaining.html">控制链</a>、<a href="https://github.com/ros-controls/ros2_control/blob/b558c3ab693fbf9aa472392cafc0c0f14f9fc549/controller_manager_msgs/srv/SwitchController.srv">SwitchController 固定源码</a>。</p>
 
-### W13 课堂对照 · ros2_control的核心结构（W13，第 6350–6408 行）
+### 补充判据 · ros2_control的核心结构（W13，第 6350–6408 行）
 
 <h4>5. 位置命令与力矩命令</h4>
 
@@ -109,7 +109,7 @@ on_error SUCCESS → UNCONFIGURED；on_error FAILURE/ERROR → FINALIZED
 </tbody>
 </table>
 
-<p class="warning"><strong>Jazzy 实现注意：</strong>官方生命周期语义说 INACTIVE 下 System/Actuator command interfaces 不可用于运动；但 Jazzy 文档同时注明当前实现仍可能让所有 command interfaces 可见并调用 write。因此插件必须自行按 lifecycle gate 抑制运动命令，只发送项目定义的安全保活/安全输出，不能只依赖框架替你挡住。</p>
+<p class="warning"><strong>Jazzy 实现注意：</strong>官方生命周期语义说 INACTIVE 下 System/Actuator command interfaces 不可用于运动；但 Jazzy 文档同时注明当前实现仍可能让所有 command interfaces 可见并调用 write。因此插件必须自行按 lifecycle gate 抑制运动命令，只发送项目定义的安全保活/安全输出，输出门控应在插件中明确实现。</p>
 
 <p><code>FAILURE</code> 表示转换未完成，通常回到/停留在该转换定义的稳定状态；<code>ERROR</code> 进入错误处理。具体服务返回与组件状态应通过 Controller Manager 再观察，不假设自动重试。</p>
 
@@ -170,7 +170,7 @@ shutdown → FINALIZED；unload 由 Controller Manager 移除实例
 <li>恢复通常需修复原因并重启承载进程，再重建全部证据链。</li>
 </ul>
 
-### 工程速查原稿 · 生命周期与启动命令
+### 工程速查 · 生命周期与启动命令
 
 <table>
 <thead>
@@ -289,7 +289,7 @@ controller command interfaces
 
 <p>阈值按实际生产周期、允许丢帧、抖动和安全反应时间配置，不由 controller update_rate 自动推导。使用 <code>steady_clock</code> 做 duration/age。</p>
 
-### 工程速查原稿 · 常见问题先查
+### 工程速查 · 常见问题先查
 
 <table>
 <thead>
@@ -342,7 +342,7 @@ controller command interfaces
 
 <p>实时性要求最坏情况有上界，不是平均很快。观测：execution time、period/jitter、deadline miss、连续超期、通信 age。</p>
 
-### 工程速查原稿 · 实时数据路径
+### 工程速查 · 实时数据路径
 
 <p>默认同步路径是 read → active controllers update → write。异步组件需另核线程与同步。循环中避免分配、阻塞锁、日志和无界 I/O，整个链路共同满足周期预算。</p>
 
@@ -374,7 +374,7 @@ controller command interfaces
 命令是否每个通信周期改变，取决于 controller/插值/驱动模式
 ```
 
-### W13 课堂对照 · 控制频率、广播器与实时性（W13，第 6409–6446 行）
+### 补充判据 · 控制频率、广播器与实时性（W13，第 6409–6446 行）
 
 <h4>2. <code>joint_state_broadcaster</code></h4>
 
@@ -421,7 +421,7 @@ controller command interfaces
 
 <p>主读：<a href="https://control.ros.org/jazzy/doc/getting_started/getting_started.html">ros2_control Jazzy Getting Started</a> · <a href="https://control.ros.org/jazzy/doc/ros2_control/controller_manager/doc/userdoc.html">Controller Manager</a> · <a href="https://control.ros.org/jazzy/doc/ros2_control/hardware_interface/doc/hardware_components_userdoc.html">Hardware Components</a>。</p>
 
-### 工程速查原稿 · 先看状态与资源
+### 工程速查 · 状态与接口占用
 
 <p>基线为 Jazzy 文档与 ros2_control 固定提交 <code>b558c3ab693fbf9aa472392cafc0c0f14f9fc549</code>。项目安装版本未锁定，使用时核对包版本与 <code>--help</code>；文档核对不等于已通过编译或真机验证。</p>
 

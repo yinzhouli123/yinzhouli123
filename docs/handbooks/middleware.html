@@ -179,9 +179,9 @@ article nav{display:none}
     <p class="hero-desc">DDS 发现机制、QoS 兼容性、Zenoh 路径与排障决策树</p>
   </div>
   <div class="layout">
-    <aside><b>本页目录</b><a href="#section-1">一、先建立全局认知</a><a href="#section-2">先区分这几个容易混淆的概念</a><a href="#section-3">二、ROS 2 的一次通信究竟如何发生？</a><a href="#section-4">三、DDS、Participant、RTPS 与发现机制</a><a href="#section-5">1. DDS 的几个核心对象</a><a href="#section-6">2. 为什么节点能发现，却收不到消息？</a><a href="#section-7">3. 多机通信要检查什么？</a><a href="#section-8">四、QoS：ROS 2 中间件最重要的知识之一</a><a href="#section-9">1. 五项核心策略</a><a href="#section-10">2. QoS 兼容性：必须会判断</a><a href="#section-11">3. Deadline、Liveliness 与安全停车</a><a href="#section-12">五、RMW、Fast DDS、Cyclone DDS 与 Zenoh</a><a href="#section-13">1. 常见通信路径</a><a href="#section-14">2. 什么情况下考虑 Zenoh？</a><a href="#section-15">六、从 /cmd_vel 到电机：完整工程链路</a><a href="#section-16">你需要牢牢记住的几个边界</a><a href="#section-17">七、常用命令速查表</a><a href="#section-18">1. ROS 2 通信观察</a><a href="#section-19">2. 环境和网络</a><a href="#section-20">3. ros2_control 排查</a><a href="#section-21">八、把所有知识点变成一套排障决策树</a><a href="#section-22">九、最容易混淆的 10 个知识点</a></aside>
-    <article><h2 id="section-1">一、先建立全局认知</h2>
-<p>跨窗口例题：<a href="../articles/feedback-age.html">控制器读到了一批完整反馈，为什么还可能是旧的？</a></p>
+    <aside><b>本页目录</b><a href="#section-1">一、通信与控制的分层</a><a href="#section-2">通信实体与职责</a><a href="#section-3">二、ROS 2 通信链路</a><a href="#section-4">三、DDS、Participant、RTPS 与发现机制</a><a href="#section-5">1. DDS 的几个核心对象</a><a href="#section-6">2. 为什么节点能发现，却收不到消息？</a><a href="#section-7">3. 多机通信要检查什么？</a><a href="#section-8">四、QoS 策略与端点兼容性</a><a href="#section-9">1. 五项核心策略</a><a href="#section-10">2. QoS 兼容性：必须会判断</a><a href="#section-11">3. Deadline、Liveliness 与安全停车</a><a href="#section-12">五、RMW、Fast DDS、Cyclone DDS 与 Zenoh</a><a href="#section-13">1. 常见通信路径</a><a href="#section-14">2. 什么情况下考虑 Zenoh？</a><a href="#section-15">六、从 /cmd_vel 到电机：完整工程链路</a><a href="#section-16">分层证据与诊断边界</a><a href="#section-17">七、常用命令速查表</a><a href="#section-18">1. ROS 2 通信观察</a><a href="#section-19">2. 环境和网络</a><a href="#section-20">3. ros2_control 排查</a><a href="#section-21">八、分层诊断流程</a><a href="#section-22">九、概念对照</a></aside>
+    <article><h2 id="section-1">一、通信与控制的分层</h2>
+<p>配套速查：<a href="../articles/feedback-age.html">控制器读到了一批完整反馈，为什么还可能是旧的？</a></p>
 
 <p>ROS 2 中间件学习最重要的不是背诵某个 API，而是理解：<strong>发现到对方、建立兼容通信、传递数据、执行控制，是不同的环节。一个环节成功，不代表后面的环节也成功。</strong></p>
 <p><strong>应用层：ROS 2 Node</strong>
@@ -199,7 +199,7 @@ rmw_zenoh_cpp
 <p><strong>网络 / 对端 / 数据接收</strong>
 发现、端点匹配、数据传输、QoS 兼容</p>
 <p>注意：上图是帮助理解的逻辑分层，并不表示每条消息都必须经过一个独立的网络跳点。具体通信可能走本机共享内存、进程内优化或网络传输等路径，取决于实现和配置。</p>
-<h2 id="section-2">先区分这几个容易混淆的概念</h2>
+<h2 id="section-2">通信实体与职责</h2>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -247,7 +247,7 @@ rmw_zenoh_cpp
 </tbody>
 </table></div>
 <p><strong>核心记忆：</strong> ROS 2 的 Topic 是应用层抽象；RMW 是适配接口；DDS/Zenoh 才是更靠近底层的通信技术路径。</p>
-<h2 id="section-3">二、ROS 2 的一次通信究竟如何发生？</h2>
+<h2 id="section-3">二、ROS 2 通信链路</h2>
 <p>假设机器人 A 上的相机节点发布 <code>/camera/image</code>，机器人 B 上的感知节点订阅它。</p>
 <p>整个过程可以分为四个阶段。</p>
 <p><strong>发现（Discovery）</strong></p>
@@ -266,7 +266,7 @@ rmw_zenoh_cpp
 <p>例如：</p>
 <ul>
 <li><code>ros2 topic list</code> 能看到话题：只能说明工具发现了相关图结构信息，<strong>不能证明消息正在到达</strong>。</li>
-<li><code>ros2 topic echo</code> 能收到消息：证明这个 CLI 订阅者收到了样本，<strong>不证明你的业务节点处理成功</strong>。</li>
+<li><code>ros2 topic echo</code> 能收到消息：证明这个 CLI 订阅者收到了样本，<strong>不证明目标业务节点处理成功</strong>。</li>
 <li>控制器输出有非零值：不证明硬件驱动已经将命令执行到电机。</li>
 <li>电机驱动通信正常：也不证明驱动使能、安全条件和机械执行都正常。</li>
 </ul>
@@ -306,9 +306,9 @@ rmw_zenoh_cpp
 </tr>
 </tbody>
 </table></div>
-<p>这里有一个值得记住的区别：<strong>ROS 2 Node 和 DDS Participant 不是一对一的固定关系。</strong> 具体如何映射取决于 ROS 2、RMW 实现和配置。</p>
+<p><strong>ROS 2 Node 和 DDS Participant 不是一对一的固定关系。</strong> 具体如何映射取决于 ROS 2、RMW 实现和配置。</p>
 <h2 id="section-6">2. 为什么节点能发现，却收不到消息？</h2>
-<p><strong>模拟排障：谁订阅了哪个名字？</strong>　W09 第 5760–5885 行的演练中，遥控端发布 /cmd_vel，已激活的控制器订阅 /diff_drive_controller/cmd_vel。后一个话题有一个订阅端、零个发布端。先核对完整名称、重映射和类型，再查看 offered/requested QoS。另一个终端能 echo 到 /cmd_vel，只证明那个终端收到了样本。</p>
+<p><strong>模拟排障：控制器输入话题</strong>　W09 第 5760–5885 行的演练中，遥控端发布 /cmd_vel，已激活的控制器订阅 /diff_drive_controller/cmd_vel。后一个话题有一个订阅端、零个发布端。先核对完整名称、重映射和类型，再查看 offered/requested QoS。另一个终端能 echo 到 /cmd_vel，只证明那个终端收到了样本。</p>
 
 <p>至少有四类可能性：</p>
 <ol>
@@ -318,7 +318,7 @@ rmw_zenoh_cpp
 <li><strong>接收端没有正常处理：</strong> Subscriber、Executor、应用回调或下游逻辑有问题。</li>
 </ol>
 <p>Discovery 与数据传输有关联，但不应该简单地认为它们是同一条数据流、使用完全相同的网络路径。</p>
-<h3>W13 课堂对照 · 消息传输、QoS 与数据时间（W13，第 6313–6349 行）</h3><h4>3. 三种时间不要混淆</h4><div class="scroll"><table>
+<h3>补充判据 · 消息传输、QoS 与数据时间（W13，第 6313–6349 行）</h3><h4>3. 三种时间不要混淆</h4><div class="scroll"><table>
 <thead>
 <tr>
 <th>时间</th>
@@ -391,8 +391,8 @@ ros2 topic list
 ros2 multicast receive
 </code></pre>
 <p><code>ros2 multicast receive</code> 需要和另一端配合测试发送；具体命令支持与网络行为取决于当前 ROS 2 安装。<code>ros2 doctor --report</code> 可以帮助检查环境，但它不是 DDS 网络可达性的完整证明。</p>
-<h2 id="section-8">四、QoS：ROS 2 中间件最重要的知识之一</h2>
-<p>QoS（Quality of Service）决定通信的某些交付、历史数据和状态约束。你需要把每项策略的作用、兼容性和工程取舍分开理解。</p>
+<h2 id="section-8">四、QoS 策略与端点兼容性</h2>
+<p>QoS（Quality of Service）决定通信的某些交付、历史数据和状态约束。选型时分别核对策略含义、端点兼容性与缓存或时延代价。</p>
 <h2 id="section-9">1. 五项核心策略</h2>
 <p><strong>Reliability：可靠性</strong></p>
 <ul>
@@ -420,7 +420,7 @@ ros2 multicast receive
 <li>Deadline：对预期的数据更新间隔进行约束和监测。</li>
 <li>Liveliness：监测发布实体是否被认为仍然存活。</li>
 </ul>
-<p>它们可以提供状态信息，但不会自动替你实现安全停车或业务恢复逻辑。</p>
+<p>它们可以提供状态信息，停车与业务恢复由应用逻辑负责。</p>
 <h2 id="section-10">2. QoS 兼容性：必须会判断</h2>
 <p>下面是两个最常见的兼容性判断。</p>
 <div class="scroll"><table>
@@ -493,7 +493,7 @@ ros2 multicast receive
 <ul>
 <li>Deadline 可以帮助检测更新间隔是否违反预期。</li>
 <li>Liveliness 可以帮助监测发布实体的存活状态。</li>
-<li>但它们本身不会替你把电机速度设为零。</li>
+<li>电机停机动作由控制与驱动层实现。</li>
 </ul>
 <p>安全停车通常需要应用、控制器、驱动或安全系统实现相应逻辑，例如 command timeout、watchdog、保护性停止及明确的复位流程。</p>
 <p><strong>工程原则：通信 QoS 是机制，安全策略是系统行为。不要把前者当作后者。</strong></p>
@@ -555,7 +555,7 @@ ros2 multicast receive
 <p>{#if stage[0] !== "7. 实际运动"}</p>
 <p>{/if}
 {/each}</p>
-<h2 id="section-16">你需要牢牢记住的几个边界</h2>
+<h2 id="section-16">分层证据与诊断边界</h2>
 <ul>
 <li>话题可见，不代表数据到达。</li>
 <li><code>ros2 topic echo</code> 收到消息，不代表目标业务节点处理成功。</li>
@@ -627,7 +627,7 @@ ip addr
 ip route
 ping &lt;对端IP&gt;
 </code></pre>
-<p>记住：<code>ping</code> 主要测试 IP 层的 ICMP 可达性，不等于 ROS 2 通信成功。</p>
+<p><code>ping</code> 主要测试 IP 层的 ICMP 可达性，不等于 ROS 2 通信成功。</p>
 <h2 id="section-20">3. <code>ros2_control</code> 排查</h2>
 <pre><code class="language-bash">ros2 control list_controllers
 ros2 control list_hardware_components
@@ -642,7 +642,7 @@ ros2 control list_hardware_interfaces
 <li>驱动器是否使能，以及目标值与实测值是否一致。</li>
 </ul>
 <p>这些命令的可用性、参数和输出格式会因 ROS 2 发行版、<code>ros2_control</code> 版本及硬件插件而异。</p>
-<h2 id="section-21">八、把所有知识点变成一套排障决策树</h2>
+<h2 id="section-21">八、分层诊断流程</h2>
 <p>遇到 ROS 2 通信故障时，不要一开始就改 QoS、换 DDS 或重启所有节点。先确定故障在哪一层。</p>
 <p><strong>问题：订阅端没有收到预期数据</strong></p>
 <p><strong>第一步：话题和端点是否存在？</strong></p>
@@ -661,7 +661,7 @@ ros2 control list_hardware_interfaces
 <p>检查硬件接口、驱动状态、使能反馈、安全状态和实测数据。</p>
 <p>命令已发出但设备不动，应继续沿执行链路向下检查。</p>
 <p>这套流程最重要的思想是：<strong>每一步都要用证据排除一个假设，再进入下一步。</strong> 如果证据不足，就保留多个可能原因，而不是直接下结论。</p>
-<h2 id="section-22">九、最容易混淆的 10 个知识点</h2>
+<h2 id="section-22">九、概念对照</h2>
 <div class="scroll"><table>
 <thead>
 <tr>

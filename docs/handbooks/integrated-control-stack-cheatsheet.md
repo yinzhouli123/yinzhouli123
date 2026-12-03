@@ -16,7 +16,7 @@ ros2-control.zip · 原版内容转排
 - [同一问题，两套总线去哪找](#compare)
 - [现象 → 最小安全定位](#diagnose)
 - [现场观察顺序：先正常基线，再找差异](#section-9)
-- [长期记住什么，什么查表](#memory)
+- [基本原则与查表参数](#memory)
 
 </details>
 
@@ -233,7 +233,7 @@ FINALIZED ≠ 零速 ≠ 抱闸 ≠ 电源隔离
 
 <a name="memory"></a>
 
-## 长期记住什么，什么查表
+## 基本原则与查表参数
 
 <table>
 <thead><tr><th>建议真正记住</th><th>需要时查表</th></tr></thead>
@@ -257,7 +257,7 @@ FINALIZED ≠ 零速 ≠ 抱闸 ≠ 电源隔离
 <li><strong>名词：</strong>哪个词仍然无法形成物理画面？</li>
 <li><strong>状态机：</strong>哪些状态仍会混淆？</li>
 <li><strong>工具：</strong>哪条命令不知道输出怎么读？</li>
-<li><strong>项目落地：</strong>哪些值必须结合你们实际驱动器、master 或代码？</li>
+<li><strong>项目落地：</strong>依驱动器、主站与实现版本核对的参数</li>
 </ol>
 
 </details>

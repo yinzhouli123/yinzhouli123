@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <meta content="#172a3d" name="theme-color"/>
-<title>跨仓 AI 开发流程：从需求核查到验证交接</title>
+<title>跨仓 AI 开发：接口核查、验证与交接</title>
 <style>/* 机器人工程手记 · 速查手册主题（由 scripts/style_handbooks.py 注入每个 HTML，保证单文件离线可读） */
 :root{--paper:#f6f1e6;--paper-2:#efe8d8;--card:#fffcf6;--ink:#172a3d;--ink-2:#2c4357;--muted:#56677a;--faint:#8a95a0;--rule:#dcd3c2;--rule-2:#c9bfab;--navy:#172a3d;--navy-2:#1f364c;--navy-line:#2f4a62;--on-navy:#f6f1e6;--on-navy-2:#a9bccb;--mint:#7fd1c0;--mint-ink:#2b7a6c;--signal:#ef8a5a;--signal-ink:#b4532a;--serif:"Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong",serif;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;--mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box}
@@ -167,7 +167,7 @@ article nav{display:none}
 <nav aria-label="位置" class="crumbs">
 <span class="sep">/</span><a href="../index.html#reading">返回精选文章</a>
 <span class="sep group-sep">/</span><span class="group-crumb">工程协作</span>
-<span class="sep">/</span><span class="here">跨仓 AI 开发流程：从需求核查到验证交接</span>
+<span class="sep">/</span><span class="here">跨仓 AI 开发：接口核查、验证与交接</span>
 </nav>
 <span class="spacer"></span>
 <button class="hb-btn" onclick="window.print()" type="button">打印本页</button>
@@ -175,74 +175,67 @@ article nav{display:none}
 <main>
 <div class="hero">
 <p class="hero-meta">工程方法 · AI 协作</p>
-<h1>跨仓 AI 开发流程：从需求核查到验证交接</h1>
-<p class="hero-desc">核对接口、确定改动范围，并交接验证结果。</p>
+<h1>跨仓 AI 开发：接口核查、验证与交接</h1>
+<p class="hero-desc">以可观察的验收条件确定改动范围，沿生产方、传输方和消费方核对接口，再按依赖顺序实现。</p>
 </div>
 <div class="layout">
-<aside><a href="#section-1">先沿调用链核查，再决定改哪些仓库</a><a href="#section-2">一个总入口，四种文档职责</a><a href="#section-3">实现、审查与交接如何收尾</a><a href="#section-4">可复制的项目启动提示词</a></aside>
-<article><p>一个需求经过三个仓库，最后可能只需要改其中一个。跨仓开发最早要回答的问题是：哪一端产生数据，哪一端消费数据，什么可观察的行为才算需求完成？本篇整理的是一份经过两轮修订的工作模板。现有记录覆盖流程设计及审查要点，完整跨仓交付的实测证据仍待补充。</p>
-<h2 id="section-1">先沿调用链核查，再决定改哪些仓库</h2>
-
-<figure data-image="figures/timestamp-contract.svg" style="max-width:34rem;margin:1.4rem auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 294" style="display:block;width:100%;height:auto" role="img" aria-label="假设需求中，逐仓核对时间戳的生成、传递和展示；若前两仓均符合契约，改动可止于界面仓。" font-family="system-ui, sans-serif"><title>采样时间经过哪三个仓库？</title><defs><marker id="timestamp-contract-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#37796b"/></marker></defs><rect x="0" y="0" width="430" height="294" rx="7" fill="#f5f6ef"/><text x="18" y="34" font-size="20" font-weight="650" text-anchor="start" fill="#173c40">采样时间经过哪三个仓库？</text><rect x="18" y="58" width="119" height="42" rx="7" fill="#d5e9dd"/><text x="77" y="84" font-size="15" font-weight="650" text-anchor="middle" fill="#173c40">采集仓</text><text x="151" y="84" font-size="14" font-weight="400" text-anchor="start" fill="#173c40">生成采样时间，确认单位和时基</text><path d="M77 100v15" fill="none" stroke="#37796b" stroke-width="2" marker-end="url(#timestamp-contract-tip)"/><rect x="18" y="118" width="119" height="42" rx="7" fill="#d5e9dd"/><text x="77" y="144" font-size="15" font-weight="650" text-anchor="middle" fill="#173c40">传输仓</text><text x="151" y="144" font-size="14" font-weight="400" text-anchor="start" fill="#173c40">比对输入与输出，确认字段保留</text><path d="M77 160v15" fill="none" stroke="#37796b" stroke-width="2" marker-end="url(#timestamp-contract-tip)"/><rect x="18" y="178" width="119" height="42" rx="7" fill="#d5e9dd"/><text x="77" y="204" font-size="15" font-weight="650" text-anchor="middle" fill="#173c40">界面仓</text><text x="151" y="204" font-size="14" font-weight="400" text-anchor="start" fill="#173c40">检查显示取值：采样时间或接收时间</text><rect x="18" y="244" width="394" height="34" rx="7" fill="#f2e6c5"/><text x="30" y="266" font-size="14" font-weight="650" text-anchor="start" fill="#173c40">前两仓均符合契约 → 记录核查结果，只改界面取值</text></svg></figure>
-
-
-<p>以一个假设需求为例：界面需要显示采样时间。沿链路依次核对采集端是否生成采样时间、传输层是否保留该字段、界面当前取的是采样时间还是接收时间。若前两端已经提供单位和时基都符合要求的字段，界面才是需要修改的位置。前两仓的交付物可以只是一条兼容性核查记录，注明检查的版本和字段定义。</p>
-<p>给 AI 的第一个任务可以限定为只读核查。要求它列出各仓分支、HEAD、工作区已有改动，以及每项判断对应的代码位置。对于“可直接复用”“需要适配”“能力缺失”三种判断，分别给出证据。若实际接口不满足原先假设，再决定是否修改契约和交付顺序。</p>
-<h2 id="section-2">一个总入口，四种文档职责</h2>
+<aside><a href="#section-1">接口与改动范围</a><a href="#section-2">文档职责</a><a href="#section-3">审查与验证</a><a href="#section-4">项目启动模板</a></aside>
+<article><h2 id="section-1">接口与改动范围</h2>
 <div class="scroll"><table>
 <thead>
 <tr>
-<th>位置</th>
-<th>应记录的内容</th>
+  <th>核查点</th>
+  <th>验收依据</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>总入口的 PROJECT.md</td>
-<td>需求、范围、验收条件、生产方与消费方、接口链接和依赖顺序</td>
+  <td>生产方</td>
+  <td>字段含义、单位、时基和版本</td>
 </tr>
 <tr>
-<td>总入口的 HANDOFF.md</td>
-<td>各仓分支和 HEAD、工作区状态、验证结果、未覆盖项及下一步</td>
+  <td>传输方</td>
+  <td>编解码前后字段与语义一致</td>
 </tr>
 <tr>
-<td>各仓库的 AGENTS.md</td>
-<td>本仓长期协作规则、检查命令和文档入口</td>
-</tr>
-<tr>
-<td>接口所属仓库</td>
-<td>字段定义、时基、单位和兼容约定；总入口引用原文</td>
+  <td>消费方</td>
+  <td>实际读取字段及展示或控制行为</td>
 </tr>
 </tbody>
 </table></div>
-<p>总入口可以使用已有集成仓库或任务目录。一个跨仓字段只维护一份权威定义，避免交接时出现两份含义不同的接口说明。</p>
-<h2 id="section-3">实现、审查与交接如何收尾</h2>
-
-<figure data-image="figures/review-return.svg" style="max-width:34rem;margin:1.4rem auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 338" style="display:block;width:100%;height:auto" role="img" aria-label="从只读核查到方案、实现审查和验证交接；连续三轮审查未收敛时重新评估方案。" font-family="system-ui, sans-serif"><title>跨仓任务在什么情况下回到方案？</title><defs><marker id="review-return-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#37796b"/></marker></defs><rect x="0" y="0" width="430" height="338" rx="7" fill="#f5f6ef"/><text x="18" y="34" font-size="20" font-weight="650" text-anchor="start" fill="#173c40">跨仓任务在什么情况下回到方案？</text><rect x="18" y="58" width="119" height="42" rx="7" fill="#d5e9dd"/><text x="77" y="84" font-size="15" font-weight="650" text-anchor="middle" fill="#173c40">需求与只读核查</text><text x="151" y="84" font-size="14" font-weight="400" text-anchor="start" fill="#173c40">沿调用链找证据，明确验收条件</text><path d="M77 100v15" fill="none" stroke="#37796b" stroke-width="2" marker-end="url(#review-return-tip)"/><rect x="18" y="118" width="119" height="42" rx="7" fill="#d5e9dd"/><text x="77" y="144" font-size="15" font-weight="650" text-anchor="middle" fill="#173c40">最小方案</text><text x="151" y="144" font-size="14" font-weight="400" text-anchor="start" fill="#173c40">列出受影响仓库、依赖顺序和验证方法</text><path d="M77 160v15" fill="none" stroke="#37796b" stroke-width="2" marker-end="url(#review-return-tip)"/><rect x="18" y="178" width="119" height="42" rx="7" fill="#d5e9dd"/><text x="77" y="204" font-size="15" font-weight="650" text-anchor="middle" fill="#173c40">实现与审查</text><text x="151" y="204" font-size="14" font-weight="400" text-anchor="start" fill="#173c40">按小步修改，对照验收条件复核</text><path d="M77 220v15" fill="none" stroke="#37796b" stroke-width="2" marker-end="url(#review-return-tip)"/><rect x="18" y="238" width="119" height="42" rx="7" fill="#d5e9dd"/><text x="77" y="264" font-size="15" font-weight="650" text-anchor="middle" fill="#173c40">验证与交接</text><text x="151" y="264" font-size="14" font-weight="400" text-anchor="start" fill="#173c40">按仓记录 HEAD、实际结果与未覆盖项</text><path d="M18 198H8V139H17" fill="none" stroke="#37796b" stroke-width="2" marker-end="url(#review-return-tip)"/><text x="18" y="319" font-size="15" font-weight="400" text-anchor="start" fill="#173c40">审查连续三轮仍未收敛 → 总结原因，回到方案。</text></svg></figure>
-
-
-<p>先把需求拆成可独立验收的小步，每一步写清输入、必要改动和预期结果。对照验收条件看 diff，再顺着调用链看消费方行为。审查意见至少说明位置、触发条件和影响；本次引入的问题优先处理，已有缺陷和可选改进单列。模板将连续三轮审查仍未收敛作为重新评估方案的时机。</p>
-<p>一次交接应能回答“哪个版本，做了什么检查，看到了什么”。静态核对能支持字段存在的结论；测试可以验证样例行为；构建成功只说明该配置能够构建。实机或集成验证单独记录。涉及不兼容接口或发布链路变更时，还需写明失败影响和恢复办法。</p>
+<p>采样时间显示例：若前两仓已提供符合契约的字段，记录其核查版本与依据，改动可限定到界面取值。</p>
+<figure data-image="figures/timestamp-contract.svg" style="max-width:34rem;margin:1.4rem auto"><svg aria-label="假设需求中，逐仓核对时间戳的生成、传递和展示；若前两仓均符合契约，改动可止于界面仓。" font-family="system-ui, sans-serif" role="img" style="display:block;width:100%;height:auto" viewbox="0 0 430 294" xmlns="http://www.w3.org/2000/svg"><title>采样时间经过哪三个仓库？</title><defs><marker id="timestamp-contract-tip" markerheight="5" markerwidth="5" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#37796b"></path></marker></defs><rect fill="#f5f6ef" height="294" rx="7" width="430" x="0" y="0"></rect><text fill="#173c40" font-size="20" font-weight="650" text-anchor="start" x="18" y="34">采样时间经过哪三个仓库？</text><rect fill="#d5e9dd" height="42" rx="7" width="119" x="18" y="58"></rect><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="77" y="84">采集仓</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="start" x="151" y="84">生成采样时间，确认单位和时基</text><path d="M77 100v15" fill="none" marker-end="url(#timestamp-contract-tip)" stroke="#37796b" stroke-width="2"></path><rect fill="#d5e9dd" height="42" rx="7" width="119" x="18" y="118"></rect><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="77" y="144">传输仓</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="start" x="151" y="144">比对输入与输出，确认字段保留</text><path d="M77 160v15" fill="none" marker-end="url(#timestamp-contract-tip)" stroke="#37796b" stroke-width="2"></path><rect fill="#d5e9dd" height="42" rx="7" width="119" x="18" y="178"></rect><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="77" y="204">界面仓</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="start" x="151" y="204">检查显示取值：采样时间或接收时间</text><rect fill="#f2e6c5" height="34" rx="7" width="394" x="18" y="244"></rect><text fill="#173c40" font-size="14" font-weight="650" text-anchor="start" x="30" y="266">前两仓均符合契约 → 记录核查结果，只改界面取值</text></svg></figure><h2 id="section-2">文档职责</h2>
 <div class="scroll"><table>
 <thead>
 <tr>
-<th>仓库及版本</th>
-<th>改动或核查</th>
-<th>实际命令与结果</th>
-<th>未覆盖项 / 下一步</th>
+  <th>位置</th>
+  <th>内容</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>填分支、HEAD 及未提交状态</td>
-<td>标明仅核查或具体改动</td>
-<td>填实际执行的命令、环境和观察结果</td>
-<td>标明缺少的证据和接手动作</td>
+  <td>PROJECT.md</td>
+  <td>目标、范围、验收条件、仓库依赖和接口链接</td>
+</tr>
+<tr>
+  <td>HANDOFF.md</td>
+  <td>各仓分支、HEAD、工作区状态、验证结果与缺口</td>
+</tr>
+<tr>
+  <td>各仓 AGENTS.md</td>
+  <td>长期协作约定、检查命令和文档入口</td>
+</tr>
+<tr>
+  <td>接口所属仓库</td>
+  <td>字段和兼容约定的权威定义</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="section-4">可复制的项目启动提示词</h2>
-<p>填写需求、相关仓库、约束和本次授权后使用。模板中的提交、推送、发布及设备操作各自以当次授权为准。</p>
+<h2 id="section-3">审查与验证</h2>
+<p>将需求拆成可独立验收的小步。审查意见注明位置、触发条件和影响。模板约定连续三轮审查仍未收敛时，先总结原因并复核方案。</p>
+<p>按仓记录实际版本、命令、结果与未覆盖项。分别标明静态核查、样例测试、构建和集成验证的覆盖范围；不兼容变更另记影响与恢复方法。现有来源为两轮修订的流程模板，完整跨仓交付实测待补。</p>
+<figure data-image="figures/review-return.svg" style="max-width:34rem;margin:1.4rem auto"><svg aria-label="从只读核查到方案、实现审查和验证交接；连续三轮审查未收敛时重新评估方案。" font-family="system-ui, sans-serif" role="img" style="display:block;width:100%;height:auto" viewbox="0 0 430 338" xmlns="http://www.w3.org/2000/svg"><title>跨仓任务在什么情况下回到方案？</title><defs><marker id="review-return-tip" markerheight="5" markerwidth="5" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#37796b"></path></marker></defs><rect fill="#f5f6ef" height="338" rx="7" width="430" x="0" y="0"></rect><text fill="#173c40" font-size="20" font-weight="650" text-anchor="start" x="18" y="34">跨仓任务在什么情况下回到方案？</text><rect fill="#d5e9dd" height="42" rx="7" width="119" x="18" y="58"></rect><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="77" y="84">需求与只读核查</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="start" x="151" y="84">沿调用链找证据，明确验收条件</text><path d="M77 100v15" fill="none" marker-end="url(#review-return-tip)" stroke="#37796b" stroke-width="2"></path><rect fill="#d5e9dd" height="42" rx="7" width="119" x="18" y="118"></rect><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="77" y="144">最小方案</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="start" x="151" y="144">列出受影响仓库、依赖顺序和验证方法</text><path d="M77 160v15" fill="none" marker-end="url(#review-return-tip)" stroke="#37796b" stroke-width="2"></path><rect fill="#d5e9dd" height="42" rx="7" width="119" x="18" y="178"></rect><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="77" y="204">实现与审查</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="start" x="151" y="204">按小步修改，对照验收条件复核</text><path d="M77 220v15" fill="none" marker-end="url(#review-return-tip)" stroke="#37796b" stroke-width="2"></path><rect fill="#d5e9dd" height="42" rx="7" width="119" x="18" y="238"></rect><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="77" y="264">验证与交接</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="start" x="151" y="264">按仓记录 HEAD、实际结果与未覆盖项</text><path d="M18 198H8V139H17" fill="none" marker-end="url(#review-return-tip)" stroke="#37796b" stroke-width="2"></path><text fill="#173c40" font-size="15" font-weight="400" text-anchor="start" x="18" y="319">审查连续三轮仍未收敛 → 总结原因，回到方案。</text></svg></figure><h2 id="section-4">项目启动模板</h2>
+<p>以下为 W14 定稿，按任务填写需求、约束和授权范围。</p>
 <pre><code class="language-text">请协助完成以下跨仓需求。
 
 需求：[填写]
@@ -287,11 +280,12 @@ article nav{display:none}
 - 总入口的 HANDOFF.md 按仓记录实际分支、HEAD、未提交改动、推送状态、验证证据、缺口和下一步；不可确认的明确标记。
 - 各仓维护所属接口与实现说明，互相链接，避免复制；AGENTS.md 仅维护长期规则。
 - 对反复出现且已确认的问题，优先补充自动检查或回归测试；必要的长期协作规则再写入 AGENTS.md。
-</code></pre><p>课堂来源：W14《跨仓 AI 开发流程》，第 249–325 行。</p></article>
+</code></pre>
+<p>来源：W14《跨仓AI开发流程》，第 249–325 行。</p></article>
 </div>
 </main>
 <footer class="hb-foot"><div>
-<nav aria-label="阅读导航" class="pager"><a href="../index.html#reading">返回问题目录</a></nav>
+<nav aria-label="阅读导航" class="pager"><a href="../index.html#reading">返回专题目录</a></nav>
 <p class="source"><span>SOURCE</span>W14 · 工作模板与修订</p>
 </div></footer>
 <script>

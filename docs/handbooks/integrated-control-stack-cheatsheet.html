@@ -179,7 +179,7 @@ article nav{display:none}
     <p class="hero-desc">端到端启动/运行/停机图，五条状态线与两套总线定位对照</p>
   </div>
   <div class="layout">
-    <aside><b>本页目录</b><a href="#section-1">三个模块放在一起：从正常启动到正常停机</a><a href="#map">一张端到端图</a><a href="#states">五条状态线可以同时存在</a><a href="#startup">健康启动：三层证据逐步建立</a><a href="#cycle">健康控制周期：不同频率也能正常协作</a><a href="#stop">健康停机与错误停机</a><a href="#compare">同一问题，两套总线去哪找</a><a href="#diagnose">现象 → 最小安全定位</a><a href="#section-9">现场观察顺序：先正常基线，再找差异</a><a href="#memory">长期记住什么，什么查表</a></aside>
+    <aside><b>本页目录</b><a href="#section-1">三个模块放在一起：从正常启动到正常停机</a><a href="#map">一张端到端图</a><a href="#states">五条状态线可以同时存在</a><a href="#startup">健康启动：三层证据逐步建立</a><a href="#cycle">健康控制周期：不同频率也能正常协作</a><a href="#stop">健康停机与错误停机</a><a href="#compare">同一问题，两套总线去哪找</a><a href="#diagnose">现象 → 最小安全定位</a><a href="#section-9">现场观察顺序：先正常基线，再找差异</a><a href="#memory">基本原则与查表参数</a></aside>
     <article>
 <p class="muted">高密度总图 · ROS 2 Jazzy ros2_control × CANopen/can-utils × EtherCAT/IgH</p>
 <h2 id="section-1">三个模块放在一起：从正常启动到正常停机</h2>
@@ -340,7 +340,7 @@ FINALIZED ≠ 零速 ≠ 抱闸 ≠ 电源隔离</code></pre>
 7. 驱动：Statusword、mode、fault、actual
 8. 命令链：reference → command → handoff → bus_send → drive response
 9. 安全链：stop/rollback/STO/抱闸/零速/电源隔离分别确认</code></pre>
-<h2 id="memory">长期记住什么，什么查表</h2>
+<h2 id="memory">基本原则与查表参数</h2>
 <div class="scroll"><table>
 <thead><tr><th>建议真正记住</th><th>需要时查表</th></tr></thead>
 <tbody>
@@ -359,7 +359,7 @@ FINALIZED ≠ 零速 ≠ 抱闸 ≠ 电源隔离</code></pre>
 <li><strong>名词：</strong>哪个词仍然无法形成物理画面？</li>
 <li><strong>状态机：</strong>哪些状态仍会混淆？</li>
 <li><strong>工具：</strong>哪条命令不知道输出怎么读？</li>
-<li><strong>项目落地：</strong>哪些值必须结合你们实际驱动器、master 或代码？</li>
+<li><strong>项目落地：</strong>依驱动器、主站与实现版本核对的参数</li>
 </ol>
 </details>
 <p><a href="canopen-canutils-cheatsheet.html">CANopen + can-utils</a> · <a href="ethercat-igh-cheatsheet.html">EtherCAT + IgH</a> · <a href="ros2-control-jazzy-cheatsheet.html">ROS 2 Jazzy ros2_control</a> · <a href="cia402-basic-values.html">CiA 402 值表</a></p>

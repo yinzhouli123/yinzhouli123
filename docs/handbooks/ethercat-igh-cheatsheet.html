@@ -289,7 +289,7 @@ Output bytes: 0F 00 E8 03 00 00 → Controlword=0x000F, target=1000
 TxPDO 0x1A00: 6041:00/16 Statusword + 6064:00/32 Position actual
 Input bytes:  27 00 20 03 00 00 → Statusword=0x0027, actual=800</code></pre>
 <p>先看 mapping 再解释字节；CoE 多字节过程数据通常低字节在前。对象单位、符号和缩放以驱动手册/配置为准。</p>
-<h3>工程速查原稿 · 状态与映射</h3><div class="scroll"><table>
+<h3>工程速查 · 状态与映射</h3><div class="scroll"><table>
 <thead>
 <tr>
 <th>状态</th>
@@ -327,12 +327,12 @@ Input bytes:  27 00 20 03 00 00 → Statusword=0x0027, actual=800</code></pre>
 </tbody>
 </table></div>
 <p>WKC 匹配说明当次访问计数符合配置预期，不解释对象业务值；CRC/PHY 计数上涨提示物理链路迹象，但不能替代 WKC、ESM、DC 或 freshness。</p>
-<h3>工程速查原稿 · WKC</h3><p>每个 datagram 按实际命令计算期望值。读/写命令成功通常各 +1；读写命令仅读成功 +1、仅写成功 +2、两者成功 +3。不能只按从站数量统一估计。</p><ul>
+<h3>工程速查 · WKC</h3><p>每个 datagram 按实际命令计算期望值。读/写命令成功通常各 +1；读写命令仅读成功 +1、仅写成功 +2、两者成功 +3。不能只按从站数量统一估计。</p><ul>
 <li>0 或偏小：地址、映射、SM/FMMU、设备状态、链路/掉电。</li>
 <li>波动：结合错误计数、帧时间、线缆与主站周期排查。</li>
 <li>正常但数据错：继续核对映射语义、长度、字节序与设备数据有效位。</li>
 </ul><p>依据：<a href="https://infosys.beckhoff.com/content/1033/tc3_io_intro/1446515467.html">Beckhoff 命令与 WKC</a>。</p>
-<h3>工程速查原稿 · DC 与时序</h3><p>核对参考时钟是否支持 DC，SYNC0/SYNC1 周期、相位和输出数据到达窗口是否与驱动配置一致。硬件时间分辨率不等于整机同步误差；控制更新率与 SYNC0 可存在设备支持的多速率关系，不强制一比一。</p><p>周期抖动、DC 时钟误差、命令年龄分别测量。cyclictest 只覆盖主机唤醒延迟，不代替 DC 诊断。SM watchdog 报警时先查帧到达与负载，不直接延长 timeout 掩盖问题。</p><p>依据：<a href="https://infosys.beckhoff.com/content/1033/ethercatsystem/2469102219.html">Beckhoff DC</a>。主机侧见 <a href="rt-linux.html">实时Linux工作速查</a>。</p>
+<h3>工程速查 · DC 与时序</h3><p>核对参考时钟是否支持 DC，SYNC0/SYNC1 周期、相位和输出数据到达窗口是否与驱动配置一致。硬件时间分辨率不等于整机同步误差；控制更新率与 SYNC0 可存在设备支持的多速率关系，不强制一比一。</p><p>周期抖动、DC 时钟误差、命令年龄分别测量。cyclictest 只覆盖主机唤醒延迟，不代替 DC 诊断。SM watchdog 报警时先查帧到达与负载，不直接延长 timeout 掩盖问题。</p><p>依据：<a href="https://infosys.beckhoff.com/content/1033/ethercatsystem/2469102219.html">Beckhoff DC</a>。主机侧见 <a href="rt-linux.html">实时Linux工作速查</a>。</p>
 <h2 id="cli">IgH / EtherLab CLI 1.6</h2>
 <p><strong>全局：</strong><code>-m N</code> 选 master；默认所有 master。多主站现场显式指定。</p>
 <div class="scroll"><table>
@@ -368,7 +368,7 @@ Input bytes:  27 00 20 03 00 00 → Statusword=0x0027, actual=800</code></pre>
 <tr><th>SDO abort</th><td>收到从站明确拒绝；查 abort code、地址、权限</td></tr>
 <tr><th>requires a single slave</th><td>本地选择失败，请求尚未发给某台从站</td></tr>
 </tbody></table></div>
-<h3>工程速查原稿 · SDO 错误码</h3><div class="scroll"><table>
+<h3>工程速查 · SDO 错误码</h3><div class="scroll"><table>
 <thead>
 <tr>
 <th>代码</th>
@@ -428,7 +428,7 @@ Input bytes:  27 00 20 03 00 00 → Statusword=0x0027, actual=800</code></pre>
 <li>ESI、SII、ESC DPRAM、process image 各在哪里？</li>
 </ul></details>
 <p>主读：<a href="https://www.ethercat.org/en/technology.html">ETG EtherCAT Technology</a> · <a href="https://www.ethercat.org/en/compendium.htm">EtherCAT Compendium</a> · <a href="https://docs.etherlab.org/ethercat/1.6/pdf/ethercat_doc.pdf">IgH Master 1.6</a>。</p>
-<h3>工程速查原稿 · 排查顺序</h3><p>核对基线：2026-11-19 的 Beckhoff 官方资料与原学习笔记；不是特定主站/驱动的实机验收记录。</p><ol>
+<h3>工程速查 · 排查顺序</h3><p>核对基线：2026-11-19 的 Beckhoff 官方资料与原学习笔记；不是特定主站/驱动的实机验收记录。</p><ol>
 <li>物理链路：供电、网口 link、线缆、从站顺序，核对 Vendor ID / Product Code / Revision 与 ESI。</li>
 <li>主站帧收发：Wireshark 用 <code>ecat</code> 或 <code>eth.type == 0x88a4</code>；IgH 可用 <code>ethercat slaves</code>（其他主站用自身工具）。</li>
 <li>从站状态与 AL Status Code：定位卡在什么转换，再查 SM、FMMU、PDO 和 DC 配置。</li>

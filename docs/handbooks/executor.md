@@ -44,7 +44,7 @@ W01 · 对话内完整 cheatsheet 转版
 
 ## 执行路径与诊断顺序
 
-跨窗口例题：[消息已经就绪，为什么另外两个线程还在等？](../articles/callback-ready.md)
+配套速查：[消息已经就绪，为什么另外两个线程还在等？](../articles/callback-ready.md)
 
 <p>典型订阅回调从“端点有可处理工作”到“回调执行完毕”，至少要区分以下观察点。讨论范围为课程中的常规 rclcpp Executor 和 wait-set 模型。</p>
 
@@ -544,7 +544,7 @@ rclcpp::Subscription<Msg>::SharedPtr subscription_;
 
 ## 3. ROS 2 消息到 Callback 的完整链路
 
-<p>这是本课程最重要的知识模型。</p>
+
 
 <p>假设：</p>
 
@@ -644,7 +644,7 @@ ros2 topic type /odom
 
 ## 4. Executor
 
-### W13 课堂对照 · ROS 2 的基本执行模型（W13，第 6094–6147 行）
+### 补充判据 · ROS 2 的基本执行模型（W13，第 6094–6147 行）
 
 <h4>1. 进程、节点、线程、回调、Executor</h4>
 
@@ -995,7 +995,7 @@ Service D：Not Ready
 
 ## 6. SingleThreadedExecutor 与 MultiThreadedExecutor
 
-### W13 课堂对照 · 线程、CPU、并发与异步（W13，第 6148–6204 行）
+### 补充判据 · 线程、CPU、并发与异步（W13，第 6148–6204 行）
 
 <h4>1. 线程与 CPU 核心</h4>
 
@@ -1144,7 +1144,7 @@ Thread 103：空闲
 **自建线程也在写时**　设接收线程更新整批关节反馈，回调在锁内复制。如果接收线程没有取得同一把锁，复制仍可能与写入交错。W13 第 4254–4267 行用这个例子补足了 W01 的读写双方加锁练习；复制完成后，处理私有副本可以在临界区外继续。
 
 
-### W13 课堂对照 · 共享数据、同步与生命周期（W13，第 6205–6276 行）
+### 补充判据 · 共享数据、同步与生命周期（W13，第 6205–6276 行）
 
 <h4>2. <code>shared_ptr</code> 与共享内存不是一回事</h4>
 
@@ -1192,7 +1192,7 @@ B 持有锁 2，等锁 1
 
 <p><strong>通知停止 → 必要时唤醒 → 线程自行退出 → <code>join()</code> 等待完成 → 释放资源。</strong></p>
 
-<p><code>join()</code> 不会强制停止线程。<code>rclcpp::shutdown()</code> 也不会自动替你管理所有自建线程。</p>
+<p><code>join()</code> 不会强制停止线程。<code>rclcpp::shutdown()</code> 也不会自动结束所有自建线程。</p>
 
 <a name="section-30"></a>
 

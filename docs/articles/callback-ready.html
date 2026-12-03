@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <meta content="#172a3d" name="theme-color"/>
-<title>消息已经就绪，为什么另外两个线程还在等？</title>
+<title>Executor 回调调度与并发条件</title>
 <style>/* 机器人工程手记 · 速查手册主题（由 scripts/style_handbooks.py 注入每个 HTML，保证单文件离线可读） */
 :root{--paper:#f6f1e6;--paper-2:#efe8d8;--card:#fffcf6;--ink:#172a3d;--ink-2:#2c4357;--muted:#56677a;--faint:#8a95a0;--rule:#dcd3c2;--rule-2:#c9bfab;--navy:#172a3d;--navy-2:#1f364c;--navy-line:#2f4a62;--on-navy:#f6f1e6;--on-navy-2:#a9bccb;--mint:#7fd1c0;--mint-ink:#2b7a6c;--signal:#ef8a5a;--signal-ink:#b4532a;--serif:"Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong",serif;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;--mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box}
@@ -167,24 +167,53 @@ article nav{display:none}
 <nav aria-label="位置" class="crumbs">
 <span class="sep">/</span><a href="../index.html#reading">按问题阅读</a>
 <span class="sep group-sep">/</span><span class="group-crumb">问题笔记</span>
-<span class="sep">/</span><span class="here">消息已经就绪，为什么另外两个线程还在等？</span>
+<span class="sep">/</span><span class="here">Executor 回调调度与并发条件</span>
 </nav>
 <span class="spacer"></span>
 <button class="hb-btn" onclick="window.print()" type="button">打印本页</button>
 </div></header>
 <main>
 <div class="hero">
-<p class="hero-meta">机器人工程 · 问题笔记</p>
-<h1>消息已经就绪，为什么另外两个线程还在等？</h1>
-<p class="hero-desc">沿观察点逐项核对课堂算例与判断依据。</p>
+<p class="hero-meta">机器人工程 · 技术速查</p>
+<h1>Executor 回调调度与并发条件</h1>
+<p class="hero-desc">就绪表示实体有工作可取。一个回调开始执行，还需要可用的 Executor 线程与 Callback Group 的执行权限。</p>
 </div>
 <div class="layout">
-<aside><a href="#p0">先看这 500 ms 占住了谁</a><a href="#p1">把第二个回调放在哪里？</a><a href="#p2">如何区分组限制和线程不足？</a><a href="#p3">课堂来源</a></aside>
-<article><h2 id="p0">先看这 500 ms 占住了谁</h2><p>W01 的相机例题设了三个执行线程。一次图像回调运行 500 ms，只占其中一个线程。另一条订阅在这段时间内就绪，意味着 Executor 有工作可取；它什么时候开始，还取决于可用线程和回调组。</p><h2 id="p1">把第二个回调放在哪里？</h2><p>W13 给出了一个容易漏掉的配置：同一节点里没有显式分组的订阅和定时器通常进入默认互斥组。如果相机回调持有这个组，即使另外两个线程都空闲，同组定时器仍要等。若将两者放入允许并发的不同组，定时器才有机会提前运行。此时若共同读写 latest_pose，还要单独处理数据同步。</p><h2 id="p2">如何区分组限制和线程不足？</h2><p>保持负载和线程数相同，只改变回调分组，记录两次回调各自的进入与退出时刻。执行区间重叠可以证实这次发生了并发；只看两个不同的线程 ID，看不出它们是否在同一时段运行。这个对照是课堂实验设计。</p><h2 id="p3">课堂来源</h2><p>W01《学习ROS2执行模型》第 15452–15536 行；W13《ROS2执行模型问答》第 229–310 行。</p><p><a href="../handbooks/executor.html#dispatch-check">查阅配套手册与图解 →</a></p></article>
+<aside><a href="#p0">执行条件</a><a href="#p1">三线程算例</a><a href="#p2">并发验证</a><a href="#p3">来源</a></aside>
+<article><h2 id="p0">执行条件</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>条件</th>
+  <th>判定依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>工作就绪</td>
+  <td>订阅有可取样本，或定时器等实体触发</td>
+</tr>
+<tr>
+  <td>线程可用</td>
+  <td>至少一个执行线程可以承担本次调用</td>
+</tr>
+<tr>
+  <td>回调组放行</td>
+  <td>同一 MutuallyExclusive 组在任一时刻至多执行一个回调；Reentrant 允许并发</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="p1">三线程算例</h2>
+<p>相机回调执行 500 ms，期间占用一个执行线程。若定时器与相机同属默认互斥组，即使另外两个线程空闲，定时器也须等相机回调返回。分属可并发的组时，空闲线程才有机会执行定时器。若两者访问同一可变对象，仍需同步读写。</p>
+<h2 id="p2">并发验证</h2>
+<p>固定负载和线程数，仅改变分组。记录回调名称、线程 ID、进入与退出时间。两个执行区间重叠，可以确认该次并发；线程 ID 不同只能确认由不同线程执行。此对照为课堂实验设计。</p>
+<h2 id="p3">来源</h2>
+<p>W01《学习ROS2执行模型》，第 15452–15536 行；W13《ROS2执行模型问答》，第 229–310 行。</p>
+<p><a href="../handbooks/executor.html#dispatch-check">查阅配套手册与图解 →</a></p></article>
 </div>
 </main>
 <footer class="hb-foot"><div>
-<nav aria-label="阅读导航" class="pager"><a href="../index.html#reading">返回问题目录</a></nav>
+<nav aria-label="阅读导航" class="pager"><a href="../index.html#reading">返回专题目录</a></nav>
 <p class="source"><span>SOURCE</span>W01、W13</p>
 </div></footer>
 <script>

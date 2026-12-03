@@ -325,7 +325,7 @@ std::ifstream ifs("config/example_config.conf");
 //   /                              → 找不到
 //   /opt/ros/example/share/example_driver/  → 碰巧找到（不可靠）
 </code></pre>
-<p>ROS 2 的进程工作目录不由你控制——Container 启动、systemd 拉起、docker 入口，<code>$CWD</code> 都不一样。用 <code>ament_index_cpp</code> 从 install 目录结构反查，和部署位置无关。</p>
+<p>ROS 2 的进程工作目录取决于启动环境——Container 启动、systemd 拉起、docker 入口，<code>$CWD</code> 都不一样。用 <code>ament_index_cpp</code> 从 install 目录结构反查，和部署位置无关。</p>
 <h2 id="section-10">DDS、QoS 与同机通信</h2>
 <p>〔配图：常用通信模型，见本地原稿〕
 <strong>Cyclone DDS是 ROS 2 的通信中间件——负责 ROS 节点之间的消息传递（topic 发布/订阅、service 调用等）。</strong>

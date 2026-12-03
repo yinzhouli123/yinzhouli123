@@ -292,7 +292,7 @@ Reset communication 82 → 重置通信部分并重新初始化
 </details>
 <div class="grid">
 <section>
-<h3>工程速查原稿 · 通信对象与常用 COB-ID</h3><p>CANopen CiA 301 管通信与对象字典；CiA 402 管驱动器状态与运行模式。NMT Operational 不等于电机 Operation Enabled。</p><p>以下是经典 CANopen 预定义连接集，n 为 Node-ID；设备可能重配 PDO/SDO 的 COB-ID，实际查 EDS 与对象字典。</p><div class="scroll"><table>
+<h3>工程速查 · 通信对象与常用 COB-ID</h3><p>CANopen CiA 301 管通信与对象字典；CiA 402 管驱动器状态与运行模式。NMT Operational 不等于电机 Operation Enabled。</p><p>以下是经典 CANopen 预定义连接集，n 为 Node-ID；设备可能重配 PDO/SDO 的 COB-ID，实际查 EDS 与对象字典。</p><div class="scroll"><table>
 <thead>
 <tr>
 <th>功能</th>
@@ -409,7 +409,7 @@ Quick stop 请求/条件可进入 Quick stop active；路径以设备与选项�
 </tbody>
 </table></div>
 <p>完整状态掩码见 <a href="cia402-basic-values.html">CiA 402 基本值速查</a>。Controlword 已发送不等于状态已转换；必须等待来自正确轴的新鲜 Statusword。</p>
-<h3>工程速查原稿 · CiA 402 状态确认</h3><p>0x6040 为 Controlword，0x6041 为 Statusword，均为 16 位。下面是常用握手序列，不是全设备统一的停机/复位策略。</p><div class="scroll"><table>
+<h3>工程速查 · CiA 402 状态确认</h3><p>0x6040 为 Controlword，0x6041 为 Statusword，均为 16 位。下面是常用握手序列，不是全设备统一的停机/复位策略。</p><div class="scroll"><table>
 <thead>
 <tr>
 <th>步骤</th>
@@ -478,7 +478,7 @@ Quick stop 请求/条件可进入 Quick stop active；路径以设备与选项�
 <li>ERROR-ACTIVE、bus-off、EMCY 分别属于哪一层？</li>
 </ul></details>
 <p>主读：<a href="https://www.can-cia.org/can-knowledge/canopen">CiA CANopen</a> · <a href="https://www.can-cia.org/can-knowledge/network-management">CiA NMT</a> · <a href="https://www.can-cia.org/can-knowledge/error-control-protocols">CiA error control</a> · <a href="https://www.can-cia.org/can-knowledge/sdo-protocol">CiA SDO</a> · <a href="https://www.can-cia.org/can-knowledge/cia-402-series-canopen-device-profile-for-drives-and-motion-control">CiA 402</a> · <a href="https://docs.kernel.org/networking/can.html">Linux SocketCAN</a> · <a href="https://github.com/linux-can/can-utils">can-utils</a>。</p>
-<h3>工程速查原稿 · 模式与常见对象</h3><div class="scroll"><table>
+<h3>工程速查 · 模式与常见对象</h3><div class="scroll"><table>
 <thead>
 <tr>
 <th>模式值</th>

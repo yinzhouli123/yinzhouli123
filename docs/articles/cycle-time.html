@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <meta content="#172a3d" name="theme-color"/>
-<title>一轮只用了 2 ms，为什么控制循环还是晚了？</title>
+<title>控制循环计时：周期、耗时与启动延迟</title>
 <style>/* 机器人工程手记 · 速查手册主题（由 scripts/style_handbooks.py 注入每个 HTML，保证单文件离线可读） */
 :root{--paper:#f6f1e6;--paper-2:#efe8d8;--card:#fffcf6;--ink:#172a3d;--ink-2:#2c4357;--muted:#56677a;--faint:#8a95a0;--rule:#dcd3c2;--rule-2:#c9bfab;--navy:#172a3d;--navy-2:#1f364c;--navy-line:#2f4a62;--on-navy:#f6f1e6;--on-navy-2:#a9bccb;--mint:#7fd1c0;--mint-ink:#2b7a6c;--signal:#ef8a5a;--signal-ink:#b4532a;--serif:"Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong",serif;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;--mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box}
@@ -167,31 +167,59 @@ article nav{display:none}
 <nav aria-label="位置" class="crumbs">
 <span class="sep">/</span><a href="../index.html#reading">按问题阅读</a>
 <span class="sep group-sep">/</span><span class="group-crumb">问题笔记</span>
-<span class="sep">/</span><span class="here">一轮只用了 2 ms，为什么控制循环还是晚了？</span>
+<span class="sep">/</span><span class="here">控制循环计时：周期、耗时与启动延迟</span>
 </nav>
 <span class="spacer"></span>
 <button class="hb-btn" onclick="window.print()" type="button">打印本页</button>
 </div></header>
 <main>
 <div class="hero">
-<p class="hero-meta">机器人工程 · 问题笔记</p>
-<h1>一轮只用了 2 ms，为什么控制循环还是晚了？</h1>
-<p class="hero-desc">沿观察点逐项核对课堂算例与判断依据。</p>
+<p class="hero-meta">机器人工程 · 技术速查</p>
+<h1>控制循环计时：周期、耗时与启动延迟</h1>
+<p class="hero-desc">统一使用可比较的单调时钟。设 pₖ 为计划起点，sₖ 为实际起点，eₖ 为本轮终点。</p>
 </div>
 <div class="layout">
-<aside><a href="#p0">先标两个起点，再标一个终点</a><a href="#p1">把数字放回时间轴</a><a href="#p2">继续定位到哪一段？</a><a href="#p3">课堂来源</a></aside>
-<article><h2 id="p0">先标两个起点，再标一个终点</h2><p>W01 的源码阅读把 measured_period 跟到了 read、update、write。相邻两轮实际起点相减，得到两次启动的间隔，其中可以包含等待。要量本轮计算花了多久，还需要本轮终点。低频 controller 跳过某些调度机会后，两次实际更新还会隔得更久。</p><figure style="max-width:34rem;margin:1.4rem auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 212" style="display:block;width:100%;height:auto" role="img" aria-label="measured_period 取相邻两轮的实际起点之差。本轮执行耗时取本轮终点与起点之差。" font-family="system-ui, sans-serif"><title>周期与耗时从哪里量起</title><defs><marker id="period-interval-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#37796b"/></marker></defs><rect x="0" y="0" width="430" height="212" rx="7" fill="#f5f6ef"/><text x="18" y="34" font-size="20" font-weight="650" text-anchor="start" fill="#173c40">周期与耗时从哪里量起</text><path d="M42 103H394" fill="none" stroke="#37796b" stroke-width="2" marker-end="url(#period-interval-tip)"/><circle cx="52" cy="103" r="5" fill="#25725f"/><text x="52" y="85" font-size="15" font-weight="650" text-anchor="middle" fill="#173c40">上轮起点</text><circle cx="235" cy="103" r="5" fill="#25725f"/><text x="235" y="85" font-size="15" font-weight="650" text-anchor="middle" fill="#173c40">本轮起点</text><circle cx="361" cy="103" r="5" fill="#25725f"/><text x="361" y="85" font-size="15" font-weight="650" text-anchor="middle" fill="#173c40">本轮终点</text><path d="M52 127v8H235v-8" fill="none" stroke="#37796b" stroke-width="2"/><text x="143.5" y="156" font-size="15" font-weight="650" text-anchor="middle" fill="#173c40">measured_period</text><path d="M235 166v8H361v-8" fill="none" stroke="#37796b" stroke-width="2"/><text x="298.0" y="195" font-size="15" font-weight="650" text-anchor="middle" fill="#173c40">本轮执行耗时</text></svg>
-</figure><h2 id="p1">把数字放回时间轴</h2><p>假设上轮从 0 ms 开始，本轮计划在 10 ms 开始，实际在 12 ms 开始、14 ms 结束。启动间隔是 12 ms，启动延迟是 2 ms，本轮执行耗时也是 2 ms。后两项碰巧相等，但若本轮在 15 ms 结束，只有执行耗时变为 3 ms。</p><h2 id="p2">继续定位到哪一段？</h2><p>W13 把一次读取再拆成尝试拿锁、取得锁、完成复制三个时刻。若等待主要发生在前两点之间，先检查锁竞争与线程调度。采样应使用可比较的时钟，把统计输出移出高频路径；一次测试的最大观测值仅描述该次测试。</p><h3>W13 课堂对照 · 性能测量与排查（W13，第 6491–6525 行）</h3><h4>3. 统计与输出</h4><p>至少观察：</p><ul>
-<li>平均耗时。</li>
-<li>最大观测耗时。</li>
-<li>超期次数。</li>
-<li>实际周期和反馈年龄。</li>
-</ul><p>不要在高频控制路径每轮打印。运行时由其他线程读取统计，需要正确同步；停止测试后再读取，是更简单的入门方式。</p><p><strong>最大观测值不是最坏情况保证。</strong></p><hr/>
-<h2 id="p3">课堂来源</h2><p>W01《学习ROS2执行模型》第 27490–27505 行；W01《学习ROS2执行模型》第 28045–28065 行；W13《ROS2执行模型问答》第 6493–6525 行。</p><p><a href="../handbooks/ros2-control-source.html#period">查阅配套手册与图解 →</a></p></article>
+<aside><a href="#p0">指标与采样点</a><a href="#p1">计算例</a><a href="#p2">分段测量与统计</a><a href="#p3">来源</a></aside>
+<article><h2 id="p0">指标与采样点</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>指标</th>
+  <th>公式</th>
+  <th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>实际周期</td>
+  <td>sₖ − sₖ₋₁</td>
+  <td>相邻两轮实际启动的间隔</td>
+</tr>
+<tr>
+  <td>执行耗时</td>
+  <td>eₖ − sₖ</td>
+  <td>本轮从开始到结束的经过时间，包含中途等待</td>
+</tr>
+<tr>
+  <td>启动延迟</td>
+  <td>sₖ − pₖ</td>
+  <td>实际启动相对计划的偏差</td>
+</tr>
+</tbody>
+</table></div>
+<p>在所读 ros2_control 实现中，主循环向 read、update、write 传入 measured_period。低频 controller 可能跳过若干轮，其实际更新间隔需单独记录。</p>
+<figure style="max-width:34rem;margin:1.4rem auto"><svg aria-label="measured_period 取相邻两轮的实际起点之差。本轮执行耗时取本轮终点与起点之差。" font-family="system-ui, sans-serif" role="img" style="display:block;width:100%;height:auto" viewbox="0 0 430 212" xmlns="http://www.w3.org/2000/svg"><title>周期与耗时从哪里量起</title><defs><marker id="period-interval-tip" markerheight="5" markerwidth="5" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#37796b"></path></marker></defs><rect fill="#f5f6ef" height="212" rx="7" width="430" x="0" y="0"></rect><text fill="#173c40" font-size="20" font-weight="650" text-anchor="start" x="18" y="34">周期与耗时从哪里量起</text><path d="M42 103H394" fill="none" marker-end="url(#period-interval-tip)" stroke="#37796b" stroke-width="2"></path><circle cx="52" cy="103" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="52" y="85">上轮起点</text><circle cx="235" cy="103" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="235" y="85">本轮起点</text><circle cx="361" cy="103" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="361" y="85">本轮终点</text><path d="M52 127v8H235v-8" fill="none" stroke="#37796b" stroke-width="2"></path><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="143.5" y="156">measured_period</text><path d="M235 166v8H361v-8" fill="none" stroke="#37796b" stroke-width="2"></path><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="298.0" y="195">本轮执行耗时</text></svg>
+</figure><h2 id="p1">计算例</h2>
+<p>上轮实际起点 0 ms，本轮计划起点 10 ms、实际起点 12 ms、终点 14 ms。实际周期 <strong>12 ms</strong>，执行耗时 <strong>2 ms</strong>，启动延迟 <strong>2 ms</strong>。若仅将终点改为 15 ms，只有执行耗时变为 3 ms。</p>
+<h2 id="p2">分段测量与统计</h2>
+<p>按“请求锁 → 取得锁 → 完成复制”打点，分别计算等待与复制耗时。记录平均值、最大观测值、超期次数及反馈年龄。统计输出放到高频路径之外；并发读取统计量时同样需要同步。有限样本的最大值不能作为 WCET 上界。</p>
+<h2 id="p3">来源</h2>
+<p>W01《学习ROS2执行模型》，第 27490–27505、28045–28065 行；W13《ROS2执行模型问答》，第 4588–4655、6491–6525 行。</p>
+<p><a href="../handbooks/ros2-control-source.html#period">查阅配套手册与图解 →</a></p></article>
 </div>
 </main>
 <footer class="hb-foot"><div>
-<nav aria-label="阅读导航" class="pager"><a href="../index.html#reading">返回问题目录</a></nav>
+<nav aria-label="阅读导航" class="pager"><a href="../index.html#reading">返回专题目录</a></nav>
 <p class="source"><span>SOURCE</span>W01、W13</p>
 </div></footer>
 <script>

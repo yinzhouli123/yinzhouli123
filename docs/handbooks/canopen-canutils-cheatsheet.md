@@ -162,7 +162,7 @@ Reset communication 82 → 重置通信部分并重新初始化
 
 </details>
 
-### 工程速查原稿 · 通信对象与常用 COB-ID
+### 工程速查 · 通信对象与常用 COB-ID
 
 <p>CANopen CiA 301 管通信与对象字典；CiA 402 管驱动器状态与运行模式。NMT Operational 不等于电机 Operation Enabled。</p>
 
@@ -309,7 +309,7 @@ Quick stop 请求/条件可进入 Quick stop active；路径以设备与选项�
 
 <p>完整状态掩码见 <a href="cia402-basic-values.md">CiA 402 基本值速查</a>。Controlword 已发送不等于状态已转换；必须等待来自正确轴的新鲜 Statusword。</p>
 
-### 工程速查原稿 · CiA 402 状态确认
+### 工程速查 · CiA 402 状态确认
 
 <p>0x6040 为 Controlword，0x6041 为 Statusword，均为 16 位。下面是常用握手序列，不是全设备统一的停机/复位策略。</p>
 
@@ -406,7 +406,7 @@ Quick stop 请求/条件可进入 Quick stop active；路径以设备与选项�
 
 <p>主读：<a href="https://www.can-cia.org/can-knowledge/canopen">CiA CANopen</a> · <a href="https://www.can-cia.org/can-knowledge/network-management">CiA NMT</a> · <a href="https://www.can-cia.org/can-knowledge/error-control-protocols">CiA error control</a> · <a href="https://www.can-cia.org/can-knowledge/sdo-protocol">CiA SDO</a> · <a href="https://www.can-cia.org/can-knowledge/cia-402-series-canopen-device-profile-for-drives-and-motion-control">CiA 402</a> · <a href="https://docs.kernel.org/networking/can.html">Linux SocketCAN</a> · <a href="https://github.com/linux-can/can-utils">can-utils</a>。</p>
 
-### 工程速查原稿 · 模式与常见对象
+### 工程速查 · 模式与常见对象
 
 <table>
 <thead>

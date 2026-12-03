@@ -245,7 +245,7 @@ std::ifstream ifs("config/example_config.conf");
 //   /opt/ros/example/share/example_driver/  → 碰巧找到（不可靠）
 ```
 
-<p>ROS 2 的进程工作目录不由你控制——Container 启动、systemd 拉起、docker 入口，<code>$CWD</code> 都不一样。用 <code>ament_index_cpp</code> 从 install 目录结构反查，和部署位置无关。</p>
+<p>ROS 2 的进程工作目录取决于启动环境——Container 启动、systemd 拉起、docker 入口，<code>$CWD</code> 都不一样。用 <code>ament_index_cpp</code> 从 install 目录结构反查，和部署位置无关。</p>
 
 <a name="section-10"></a>
 

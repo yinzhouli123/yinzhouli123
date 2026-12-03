@@ -7,7 +7,7 @@ ros2-control.zip · 原版内容转排
 <details>
 <summary>章节导航</summary>
 
-- [先看工具属于哪一层，再敲命令](#section-1)
+- [现场总线工具的适用层次](#section-1)
 - [IgH / EtherLab ethercat](#section-2)
 - [SocketCAN 接口与 can-utils](#section-3)
 - [主线课程](#section-4)
@@ -18,7 +18,7 @@ ros2-control.zip · 原版内容转排
 
 <a name="section-1"></a>
 
-## 先看工具属于哪一层，再敲命令
+## 现场总线工具的适用层次
 
 <p class="goal">只读观察优先；任何会改变从站状态、对象字典、寄存器、SII 或向 CAN 总线发帧的命令，都先确认设备、轴号和安全条件。</p>
 

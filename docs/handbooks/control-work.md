@@ -4,7 +4,7 @@
 
 <a name="section-1"></a>
 
-- [先看状态与资源](ros2-control-jazzy-cheatsheet.md#cli)
+- [状态与接口占用](ros2-control-jazzy-cheatsheet.md#cli)
 
 <a name="section-2"></a>
 

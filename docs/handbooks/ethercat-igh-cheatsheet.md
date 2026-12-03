@@ -161,7 +161,7 @@ Input bytes:  27 00 20 03 00 00 → Statusword=0x0027, actual=800
 
 <p>先看 mapping 再解释字节；CoE 多字节过程数据通常低字节在前。对象单位、符号和缩放以驱动手册/配置为准。</p>
 
-### 工程速查原稿 · 状态与映射
+### 工程速查 · 状态与映射
 
 <table>
 <thead>
@@ -211,7 +211,7 @@ Input bytes:  27 00 20 03 00 00 → Statusword=0x0027, actual=800
 
 <p>WKC 匹配说明当次访问计数符合配置预期，不解释对象业务值；CRC/PHY 计数上涨提示物理链路迹象，但不能替代 WKC、ESM、DC 或 freshness。</p>
 
-### 工程速查原稿 · WKC
+### 工程速查 · WKC
 
 <p>每个 datagram 按实际命令计算期望值。读/写命令成功通常各 +1；读写命令仅读成功 +1、仅写成功 +2、两者成功 +3。不能只按从站数量统一估计。</p>
 
@@ -223,7 +223,7 @@ Input bytes:  27 00 20 03 00 00 → Statusword=0x0027, actual=800
 
 <p>依据：<a href="https://infosys.beckhoff.com/content/1033/tc3_io_intro/1446515467.html">Beckhoff 命令与 WKC</a>。</p>
 
-### 工程速查原稿 · DC 与时序
+### 工程速查 · DC 与时序
 
 <p>核对参考时钟是否支持 DC，SYNC0/SYNC1 周期、相位和输出数据到达窗口是否与驱动配置一致。硬件时间分辨率不等于整机同步误差；控制更新率与 SYNC0 可存在设备支持的多速率关系，不强制一比一。</p>
 
@@ -276,7 +276,7 @@ Input bytes:  27 00 20 03 00 00 → Statusword=0x0027, actual=800
 <tr><th>requires a single slave</th><td>本地选择失败，请求尚未发给某台从站</td></tr>
 </tbody></table>
 
-### 工程速查原稿 · SDO 错误码
+### 工程速查 · SDO 错误码
 
 <table>
 <thead>
@@ -358,7 +358,7 @@ Input bytes:  27 00 20 03 00 00 → Statusword=0x0027, actual=800
 
 <p>主读：<a href="https://www.ethercat.org/en/technology.html">ETG EtherCAT Technology</a> · <a href="https://www.ethercat.org/en/compendium.htm">EtherCAT Compendium</a> · <a href="https://docs.etherlab.org/ethercat/1.6/pdf/ethercat_doc.pdf">IgH Master 1.6</a>。</p>
 
-### 工程速查原稿 · 排查顺序
+### 工程速查 · 排查顺序
 
 <p>核对基线：2026-11-19 的 Beckhoff 官方资料与原学习笔记；不是特定主站/驱动的实机验收记录。</p>
 
