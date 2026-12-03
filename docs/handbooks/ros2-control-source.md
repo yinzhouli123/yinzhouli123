@@ -50,6 +50,10 @@ W01 源码精读 · 固定提交逐段核对
 
 ## 两条执行路径与退出顺序
 
+
+![read 读取反馈，update 按控制器条件计算命令，write 向资源层提交命令。Executor 在另一条执行路径处理回调。](figures/control-cycle.svg)
+
+
 <p>控制线程按序调用 read、update、write；另一条路径将 ControllerManager 加入 Executor 并 spin。读取 service 回调时先标明执行线程，读取周期链时再标明数据交接点。Executor 的线程数不能直接推出硬件采样频率。</p>
 
 <p>程序退出路径中，spin 返回后调用 cm_thread.join()。若硬件操作长期阻塞，分析退出耗时时须继续追踪控制线程停在哪一步。参见<a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/ros2_control_node.cpp#L145-L184">入口与 join</a>。</p>
@@ -57,6 +61,10 @@ W01 源码精读 · 固定提交逐段核对
 <a name="period"></a>
 
 ## 目标周期、实测间隔与等待分支
+
+
+![measured_period 取相邻两轮的实际起点之差。本轮执行耗时取本轮终点与起点之差。](figures/period-interval.svg)
+
 
 <p>设定周期由 update_rate 换算。循环在本轮起点读取 trigger clock，以本轮与上轮起点之差生成 measured_period，传入三个阶段。因此 measured_period 可以包含前一轮之后的等待；要计算本轮执行耗时，应在本轮起止处另行采样。</p>
 
@@ -88,6 +96,10 @@ W01 源码精读 · 固定提交逐段核对
 <a name="read"></a>
 
 ## read：区分跳过、失败与数据陈旧
+
+
+![资源锁不可得时整次读取提前返回；组件锁不可得时跳过该组件。组件还受读取频率条件约束。](figures/read-gates.svg)
+
 
 <p>ControllerManager 调用资源层读取。ResourceManager 先尝试取得资源锁，再对组件尝试加锁。资源锁不可得时本次提前返回；单个组件锁不可得时跳过该组件继续遍历。只有实际调用组件 read 后，才有该次调用返回的硬件结果。</p>
 

@@ -468,6 +468,10 @@ __pycache__
 
 ## 2.7 COPY 与 Volume
 
+
+![镜像原目录保存构建时复制的文件；运行时绑定挂载到该目录后，容器从挂载源读取。](figures/mount-overlay.svg)
+
+
 <p>COPY：</p>
 
 ```dockerfile

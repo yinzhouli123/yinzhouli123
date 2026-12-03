@@ -261,6 +261,10 @@ OP：      完整 Inputs + Outputs 周期运行
 </tbody>
 </table></div>
 <h2 id="process">周期过程数据：内容、内存、通道</h2>
+
+<figure data-image="figures/process-image.svg" style="max-width:34rem;margin:1.4rem auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 308" style="display:block;width:100%;height:auto" role="img" aria-label="Domain 组织主站过程映像，FMMU 映射逻辑与本地地址，SyncManager 协调缓冲区访问，PDO mapping 定义字段布局。" font-family="system-ui, sans-serif"><title>一个过程数据字段映射在哪里？</title><defs><marker id="process-image-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#37796b"/></marker></defs><rect x="0" y="0" width="430" height="308" rx="7" fill="#f5f6ef"/><text x="18" y="34" font-size="20" font-weight="650" text-anchor="start" fill="#173c40">一个过程数据字段映射在哪里？</text><rect x="18" y="62" width="394" height="60" rx="7" fill="#d5e9dd"/><text x="32" y="87" font-size="16" font-weight="650" text-anchor="start" fill="#173c40">主站 · Domain</text><text x="32" y="108" font-size="14" font-weight="400" text-anchor="start" fill="#173c40">应用访问 process image 中已注册的数据。</text><path d="M85 122v61" fill="none" stroke="#37796b" stroke-width="2" marker-end="url(#process-image-tip)"/><text x="101" y="151" font-size="15" font-weight="650" text-anchor="start" fill="#173c40">FMMU：逻辑地址 ↔ 从站本地地址</text><rect x="18" y="185" width="394" height="70" rx="7" fill="#e0e7de"/><text x="32" y="212" font-size="16" font-weight="650" text-anchor="start" fill="#173c40">从站 · SyncManager</text><text x="32" y="237" font-size="14" font-weight="400" text-anchor="start" fill="#173c40">协调 ESC 与本地应用对缓冲区的访问。</text><text x="18" y="287" font-size="15" font-weight="400" text-anchor="start" fill="#173c40">PDO mapping 定义数据内容、排列和位宽。</text></svg></figure>
+
+
 <div class="scroll"><table>
 <thead><tr><th>概念</th><th>回答的问题</th></tr></thead>
 <tbody>

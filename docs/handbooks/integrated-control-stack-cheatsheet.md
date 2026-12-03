@@ -116,6 +116,10 @@ Controller:   UNCONFIGURED ⇄ INACTIVE ⇄ ACTIVE
 
 ## 健康控制周期：不同频率也能正常协作
 
+
+![在同相位的教学示例中，通信每毫秒运行一次，控制每两毫秒读取最新合格快照。](figures/two-rates.svg)
+
+
 ```
 示例：EtherCAT/CANopen 通信 1000 Hz，controller_manager 500 Hz
 

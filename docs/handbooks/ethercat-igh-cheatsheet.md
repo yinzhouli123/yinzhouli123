@@ -123,6 +123,10 @@ OP：      完整 Inputs + Outputs 周期运行
 
 ## 周期过程数据：内容、内存、通道
 
+
+![Domain 组织主站过程映像，FMMU 映射逻辑与本地地址，SyncManager 协调缓冲区访问，PDO mapping 定义字段布局。](figures/process-image.svg)
+
+
 <table>
 <thead><tr><th>概念</th><th>回答的问题</th></tr></thead>
 <tbody>
