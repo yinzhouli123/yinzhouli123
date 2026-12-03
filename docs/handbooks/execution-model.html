@@ -1,8 +1,186 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ROS 2 执行模型与控制链路</title><style>
-:root{--ink:#172f3d;--muted:#455f66;--teal:#08655e;--gold:#a45026;--line:#ccd7cf;--paper:#f7f6ef}*{box-sizing:border-box}html{scroll-padding-top:18px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.72 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}a{color:var(--teal);text-underline-offset:4px}header,main,footer{max-width:1180px;margin:auto;padding:16px clamp(18px,4vw,56px)}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}header a{text-decoration:none;font-weight:700}button,input{font:inherit}button{border:1px solid #839990;border-radius:5px;background:transparent;padding:4px 12px;color:var(--ink);cursor:pointer}.hero{background:#153b40;color:#fff;padding:clamp(22px,4vw,44px);border-left:6px solid #e7a16e;margin:16px 0 24px}.hero p{color:#c1ded5;margin:0 0 8px}.hero h1,h2{font-family:"Songti SC","Noto Serif CJK SC",serif}h1{margin:0;font-size:clamp(29px,4.8vw,54px);line-height:1.22}h2{font-size:clamp(23px,3vw,32px);line-height:1.35;border-top:2px solid var(--ink);padding-top:18px;margin-top:34px}h3{line-height:1.4;color:var(--teal)}.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:clamp(20px,4vw,52px)}aside{align-self:start;position:sticky;top:12px;max-height:92vh;overflow:auto;border-left:2px solid var(--line);padding:4px 14px}aside a{display:block;font-size:13px;margin:5px 0;text-decoration:none}article{min-width:0}article>h2:first-child{margin-top:0}pre{padding:14px 16px;background:#19333e;color:#ebf5eb;border-radius:5px;overflow:auto;line-height:1.55}code{font:0.88em/1.55 Menlo,monospace;overflow-wrap:anywhere}pre code{white-space:pre}blockquote,.goal,.callout{margin:14px 0;padding:10px 16px;border-left:3px solid #d78f58;background:#f1eadb}.scroll{overflow:auto;margin:15px 0}table{border-collapse:collapse;width:100%;background:#fffefa;font-size:14px}td,th{padding:9px 12px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#e0eae3}img,svg{max-width:100%;height:auto}article nav{display:none}footer{border-top:1px solid var(--line);margin-top:36px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}.card{display:block;border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:3px;background:#fffefa;padding:18px;text-decoration:none;color:var(--ink)}.card:hover{border-color:var(--teal);background:#eff4ed}.card strong{display:block;line-height:1.4;font-size:19px}.card small,aside b{color:var(--muted)}input{padding:9px 13px;width:min(100%,460px);border:1px solid #869d92;background:#fffefa;border-radius:4px}[hidden]{display:none!important}.flow,.grid,.cols{display:flex;gap:10px;flex-wrap:wrap}.flow>*{flex:1 1 120px}.card p{margin:6px 0}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ac542d}
-@media(max-width:760px){.layout{display:block}aside{position:static;max-height:190px;margin-bottom:20px}article{overflow-wrap:anywhere}.hero{margin-top:8px}td,th{min-width:84px}}
-@media print{header,footer,aside,.tools,.hero p{display:none}.layout{display:block}body,main,.hero{background:white;color:black;padding:0}.hero{border:0}.scroll,pre{overflow:visible}pre{white-space:pre-wrap;color:black;background:#eee}pre code{white-space:pre-wrap}thead{display:table-header-group}tr,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}a{color:inherit}}
-article .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}article .grid>div,article .grid>section{background:#fffefa;padding:12px;border:1px solid var(--line)}.danger,.warning{border-left:4px solid #a45026;background:#fff1df;padding:10px}.tag{font-size:.84em;color:#075e61}.compact li{margin:.1em 0}</style></head><body><header><a href="index.html">← 速查手册书架</a><button onclick="window.print()">打印</button></header><main><div class="hero"><p>W13 · 据课程综合总结整理</p><h1>ROS 2 执行模型与控制链路</h1></div><div class="layout"><aside><b>本页目录</b><a href="#section-1">一、ROS 2 的基本执行模型</a><a href="#section-2">二、线程、CPU、并发与异步</a><a href="#section-3">三、共享数据、同步与生命周期</a><a href="#section-4">四、快照、一致性与新鲜度</a><a href="#section-5">五、消息传输、QoS 与数据时间</a><a href="#section-6">六、 ros2_control 的核心结构</a><a href="#section-7">七、控制频率、广播器与实时性</a><a href="#section-8">八、生命周期、模式切换与故障恢复</a><a href="#section-9">九、性能测量与排查</a></aside><article><h2 id="section-1">一、ROS 2 的基本执行模型</h2>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172a3d">
+<title>ROS 2 执行模型与控制链路 · 机器人工程手记</title>
+<style>/* 机器人工程手记 · 速查手册主题（由 scripts/style_handbooks.py 注入每个 HTML，保证单文件离线可读） */
+:root{--paper:#f6f1e6;--paper-2:#efe8d8;--card:#fffcf6;--ink:#172a3d;--ink-2:#2c4357;--muted:#56677a;--faint:#8a95a0;--rule:#dcd3c2;--rule-2:#c9bfab;--navy:#172a3d;--navy-2:#1f364c;--navy-line:#2f4a62;--on-navy:#f6f1e6;--on-navy-2:#a9bccb;--mint:#7fd1c0;--mint-ink:#2b7a6c;--signal:#ef8a5a;--signal-ink:#b4532a;--serif:"Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong",serif;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;--mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.78 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--mint-ink);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{color:var(--signal-ink)}
+button,input{font:inherit}
+img,svg{max-width:100%;height:auto}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--signal-ink);outline-offset:3px}
+
+/* top bar */
+.hb-top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--ink)}
+.hb-top>div{max-width:1240px;margin:auto;padding:0 clamp(18px,4vw,56px);min-height:60px;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:5px;background:var(--navy);color:var(--signal);font:600 19px/1 var(--mono)}
+.crumbs{display:flex;align-items:center;gap:8px;min-width:0;font-size:13.5px;color:var(--muted)}
+.crumbs a{color:var(--ink-2);text-decoration:none}
+.crumbs a:hover{color:var(--signal-ink)}
+.crumbs .sep{color:var(--rule-2);font-family:var(--mono)}
+.crumbs .here{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb-top .spacer{flex:1}
+.hb-btn{border:1px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);padding:5px 14px;cursor:pointer;font-size:13.5px;white-space:nowrap}
+.hb-btn:hover{background:var(--ink);color:var(--paper)}
+
+main,.hb-foot>div{max-width:1240px;margin:auto;padding:0 clamp(18px,4vw,56px)}
+
+/* hero plate */
+.hero{position:relative;margin:28px 0 36px;padding:clamp(26px,4.5vw,52px);border-radius:6px;background:var(--navy);color:var(--on-navy);overflow:hidden;background-image:linear-gradient(var(--navy-line) 1px,transparent 1px),linear-gradient(90deg,var(--navy-line) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px}
+.hero::after{content:"";position:absolute;right:0;top:0;width:6px;height:100%;background:var(--signal)}
+.hero-meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;font:500 12px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mint)}
+.hero-meta span+span::before{content:"/";margin-right:18px;color:var(--navy-line)}
+.hero h1{margin:0;font:800 clamp(30px,4.6vw,56px)/1.18 var(--serif);letter-spacing:-.03em;max-width:22em}
+.hero-desc{margin:16px 0 0;max-width:46em;color:var(--on-navy-2);font-size:16px}
+.hero>p:not(.hero-meta):not(.hero-desc){margin:0 0 12px;color:var(--mint);font:500 12px/1.4 var(--mono);letter-spacing:.1em}
+
+/* layout */
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(24px,4vw,60px)}
+aside{align-self:start;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;padding:2px 0 12px;font-size:13.5px}
+aside b{display:block;margin-bottom:10px;font:500 11.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--signal-ink)}
+aside a{display:block;padding:5px 0 5px 14px;border-left:2px solid var(--rule);color:var(--ink-2);text-decoration:none;line-height:1.5}
+aside a:hover{color:var(--ink);border-left-color:var(--rule-2)}
+aside a.on{color:var(--ink);font-weight:650;border-left-color:var(--signal)}
+article{min-width:0;max-width:860px}
+article>h2:first-child{margin-top:0}
+
+/* typography */
+h2{font:700 clamp(23px,2.8vw,31px)/1.35 var(--serif);letter-spacing:-.01em;margin:56px 0 16px;padding-top:18px;border-top:1px solid var(--ink);position:relative}
+h2::before{content:"";position:absolute;left:0;top:-1px;width:48px;height:3px;background:var(--signal)}
+h3{font-size:18px;line-height:1.45;margin:30px 0 10px;color:var(--ink)}
+h4{font-size:15.5px;margin:22px 0 8px;color:var(--ink-2)}
+p,li{color:var(--ink)}
+article p{margin:12px 0}
+strong{font-weight:700}
+hr{border:0;border-top:1px dashed var(--rule-2);margin:28px 0}
+.muted{color:var(--muted)}
+
+/* code */
+pre{margin:16px 0;padding:16px 18px;background:var(--navy);color:#e9f1ee;border-radius:5px;overflow:auto;line-height:1.6;font-size:13.5px;border-left:3px solid var(--mint)}
+code{font:.88em/1.6 var(--mono);overflow-wrap:anywhere}
+:not(pre)>code{background:var(--paper-2);border:1px solid var(--rule);padding:.05em .38em;border-radius:3px;color:var(--ink)}
+pre code{white-space:pre;font-size:inherit;background:none;border:0;padding:0;color:inherit}
+
+/* callouts */
+blockquote,.goal,.callout{margin:18px 0;padding:14px 18px;border:1px solid var(--rule);border-left:3px solid var(--signal);border-radius:0 5px 5px 0;background:var(--card)}
+blockquote p:first-child,.goal p:first-child{margin-top:0}
+blockquote p:last-child,.goal p:last-child{margin-bottom:0}
+.danger,.warning{border-left:3px solid var(--signal-ink);background:#fbeadf;padding:12px 16px;border-radius:0 5px 5px 0}
+.tag{display:inline-block;font:500 .78em/1.6 var(--mono);color:var(--mint-ink);letter-spacing:.04em}
+.tag.danger{display:inline;padding:.1em .45em;background:#fbeadf;color:var(--signal-ink);border:0;border-radius:3px}
+.compact li{margin:.15em 0}
+
+/* tables */
+.scroll{overflow:auto;margin:18px 0;border:1px solid var(--rule);border-radius:5px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+th,td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+th{background:var(--paper-2);font-weight:650;color:var(--ink);border-bottom:1px solid var(--rule-2);white-space:nowrap}
+.scroll table td,.scroll table th{border-left:0;border-right:0}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fbf6ec}
+
+/* grids inside articles */
+.flow,.grid,.cols{display:flex;gap:10px;flex-wrap:wrap}
+.flow>*{flex:1 1 120px}
+article .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}
+article .grid>div,article .grid>section{background:var(--card);padding:14px;border:1px solid var(--rule);border-radius:5px}
+article nav{display:none}
+
+/* footer: prev / next */
+.hb-foot{margin-top:72px;border-top:1px solid var(--ink);background:var(--paper-2)}
+.hb-foot>div{padding-block:28px 34px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pager a{display:flex;flex-direction:column;gap:4px;padding:16px 18px;background:var(--card);border:1px solid var(--rule);border-radius:5px;text-decoration:none;color:var(--ink)}
+.pager a:hover{border-color:var(--ink)}
+.pager small{font:500 11.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.pager b{font:700 17px/1.4 var(--serif)}
+.pager .next{text-align:right;grid-column:2}
+.source{margin:18px 0 0;font-size:12.5px;color:var(--muted)}
+.source span{font-family:var(--mono);color:var(--faint);margin-right:8px}
+
+/* shelf (index.html) */
+.shelf-hero{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:end}
+.shelf-hero .count{justify-self:end;text-align:right;font:500 12px/1.5 var(--mono);letter-spacing:.1em;color:var(--on-navy-2)}
+.shelf-hero .count b{display:block;font:600 64px/1 var(--serif);letter-spacing:-.03em;color:var(--on-navy)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 8px}
+.tools input{flex:1 1 320px;max-width:520px;padding:11px 16px;border:1px solid var(--ink);border-radius:4px;background:var(--card);color:var(--ink)}
+.tools input::placeholder{color:var(--faint)}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filters button{border:1px solid var(--rule-2);background:transparent;color:var(--ink-2);border-radius:999px;padding:5px 13px;font-size:13px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.group{margin-top:44px}
+.group-head{display:flex;align-items:baseline;gap:14px;border-top:1px solid var(--ink);padding-top:14px;margin-bottom:18px}
+.group-head .num{font:400 34px/1 var(--serif);color:var(--rule-2)}
+.group-head h2{margin:0;padding:0;border:0;font-size:clamp(22px,2.6vw,28px)}
+.group-head h2::before{display:none}
+.group-head p{margin:0 0 0 auto;font-size:13.5px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{position:relative;display:flex;flex-direction:column;gap:8px;min-height:188px;padding:18px 20px 16px;border:1px solid var(--rule);border-radius:6px;background:var(--card);text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s,box-shadow .15s}
+.card:hover{color:var(--ink);border-color:var(--ink);transform:translateY(-2px);box-shadow:0 14px 28px -20px rgba(23,42,61,.6)}
+.card small{display:flex;justify-content:space-between;font:500 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mint-ink)}
+.card small i{font-style:normal;color:var(--faint);letter-spacing:.04em}
+.card strong{font:700 19px/1.4 var(--serif)}
+.card p{margin:0;font-size:14px;line-height:1.7;color:var(--muted)}
+.card .go{margin-top:auto;padding-top:8px;border-top:1px dashed var(--rule);display:flex;justify-content:space-between;font:500 12px/1 var(--mono);color:var(--faint)}
+.card:hover .go{color:var(--signal-ink)}
+.card.appendix{min-height:0;background:transparent;border-style:dashed}
+#empty{margin:40px 0;color:var(--muted)}
+
+@media(max-width:860px){
+  .layout{display:block}
+  aside{position:static;max-height:220px;margin-bottom:24px;padding:14px 16px;border:1px solid var(--rule);border-radius:5px;background:var(--card)}
+  .shelf-hero{grid-template-columns:1fr}
+  .shelf-hero .count{justify-self:start;text-align:left}
+  .crumbs .group-crumb,.crumbs .group-sep{display:none}
+  th{white-space:normal}
+  td,th{min-width:84px}
+}
+@media(max-width:560px){.pager{grid-template-columns:1fr}.pager .next{grid-column:1}.brand-text{display:none}.group-head p{display:none}}
+@media print{
+  .hb-top,.hb-foot,aside,.tools,.hero-meta,.hero-desc{display:none}
+  .layout{display:block}
+  body,main{background:#fff;color:#000}
+  .hero{background:none;color:#000;padding:0;margin:0 0 12px}
+  .hero::after{display:none}
+  .scroll,pre{overflow:visible}
+  pre{white-space:pre-wrap;color:#000;background:#f2f2f2;border-left-color:#999}
+  pre code{white-space:pre-wrap}
+  thead{display:table-header-group}
+  tr,h2,h3{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  a{color:inherit}
+  .card{break-inside:avoid;min-height:0}
+}</style>
+</head>
+<body>
+<header class="hb-top"><div>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">∿</span><span class="brand-text">机器人工程手记</span></a>
+  <nav class="crumbs" aria-label="位置">
+    <span class="sep">/</span><a href="index.html">速查手册</a>
+    <span class="sep group-sep">/</span><span class="group-crumb">课程综合速查</span>
+    <span class="sep">/</span><span class="here">ROS 2 执行模型与控制链路</span>
+  </nav>
+  <span class="spacer"></span>
+  <button class="hb-btn" type="button" onclick="window.print()">打印本页</button>
+</div></header>
+
+<main>
+  <div class="hero">
+    <p class="hero-meta"><span>SECTION 02 · 课程综合速查</span><span>9 节</span></p>
+    <h1>ROS 2 执行模型与控制链路</h1>
+    <p class="hero-desc">线程并发、共享数据同步、快照一致性与控制循环测量</p>
+  </div>
+  <div class="layout">
+    <aside><b>本页目录</b><a href="#section-1">一、ROS 2 的基本执行模型</a><a href="#section-2">二、线程、CPU、并发与异步</a><a href="#section-3">三、共享数据、同步与生命周期</a><a href="#section-4">四、快照、一致性与新鲜度</a><a href="#section-5">五、消息传输、QoS 与数据时间</a><a href="#section-6">六、 ros2_control 的核心结构</a><a href="#section-7">七、控制频率、广播器与实时性</a><a href="#section-8">八、生命周期、模式切换与故障恢复</a><a href="#section-9">九、性能测量与排查</a></aside>
+    <article><h2 id="section-1">一、ROS 2 的基本执行模型</h2>
 <h3>1. 进程、节点、线程、回调、Executor</h3>
 <div class="scroll"><table>
 <thead>
@@ -486,4 +664,29 @@ B 持有锁 2，等锁 1
 </ul>
 <p>不要在高频控制路径每轮打印。运行时由其他线程读取统计，需要正确同步；停止测试后再读取，是更简单的入门方式。</p>
 <p><strong>最大观测值不是最坏情况保证。</strong></p>
-<hr/></article></div></main><footer><a href="index.html">返回全部手册</a></footer></body></html>
+<hr/></article>
+  </div>
+</main>
+
+<footer class="hb-foot"><div>
+  <nav class="pager" aria-label="相邻手册"><a class="prev" href="ros2-control-source.html"><small>← 上一本</small><b>ros2_control 源码导读</b></a><a class="next" href="middleware.html"><small>下一本 →</small><b>ROS 2 中间件与底盘通信排查</b></a></nav>
+  <p class="source"><span>SOURCE</span>W13 · 据课程综合总结整理</p>
+</div></footer>
+<script>
+(()=>{
+  const links=[...document.querySelectorAll('aside a[href^="#"]')];
+  if(!links.length)return;
+  const targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  const setActive=id=>{
+    links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));
+  };
+  const io=new IntersectionObserver(entries=>{
+    const vis=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);
+    if(vis.length)setActive(vis[0].target.id);
+  },{rootMargin:'-80px 0px -70% 0px',threshold:0});
+  targets.forEach(t=>io.observe(t));
+  if(targets[0])setActive(targets[0].id);
+})();
+</script>
+</body>
+</html>

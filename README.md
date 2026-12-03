@@ -4,7 +4,7 @@
 
 本仓库收录 ROS 2 执行模型、控制循环、通信、异步状态机与工程验证的专题笔记。每篇从定义和适用条件出发，通过例题说明判据，并附自测题及参考答案。
 
-**[专题速查目录 · 31 篇](notes/README.md)**
+**[在线预览新版手记](https://yinzhouli123.github.io/yinzhouli123/)** · [HTML 手册书架](https://yinzhouli123.github.io/yinzhouli123/handbooks/) · [专题速查目录 · 31 篇](notes/README.md)
 
 ## 整本速查手册
 

@@ -12,20 +12,53 @@ const topics = [
   ["状态机与异步", "迟到的成功事件，还属于当前任务吗？"],
   ["具身学习", "相机、关节和动作以不同频率记录时，怎样对齐？"]
 ];
-const picker = document.querySelector("#domain");
-topics.forEach(([name], i) => picker.add(new Option(name, i)));
+const $ = s => document.querySelector(s);
 const total = values => values.reduce((sum, value) => sum + value, 0);
-document.querySelector("#totals").textContent =
+const pad = i => String(i + 1).padStart(2, "0");
+const linksBetween = (i, j) => i === j ? 0 : atlas.edges[i][j] + atlas.edges[j][i];
+const maxCount = Math.max(...atlas.counts);
+
+$("#statDomains").textContent = topics.length;
+$("#statNodes").textContent = total(atlas.counts);
+$("#totals").textContent =
   `${topics.length} 个域收录了 ${total(atlas.counts)} 个知识点、${total(atlas.edges.flat())} 条关联。选一个域，看看它和哪些问题相连。`;
-function renderDomain() {
-  const i = Number(picker.value);
-  const related = topics.map(([name], j) => ({
-    name, count: i === j ? 0 : atlas.edges[i][j] + atlas.edges[j][i]
-  })).filter(item => item.count).sort((a,b) => b.count - a.count);
-  document.querySelector("#description").textContent = topics[i][1];
-  document.querySelector("#chartTitle").textContent = topics[i][0] + "的跨域关联";
-  const bars = document.querySelector("#bars");
+
+const tiles = topics.map(([name], i) => {
+  const tile = document.createElement("button");
+  tile.type = "button";
+  tile.className = "tile";
+  tile.innerHTML = '<span class="idx"></span><span class="name"></span><span class="meter"><i></i><span></span></span>';
+  tile.querySelector(".idx").textContent = pad(i);
+  tile.querySelector(".name").textContent = name;
+  tile.querySelector(".meter span").textContent = atlas.counts[i];
+  tile.querySelector(".meter i").style.setProperty("--w", (100 * atlas.counts[i] / maxCount) + "%");
+  tile.setAttribute("aria-label", `${name}，${atlas.counts[i]} 个知识点`);
+  tile.addEventListener("click", () => renderDomain(i));
+  $("#tiles").append(tile);
+  return tile;
+});
+
+function renderDomain(i) {
+  const related = topics.map(([name], j) => ({ name, j, count: linksBetween(i, j) }))
+    .filter(item => item.count).sort((a, b) => b.count - a.count);
+  tiles.forEach((tile, j) => {
+    tile.setAttribute("aria-pressed", String(i === j));
+    tile.classList.toggle("linked", i !== j && linksBetween(i, j) > 0);
+  });
+  $("#detailIdx").textContent = `Domain ${pad(i)} / ${pad(topics.length - 1)}`;
+  $("#detailName").textContent = topics[i][0];
+  $("#description").textContent = topics[i][1];
+  $("#factNodes").textContent = atlas.counts[i];
+  $("#factWithin").textContent = atlas.edges[i][i];
+  $("#factCross").textContent = total(related.map(x => x.count));
+  const bars = $("#bars");
   bars.replaceChildren();
+  if (!related.length) {
+    const none = document.createElement("p");
+    none.className = "none";
+    none.textContent = "暂未收录跨域关联，目前只有域内关联。";
+    bars.append(none);
+  }
   for (const item of related) {
     const row = document.createElement("div");
     row.className = "row";
@@ -35,12 +68,8 @@ function renderDomain() {
     row.querySelector(".fill").style.width = (100 * item.count / related[0].count) + "%";
     bars.append(row);
   }
-  document.querySelector("#within").textContent =
-    `本域有 ${atlas.counts[i]} 个知识点，域内关联 ${atlas.edges[i][i]} 条，跨域关联 ${total(related.map(x => x.count))} 条。`;
 }
-picker.value = "10";
-picker.addEventListener("change", renderDomain);
-renderDomain();
+renderDomain(6);
 
 function renderTiming() {
   const oldFirst = document.querySelector("[name=order]:checked").value === "old";
@@ -55,14 +84,14 @@ function renderTiming() {
     heading.textContent = title;
     const text = document.createElement("span");
     text.textContent = detail;
-    step.append(heading,text);
+    step.append(heading, text);
     list.append(step);
   }
   const result = document.createElement("p");
   result.textContent = oldFirst
     ? "只查状态会拿 A 的成功把 B 提前切到录制中。再查任务编号，就会忽略 A，继续等 B。"
     : "两种检查得到相同结果。这一次的时序无法单独检验编号检查。";
-  document.querySelector("#sequence").replaceChildren(list,result);
+  $("#sequence").replaceChildren(list, result);
 }
-document.querySelector("fieldset").addEventListener("change",renderTiming);
+document.querySelector("#timing fieldset").addEventListener("change", renderTiming);
 renderTiming();
