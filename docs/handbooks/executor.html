@@ -892,6 +892,8 @@ Service D：Not Ready
 <p>具体缓存和数据传递机制依赖中间件、QoS 和实现配置。</p>
 <hr/>
 <h2 id="section-24">6. SingleThreadedExecutor 与 MultiThreadedExecutor</h2>
+<p>对照实验：保持线程数与回调负载相同，仅改变回调分组。记录两个回调的进入与退出时间；区间重叠能确认该次并发，线程 ID 不同本身不足以确认。</p>
+
 <h3 id="section-25">6.1 SingleThreadedExecutor</h3>
 <pre><code class="language-cpp">rclcpp::executors::SingleThreadedExecutor executor;
 

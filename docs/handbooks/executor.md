@@ -988,6 +988,9 @@ Service D：Not Ready
 
 ## 6. SingleThreadedExecutor 与 MultiThreadedExecutor
 
+对照实验：保持线程数与回调负载相同，仅改变回调分组。记录两个回调的进入与退出时间；区间重叠能确认该次并发，线程 ID 不同本身不足以确认。
+
+
 <a name="section-25"></a>
 
 ### 6.1 SingleThreadedExecutor

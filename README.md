@@ -4,12 +4,12 @@
 
 **[进入在线手记](https://yinzhouli123.github.io/yinzhouli123/)** · [浏览 14 本工程速查手册](docs/handbooks/README.md)
 
+<a name="tool-frame"></a>
+
 ## 机器人系统与控制闭环
 
-按目标表示、调度、反馈、控制、任务管理与部署查阅。
+对照机械臂末端位姿时，先在同一组关节角下比较腕部，再核对腕部到工具点的固定变换。
 
-- [正运动学对照：基座、关节零位与工具坐标系](docs/articles/tool-frame.md)
-- [Executor 回调调度与并发条件](docs/articles/callback-ready.md)
 - [反馈快照的一致性、新鲜度与采样同步](docs/articles/feedback-age.md)
 - [控制器切换：接口归属、命令缓冲与硬件反馈](docs/articles/command-handoff.md)
 - [控制循环计时：周期、耗时与启动延迟](docs/articles/cycle-time.md)
