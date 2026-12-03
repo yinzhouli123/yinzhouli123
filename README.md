@@ -8,7 +8,11 @@
 
 ## 整本速查手册
 
-[HTML 手册目录](docs/handbooks/index.html) 汇集 19 本速查。下载仓库后直接打开该文件，可离线检索和打印。
+**[在线阅读全部 19 本手册](docs/handbooks/README.md)**
+
+[状态机与异步](docs/handbooks/async.md) · [ROS 2 Executor](docs/handbooks/executor.md) · [ros2_control 源码导读](docs/handbooks/ros2-control-source.md)
+
+下载仓库后，打开 `docs/handbooks/index.html` 可离线检索并使用原版打印排版。
 
 ## 选读
 

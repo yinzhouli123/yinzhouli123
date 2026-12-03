@@ -1,0 +1,162 @@
+# GitLab CI、Runner 与跨架构构建
+
+[手册目录](README.md) · [离线 HTML 文件](gitlab-ci.html)
+
+W15 · 据综合课程重建，原附件不可访问
+
+<details>
+<summary>章节导航</summary>
+
+- [Pipeline 与 job](#section-1)
+- [调度与数据传递](#section-2)
+- [最小依赖示例](#section-3)
+- [架构名称对照](#section-4)
+- [宿主、镜像与二进制](#section-5)
+- [检查命令](#section-6)
+- [多架构镜像与模拟执行](#section-7)
+- [交叉编译的角色](#section-8)
+
+</details>
+
+<a name="section-1"></a>
+
+## Pipeline 与 job
+
+<p>stage 描述阶段，job 是调度单位。先看 rules 判断 job 是否会加入 pipeline，再用 needs 画出依赖关系。两个 job 的依赖都满足时，实际并发仍取决于符合标签的 Runner 及空闲并发槽位。</p>
+
+<a name="section-2"></a>
+
+## 调度与数据传递
+
+<table>
+<thead>
+<tr>
+<th>关键字</th>
+<th>核查问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>rules</td>
+<td>当前分支和触发条件下，是否创建这个 job？</td>
+</tr>
+<tr>
+<td>needs</td>
+<td>哪些上游 job 完成后可以开始？</td>
+</tr>
+<tr>
+<td>tags</td>
+<td>哪些 Runner 具备接单资格？</td>
+</tr>
+<tr>
+<td>artifacts</td>
+<td>测试或部署需要取走哪份构建产物？</td>
+</tr>
+<tr>
+<td>cache</td>
+<td>哪些可重建的文件值得跨任务复用以节省时间？</td>
+</tr>
+</tbody>
+</table>
+
+<a name="section-3"></a>
+
+## 最小依赖示例
+
+```yaml
+stages: [build, test]
+build_core:
+  stage: build
+  script: ["cmake -S . -B build", "cmake --build build"]
+  artifacts:
+    paths: [build/]
+test_core:
+  stage: test
+  needs: [build_core]
+  script: ["ctest --test-dir build --output-on-failure"]
+```
+
+<p>示例假设 Runner 有所需工具、构建目录可在测试环境复用。排查等待时分别检查依赖、标签、并发；排查缺文件时核对产物路径及下载关系。</p>
+
+<a name="section-4"></a>
+
+## 架构名称对照
+
+<table>
+<thead>
+<tr>
+<th>软件包或平台</th>
+<th>常见系统标识</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>amd64</td>
+<td>x86_64</td>
+<td>64 位 x86</td>
+</tr>
+<tr>
+<td>arm64</td>
+<td>aarch64</td>
+<td>64 位 ARM</td>
+</tr>
+</tbody>
+</table>
+
+<a name="section-5"></a>
+
+## 宿主、镜像与二进制
+
+<p>宿主架构决定本机原生执行能力，镜像声明所面向的平台，镜像内的程序还须满足目标指令集与 ABI。多架构镜像可为不同平台提供不同构建。工具链运行所在的 host 与生成程序运行的 target 可以不同。</p>
+
+<a name="section-6"></a>
+
+## 检查命令
+
+```bash
+uname -m
+docker image inspect --format '{{.Os}}/{{.Architecture}}' IMAGE
+file PATH_TO_BINARY
+```
+
+<p>若三者不同，先确认是原生执行、交叉编译还是模拟执行，再解释构建通过与目标机运行之间的差异。</p>
+
+<a name="section-7"></a>
+
+## 多架构镜像与模拟执行
+
+<p>同一标签可关联多个平台的 manifest。拉取镜像时，客户端按平台选择具体镜像；若标签只包含 amd64 版本，在 arm64 宿主上强制选择该版本还需要可用的模拟执行支持。平台选择本身不会将已有二进制重新编译成另一种架构。</p>
+
+<a name="section-8"></a>
+
+## 交叉编译的角色
+
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>x86 工作站生成 ARM64 程序的例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>构建环境</td>
+<td>x86_64 Linux</td>
+</tr>
+<tr>
+<td>编译器</td>
+<td>面向 AArch64 的交叉工具链</td>
+</tr>
+<tr>
+<td>目标依赖</td>
+<td>ARM64 sysroot、头文件与链接库</td>
+</tr>
+<tr>
+<td>产物验收</td>
+<td>检查 ELF 架构、动态加载器与依赖后，在目标环境验证</td>
+</tr>
+</tbody>
+</table>
+
+<p>在 Runner 上测试通过，只证明该次测试所在的执行环境。验收目标平台时，还需记录选择的镜像平台、目标程序架构及目标端运行结果。</p>
