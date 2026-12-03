@@ -1,12 +1,12 @@
-# Compose 的 .env 和容器环境变量
+# Compose 变量插值与容器环境
 
-仅在 .env 写一项，容器里就必然能读到吗？
+Compose 在解析配置时可从 .env 取值进行插值。容器内能否读取某个变量，取决于最终服务配置及镜像环境；在 .env 声明变量本身不会自动向容器注入同名项。
 
-## 课堂讲解
+## 例题解析
 
-### environment 与 .env
+设 .env 中 ROS_DOMAIN_ID=30。若服务声明 environment: {ROS_DOMAIN_ID: "${ROS_DOMAIN_ID}"}，解析后的服务环境包含该值；只保留 .env 时，不能据此推断容器内有同名变量。
 
-Compose：
+## 配套示例
 
 ```yaml
 services:
@@ -15,20 +15,16 @@ services:
       ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-20}"
 ```
 
-项目目录下的 `.env`：
-
 ```text
 ROS_DOMAIN_ID=30
 ```
 
-这里的 `.env` 可以为 Compose 文件提供变量插值。
+## 自测
 
-注意：
-
-`.env` 文件用于变量替换，并不意味着里面所有变量都会自动进入容器。需要通过 environment 或 env_file 显式传入。
+仅在 .env 写一项，容器里就必然能读到吗？
 
 <details>
-<summary>展开核对答案</summary>
+<summary>参考答案</summary>
 
 先看 Compose 插值结果，再看 environment 或 env_file 实际传入了哪些变量。
 

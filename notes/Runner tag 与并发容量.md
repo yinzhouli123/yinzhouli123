@@ -1,53 +1,12 @@
-# Runner tag 与并发容量
+# GitLab Runner 的标签匹配与并发容量
 
-两个 job 都要求同一个 tag，是不是注定串行？
+job 具备运行条件后，Runner 必须满足其全部标签要求。两个 job 能否同时运行，还取决于调度时的可用并发容量。相同标签既不能唯一确定 Runner，也不能单独确定执行顺序。
 
-## 课堂讲解
+## 例题解析
 
-> `build_core` 和 `build_tools` 都需要 `ros2` tag，所以如果只有一个 ROS2 Runner，就不能并行。
+两个已就绪的 job 均要求 ros2 标签。即使仅有一个匹配的 Runner，仍需查询并发配置与空闲槽位。可用槽位为 1 时两个 job 须竞争同一槽位。
 
-更准确应该是：
-
-```text
-tags:
-  - ros2
-```
-
-意思只是：
-
-> 这个 job 只能被**拥有 `ros2` tag 的 Runner** 接走。
-
-它没有指定：
-
-```text
-必须是 Runner A
-```
-
-GitLab 会从所有符合 tag 条件、可用的 Runner 中调度。
-
-而且即使：
-
-```text
-只有一个 Runner
-```
-
-也**可能同时运行多个 job**。
-
-因为 Runner 本身有并发能力。GitLab Runner 的配置里有：
-
-```toml
-concurrent = 4
-```
-
-以及单个 runner 的：
-
-```toml
-limit = 2
-```
-
-它们会限制 Runner 同时执行多少 job。GitLab 官方也明确说明，一个 Runner 可以并发执行多个 jobs。
-
-所以更准确的判断方式是：
+## 配套示例
 
 ```text
 build_core
@@ -67,8 +26,12 @@ YES → 真正同时执行
 NO  → 某个 job pending 等待
 ```
 
+## 自测
+
+两个 job 都要求同一个 tag，是不是注定串行？
+
 <details>
-<summary>展开核对答案</summary>
+<summary>参考答案</summary>
 
 先看依赖，再看合格的 Runner 及空闲并发容量。tag 约束可接单范围。
 

@@ -1,24 +1,12 @@
-# Executor 到底调度哪一层函数
+# Executor 的调度边界
 
-timer callback 里连调两个普通函数，这要排几次队？
+Executor 选择就绪的可执行实体并安排其回调运行。回调内部直接调用的普通函数沿当前调用栈执行，耗时计入该回调占用线程的时间。
 
-## 课堂讲解
+## 例题解析
 
-### Executor 是什么？
+timer_callback 依次调用 process_image 和 publish。在未显式派发后台任务的前提下，process_image 的同步执行时间包含在 timer_callback 的线程占用时间中。
 
-Executor 是 ROS 2 的回调调度机制。
-
-主要负责：
-
-- 等待可执行工作。
-- 感知哪些实体 Ready。
-- 选择可执行实体。
-- 调度对应 Callback。
-- 管理 Callback 的执行线程。
-
-Executor 调度的是 ROS 2 可执行实体关联的回调，而不是所有普通 C++ 函数。
-
-### 哪些实体会被 Executor 调度？
+## 速查
 
 | 实体 | 典型触发条件 |
 |---|---|
@@ -29,9 +17,7 @@ Executor 调度的是 ROS 2 可执行实体关联的回调，而不是所有普�
 | Action Server | Goal、Cancel 等相关事件 |
 | Action Client | Goal Response、Feedback、Result 等 |
 
-Publisher 本身通常不是由 Executor 调度的 Callback。
-
-例如：
+## 配套示例
 
 ```cpp
 void timer_callback()
@@ -43,18 +29,12 @@ void timer_callback()
 }
 ```
 
-Executor 调度 `timer_callback()`。
+## 自测
 
-进入 Callback 后：
-
-- `process_image()` 由普通函数调用机制执行。
-- `update_motor()` 由普通函数调用机制执行。
-- `publish()` 由业务代码直接调用。
-
-如果 `process_image()` 耗时 500ms，它仍然会占用当前 Callback 所在线程 500ms。
+timer callback 里连调两个普通函数，这要排几次队？
 
 <details>
-<summary>展开核对答案</summary>
+<summary>参考答案</summary>
 
 这一层只调度 timer callback。进入之后是普通的同步调用；其中一步慢，线程会一直被它占着。
 

@@ -1,12 +1,12 @@
-# ROS 2 通信排查命令速查
+# ROS 2 通信观测命令与证据范围
 
-topic list、topic info -v 和 topic echo 各能回答哪一层问题？
+topic list 用于查看可见的话题名，topic info -v 用于核对端点和 QoS，topic echo 用于观察其自身订阅收到的样本。检查目标节点时，还需核实该节点实际订阅的话题和类型。
 
-## 课堂讲解
+## 例题解析
 
-### 七、常用命令速查表
+排查次序为列出完整话题名、核对具体端点、观察样本，再核对目标节点的订阅和执行。每一步应注明观察者，避免把命令行订阅者的结果归给业务节点。
 
-### ROS 2 通信观察
+## 速查
 
 | 命令 | 主要用途 | 注意事项 |
 |---|---|---|
@@ -18,8 +18,6 @@ topic list、topic info -v 和 topic echo 各能回答哪一层问题？
 | `ros2 doctor --report` | 检查 ROS 环境信息 | 不是完整的网络诊断工具 |
 | `ros2 multicast receive` | 辅助检查多播可达性 | 需要对端配合，不能证明所有 DDS 流量都正常 |
 
-### 环境和网络
-
 ```bash
 echo "$ROS_DISTRO"
 echo "$ROS_DOMAIN_ID"
@@ -29,28 +27,18 @@ ip route
 ping <对端IP>
 ```
 
-记住：`ping` 主要测试 IP 层的 ICMP 可达性，不等于 ROS 2 通信成功。
-
-### `ros2_control` 排查
-
 ```bash
 ros2 control list_controllers
 ros2 control list_hardware_components
 ros2 control list_hardware_interfaces
 ```
 
-主要检查：
+## 自测
 
-- 控制器是否处于 `active`。
-- 硬件组件是否处于预期状态。
-- 命令接口和状态接口是否存在。
-- 命令接口是否被预期控制器 claim。
-- 驱动器是否使能，以及目标值与实测值是否一致。
-
-这些命令的可用性、参数和输出格式会因 ROS 2 发行版、`ros2_control` 版本及硬件插件而异。
+topic list、topic info -v 和 topic echo 各能回答哪一层问题？
 
 <details>
-<summary>展开核对答案</summary>
+<summary>参考答案</summary>
 
 依次看可见名称、端点配置和观察者收到的样本；控制器自己的输入还要单独核对。
 
