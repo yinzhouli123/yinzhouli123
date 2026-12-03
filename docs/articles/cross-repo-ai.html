@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="#172a3d" name="theme-color"/>
+<title>跨仓 AI 开发流程：从需求核查到验证交接</title>
+<style>/* 机器人工程手记 · 速查手册主题（由 scripts/style_handbooks.py 注入每个 HTML，保证单文件离线可读） */
+:root{--paper:#f6f1e6;--paper-2:#efe8d8;--card:#fffcf6;--ink:#172a3d;--ink-2:#2c4357;--muted:#56677a;--faint:#8a95a0;--rule:#dcd3c2;--rule-2:#c9bfab;--navy:#172a3d;--navy-2:#1f364c;--navy-line:#2f4a62;--on-navy:#f6f1e6;--on-navy-2:#a9bccb;--mint:#7fd1c0;--mint-ink:#2b7a6c;--signal:#ef8a5a;--signal-ink:#b4532a;--serif:"Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong",serif;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;--mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.78 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--mint-ink);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{color:var(--signal-ink)}
+button,input{font:inherit}
+img,svg{max-width:100%;height:auto}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--signal-ink);outline-offset:3px}
+
+/* top bar */
+.hb-top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--ink)}
+.hb-top>div{max-width:1240px;margin:auto;padding:0 clamp(18px,4vw,56px);min-height:60px;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:5px;background:var(--navy);color:var(--signal);font:600 19px/1 var(--mono)}
+.crumbs{display:flex;align-items:center;gap:8px;min-width:0;font-size:13.5px;color:var(--muted)}
+.crumbs a{color:var(--ink-2);text-decoration:none}
+.crumbs a:hover{color:var(--signal-ink)}
+.crumbs .sep{color:var(--rule-2);font-family:var(--mono)}
+.crumbs .here{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb-top .spacer{flex:1}
+.hb-btn{border:1px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);padding:5px 14px;cursor:pointer;font-size:13.5px;white-space:nowrap}
+.hb-btn:hover{background:var(--ink);color:var(--paper)}
+
+main,.hb-foot>div{max-width:1240px;margin:auto;padding:0 clamp(18px,4vw,56px)}
+
+/* hero plate */
+.hero{position:relative;margin:28px 0 36px;padding:clamp(26px,4.5vw,52px);border-radius:6px;background:var(--navy);color:var(--on-navy);overflow:hidden;background-image:linear-gradient(var(--navy-line) 1px,transparent 1px),linear-gradient(90deg,var(--navy-line) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px}
+.hero::after{content:"";position:absolute;right:0;top:0;width:6px;height:100%;background:var(--signal)}
+.hero-meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;font:500 12px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mint)}
+.hero-meta span+span::before{content:"/";margin-right:18px;color:var(--navy-line)}
+.hero h1{margin:0;font:800 clamp(30px,4.6vw,56px)/1.18 var(--serif);letter-spacing:-.03em;max-width:22em}
+.hero-desc{margin:16px 0 0;max-width:46em;color:var(--on-navy-2);font-size:16px}
+.hero>p:not(.hero-meta):not(.hero-desc){margin:0 0 12px;color:var(--mint);font:500 12px/1.4 var(--mono);letter-spacing:.1em}
+
+/* layout */
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(24px,4vw,60px)}
+aside{align-self:start;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;padding:2px 0 12px;font-size:13.5px}
+aside b{display:block;margin-bottom:10px;font:500 11.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--signal-ink)}
+aside a{display:block;padding:5px 0 5px 14px;border-left:2px solid var(--rule);color:var(--ink-2);text-decoration:none;line-height:1.5}
+aside a:hover{color:var(--ink);border-left-color:var(--rule-2)}
+aside a.on{color:var(--ink);font-weight:650;border-left-color:var(--signal)}
+article{min-width:0;max-width:860px}
+article>h2:first-child{margin-top:0}
+
+/* typography */
+h2{font:700 clamp(23px,2.8vw,31px)/1.35 var(--serif);letter-spacing:-.01em;margin:56px 0 16px;padding-top:18px;border-top:1px solid var(--ink);position:relative}
+h2::before{content:"";position:absolute;left:0;top:-1px;width:48px;height:3px;background:var(--signal)}
+h3{font-size:18px;line-height:1.45;margin:30px 0 10px;color:var(--ink)}
+h4{font-size:15.5px;margin:22px 0 8px;color:var(--ink-2)}
+p,li{color:var(--ink)}
+article p{margin:12px 0}
+strong{font-weight:700}
+hr{border:0;border-top:1px dashed var(--rule-2);margin:28px 0}
+.muted{color:var(--muted)}
+
+/* code */
+pre{margin:16px 0;padding:16px 18px;background:var(--navy);color:#e9f1ee;border-radius:5px;overflow:auto;line-height:1.6;font-size:13.5px;border-left:3px solid var(--mint)}
+code{font:.88em/1.6 var(--mono);overflow-wrap:anywhere}
+:not(pre)>code{background:var(--paper-2);border:1px solid var(--rule);padding:.05em .38em;border-radius:3px;color:var(--ink)}
+pre code{white-space:pre;font-size:inherit;background:none;border:0;padding:0;color:inherit}
+
+/* callouts */
+blockquote,.goal,.callout{margin:18px 0;padding:14px 18px;border:1px solid var(--rule);border-left:3px solid var(--signal);border-radius:0 5px 5px 0;background:var(--card)}
+blockquote p:first-child,.goal p:first-child{margin-top:0}
+blockquote p:last-child,.goal p:last-child{margin-bottom:0}
+.danger,.warning{border-left:3px solid var(--signal-ink);background:#fbeadf;padding:12px 16px;border-radius:0 5px 5px 0}
+.tag{display:inline-block;font:500 .78em/1.6 var(--mono);color:var(--mint-ink);letter-spacing:.04em}
+.tag.danger{display:inline;padding:.1em .45em;background:#fbeadf;color:var(--signal-ink);border:0;border-radius:3px}
+.compact li{margin:.15em 0}
+
+/* tables */
+.scroll{overflow:auto;margin:18px 0;border:1px solid var(--rule);border-radius:5px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+th,td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+th{background:var(--paper-2);font-weight:650;color:var(--ink);border-bottom:1px solid var(--rule-2);white-space:nowrap}
+.scroll table td,.scroll table th{border-left:0;border-right:0}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fbf6ec}
+
+/* grids inside articles */
+.flow,.grid,.cols{display:flex;gap:10px;flex-wrap:wrap}
+.flow>*{flex:1 1 120px}
+article .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}
+article .grid>div,article .grid>section{background:var(--card);padding:14px;border:1px solid var(--rule);border-radius:5px}
+article nav{display:none}
+
+/* footer: prev / next */
+.hb-foot{margin-top:72px;border-top:1px solid var(--ink);background:var(--paper-2)}
+.hb-foot>div{padding-block:28px 34px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pager a{display:flex;flex-direction:column;gap:4px;padding:16px 18px;background:var(--card);border:1px solid var(--rule);border-radius:5px;text-decoration:none;color:var(--ink)}
+.pager a:hover{border-color:var(--ink)}
+.pager small{font:500 11.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.pager b{font:700 17px/1.4 var(--serif)}
+.pager .next{text-align:right;grid-column:2}
+.source{margin:18px 0 0;font-size:12.5px;color:var(--muted)}
+.source span{font-family:var(--mono);color:var(--faint);margin-right:8px}
+
+/* shelf (index.html) */
+.shelf-hero{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:end}
+.shelf-hero .count{justify-self:end;text-align:right;font:500 12px/1.5 var(--mono);letter-spacing:.1em;color:var(--on-navy-2)}
+.shelf-hero .count b{display:block;font:600 64px/1 var(--serif);letter-spacing:-.03em;color:var(--on-navy)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 8px}
+.tools input{flex:1 1 320px;max-width:520px;padding:11px 16px;border:1px solid var(--ink);border-radius:4px;background:var(--card);color:var(--ink)}
+.tools input::placeholder{color:var(--faint)}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filters button{border:1px solid var(--rule-2);background:transparent;color:var(--ink-2);border-radius:999px;padding:5px 13px;font-size:13px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.group{margin-top:44px}
+.group-head{display:flex;align-items:baseline;gap:14px;border-top:1px solid var(--ink);padding-top:14px;margin-bottom:18px}
+.group-head .num{font:400 34px/1 var(--serif);color:var(--rule-2)}
+.group-head h2{margin:0;padding:0;border:0;font-size:clamp(22px,2.6vw,28px)}
+.group-head h2::before{display:none}
+.group-head p{margin:0 0 0 auto;font-size:13.5px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{position:relative;display:flex;flex-direction:column;gap:8px;min-height:188px;padding:18px 20px 16px;border:1px solid var(--rule);border-radius:6px;background:var(--card);text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s,box-shadow .15s}
+.card:hover{color:var(--ink);border-color:var(--ink);transform:translateY(-2px);box-shadow:0 14px 28px -20px rgba(23,42,61,.6)}
+.card small{display:flex;justify-content:space-between;font:500 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mint-ink)}
+.card small i{font-style:normal;color:var(--faint);letter-spacing:.04em}
+.card strong{font:700 19px/1.4 var(--serif)}
+.card p{margin:0;font-size:14px;line-height:1.7;color:var(--muted)}
+.card .go{margin-top:auto;padding-top:8px;border-top:1px dashed var(--rule);display:flex;justify-content:space-between;font:500 12px/1 var(--mono);color:var(--faint)}
+.card:hover .go{color:var(--signal-ink)}
+.card.appendix{min-height:0;background:transparent;border-style:dashed}
+#empty{margin:40px 0;color:var(--muted)}
+
+@media(max-width:860px){
+  .layout{display:block}
+  aside{position:static;max-height:220px;margin-bottom:24px;padding:14px 16px;border:1px solid var(--rule);border-radius:5px;background:var(--card)}
+  .shelf-hero{grid-template-columns:1fr}
+  .shelf-hero .count{justify-self:start;text-align:left}
+  .crumbs .group-crumb,.crumbs .group-sep{display:none}
+  th{white-space:normal}
+  td,th{min-width:84px}
+}
+@media(max-width:560px){.pager{grid-template-columns:1fr}.pager .next{grid-column:1}.brand-text{display:none}.group-head p{display:none}}
+@media print{
+  .hb-top,.hb-foot,aside,.tools,.hero-meta,.hero-desc{display:none}
+  .layout{display:block}
+  body,main{background:#fff;color:#000}
+  .hero{background:none;color:#000;padding:0;margin:0 0 12px}
+  .hero::after{display:none}
+  .scroll,pre{overflow:visible}
+  pre{white-space:pre-wrap;color:#000;background:#f2f2f2;border-left-color:#999}
+  pre code{white-space:pre-wrap}
+  thead{display:table-header-group}
+  tr,h2,h3{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  a{color:inherit}
+  .card{break-inside:avoid;min-height:0}
+}</style>
+</head>
+<body>
+<header class="hb-top"><div>
+<a class="brand" href="../index.html#reading">返回精选文章</a>
+<nav aria-label="位置" class="crumbs">
+<span class="sep">/</span><a href="../index.html#reading">返回精选文章</a>
+<span class="sep group-sep">/</span><span class="group-crumb">课程综合速查</span>
+<span class="sep">/</span><span class="here">状态机与异步录制</span>
+</nav>
+<span class="spacer"></span>
+<button class="hb-btn" onclick="window.print()" type="button">打印本页</button>
+</div></header>
+<main>
+<div class="hero">
+<p class="hero-meta">工程方法 · AI 协作</p>
+<h1>跨仓 AI 开发流程：从需求核查到验证交接</h1>
+<p class="hero-desc">转移函数、状态所有权、取消竞态、任务编号与验证矩阵</p>
+</div>
+<div class="layout">
+<aside><a href="#section-1">先沿调用链核查，再决定改哪些仓库</a><a href="#section-2">一个总入口，四种文档职责</a><a href="#section-3">实现、审查与交接如何收尾</a><a href="#section-4">可复制的项目启动提示词</a></aside>
+<article><p>一个需求经过三个仓库，最后可能只需要改其中一个。跨仓开发最早要回答的问题是：哪一端产生数据，哪一端消费数据，什么可观察的行为才算需求完成？本篇整理的是一份经过两轮修订的工作模板。现有记录覆盖流程设计及审查要点，完整跨仓交付的实测证据仍待补充。</p>
+<h2 id="section-1">先沿调用链核查，再决定改哪些仓库</h2>
+<p>以一个假设需求为例：界面需要显示采样时间。沿链路依次核对采集端是否生成采样时间、传输层是否保留该字段、界面当前取的是采样时间还是接收时间。若前两端已经提供单位和时基都符合要求的字段，界面才是需要修改的位置。前两仓的交付物可以只是一条兼容性核查记录，注明检查的版本和字段定义。</p>
+<p>给 AI 的第一个任务可以限定为只读核查。要求它列出各仓分支、HEAD、工作区已有改动，以及每项判断对应的代码位置。对于“可直接复用”“需要适配”“能力缺失”三种判断，分别给出证据。若实际接口不满足原先假设，再决定是否修改契约和交付顺序。</p>
+<h2 id="section-2">一个总入口，四种文档职责</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>应记录的内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>总入口的 PROJECT.md</td>
+<td>需求、范围、验收条件、生产方与消费方、接口链接和依赖顺序</td>
+</tr>
+<tr>
+<td>总入口的 HANDOFF.md</td>
+<td>各仓分支和 HEAD、工作区状态、验证结果、未覆盖项及下一步</td>
+</tr>
+<tr>
+<td>各仓库的 AGENTS.md</td>
+<td>本仓长期协作规则、检查命令和文档入口</td>
+</tr>
+<tr>
+<td>接口所属仓库</td>
+<td>字段定义、时基、单位和兼容约定；总入口引用原文</td>
+</tr>
+</tbody>
+</table></div>
+<p>总入口可以使用已有集成仓库或任务目录。一个跨仓字段只维护一份权威定义，避免交接时出现两份含义不同的接口说明。</p>
+<h2 id="section-3">实现、审查与交接如何收尾</h2>
+<p>先把需求拆成可独立验收的小步，每一步写清输入、必要改动和预期结果。对照验收条件看 diff，再顺着调用链看消费方行为。审查意见至少说明位置、触发条件和影响；本次引入的问题优先处理，已有缺陷和可选改进单列。模板将连续三轮审查仍未收敛作为重新评估方案的时机。</p>
+<p>一次交接应能回答“哪个版本，做了什么检查，看到了什么”。静态核对能支持字段存在的结论；测试可以验证样例行为；构建成功只说明该配置能够构建。实机或集成验证单独记录。涉及不兼容接口或发布链路变更时，还需写明失败影响和恢复办法。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>仓库及版本</th>
+<th>改动或核查</th>
+<th>实际命令与结果</th>
+<th>未覆盖项 / 下一步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>填分支、HEAD 及未提交状态</td>
+<td>标明仅核查或具体改动</td>
+<td>填实际执行的命令、环境和观察结果</td>
+<td>标明缺少的证据和接手动作</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-4">可复制的项目启动提示词</h2>
+<p>填写需求、相关仓库、约束和本次授权后使用。模板中的提交、推送、发布及设备操作各自以当次授权为准。</p>
+<pre><code class="language-text">请协助完成以下跨仓需求。
+
+需求：[填写]
+相关仓库／目录：[填写，未知的先定位]
+任务总入口：[填写]
+约束与不做事项：[填写]
+本次授权范围：[填写；未明确授权的提交、推送、发布和设备操作不执行]
+希望深入学习的部分：[可选]
+
+按以下流程推进：
+
+1. 明确需求，先不改产品代码
+- 明确最小业务闭环、范围、验收条件和不做事项，不自行增加需求。
+- 区分已确认事实、推断和待确认信息；未确认信息不得作为隐含实现前提。
+- 能查代码的问题先查；无法确认且影响范围、接口或验收的问题，集中提问。
+
+2. 只读核查
+- 遵守各仓适用的 AGENTS.md，核对实际分支、HEAD、工作区改动及与交付基线的关系；无法确认的注明。
+- 沿端到端调用链检查相关实现、接口和配置，不无边界通读仓库，不默认旧组合分支是最新交付。
+- 对各项需求标明“可直接复用／少量适配／确实缺失”，附代码依据；不预设每仓都要改动。
+
+3. 提出最小方案
+- 拆成可独立验收的小任务，说明目标、必要改动、涉及仓库、依赖和验证方法。
+- 明确跨仓接口的生产方、消费方、兼容方式及交付顺序。
+- 按风险确定审查与验证深度；涉及权限、数据迁移、发布链路或不兼容接口时，说明失败影响和恢复方式。
+- 提供简短、可审查的方案，确认后实现；已有明确授权的事项不重复询问。
+- 常规实现选择自行推进；改变需求范围、跨仓契约或引入新机制前，说明依据并确认。
+
+4. 实现、审查与验证
+- 按依赖顺序推进小闭环，保留已有改动，避免顺带重构；新证据推翻前提时及时修正方案。
+- 对照验收条件审查 diff 及相关调用链，重点检查业务行为、跨仓兼容和回归风险；条件允许时用独立上下文复核。
+- 审查发现须说明代码位置、触发条件和影响，区分本次引入的问题、既有问题和可选建议；既有问题单列，不自动扩大修复范围。
+- 修复后复核新增改动及受影响链路，不重复报告已处理问题；连续三轮仍未收敛时，先总结原因、重新评估方案，再继续。
+- 按风险执行必要检查，分别报告静态检查、测试、构建和实机验证；记录对应 HEAD／未提交改动状态、命令或操作、实际结果及未覆盖项。
+- 修复缺陷时，尽可能提供修复前后的复现对比；不得用 AI 审查结论替代实际验证。
+- 提交、推送、发布和设备操作仅按本次授权执行，不继承旧聊天授权。
+- 对我希望学习的部分，先解释关键设计与取舍，留出参与判断的机会。
+
+5. 更新文档并交接
+- 优先更新已有文档，保持简短，不机械新建文件。
+- 总入口的 PROJECT.md 维护目标、范围、验收、仓库职责、接口链接、依赖顺序和关键决策。
+- 总入口的 HANDOFF.md 按仓记录实际分支、HEAD、未提交改动、推送状态、验证证据、缺口和下一步；不可确认的明确标记。
+- 各仓维护所属接口与实现说明，互相链接，避免复制；AGENTS.md 仅维护长期规则。
+- 对反复出现且已确认的问题，优先补充自动检查或回归测试；必要的长期协作规则再写入 AGENTS.md。
+</code></pre></article>
+</div>
+</main>
+<footer class="hb-foot"><div>
+<nav aria-label="相邻手册" class="pager"><a class="prev" href="../index.html#reading">返回精选文章</a><a class="next" href="../index.html#reading">返回精选文章</a></nav>
+<p class="source"><span>SOURCE</span>W02 · 据课程、运行日志与总结重建，原附件不可访问</p>
+</div></footer>
+<script>
+(()=>{
+  const links=[...document.querySelectorAll('aside a[href^="#"]')];
+  if(!links.length)return;
+  const targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  const setActive=id=>{
+    links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));
+  };
+  const io=new IntersectionObserver(entries=>{
+    const vis=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);
+    if(vis.length)setActive(vis[0].target.id);
+  },{rootMargin:'-80px 0px -70% 0px',threshold:0});
+  targets.forEach(t=>io.observe(t));
+  if(targets[0])setActive(targets[0].id);
+})();
+</script>
+</body>
+</html>

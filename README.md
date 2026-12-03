@@ -6,6 +6,8 @@
 
 ## 精选文章
 
+- [跨仓 AI 开发流程：从需求核查到验证交接](docs/articles/cross-repo-ai.md)　含只读核查、接口分工、审查与交接模板。
+
 - [状态机与异步录制](docs/handbooks/async.md)　用三组运行记录区分状态守卫与任务编号，再推演取消和成功事件交错的情形。
 - [ROS 2 Executor 的调度与等待](docs/handbooks/executor.md)　从端点就绪追到回调执行，沿 service 等待链判断线程和回调组各自限制了什么。
 - [ros2_control 源码导读](docs/handbooks/ros2-control-source.md)　从控制线程沿 read、update、write 进入资源层，在固定版本的源码中定位失败发生的阶段。
