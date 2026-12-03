@@ -9,17 +9,18 @@
 <script defer src="topics.js"></script><script defer src="atlas.js"></script>
 </head>
 <body>
-<header><a class="brand" href="#top"><span aria-hidden="true">⌁</span> 机器人工程手记</a><nav aria-label="站内导航"><a href="#atlas">知识地图</a><a href="#timing">时序笔记</a><a href="#clocks">计时练习</a></nav></header>
+<header><a class="brand" href="#top"><span aria-hidden="true">∿</span> 机器人工程手记</a><nav aria-label="站内导航"><a href="#atlas">知识地图</a><a href="#timing">时序笔记</a><a href="#clocks">计时练习</a></nav></header>
 <main id="top">
-<section class="intro"><div><h1>机器人工程<br><em>学习手记</em></h1><p>学一个概念时，我喜欢先猜它会怎么运行，再沿着执行顺序找出猜错的那一步。这里留下可以反复推演的问题。</p></div>
-<figure class="loop"><figcaption>一次控制循环</figcaption><ol><li><small>read</small>读取反馈</li><li><small>update</small>计算指令</li><li><small>write</small>写出指令</li></ol><div class="return">↳ 下一周期读取新的反馈 ↵</div></figure></section>
+<section class="intro"><div class="hero-copy"><h1>机器人工程<br><em>学习手记</em></h1><p>我喜欢先猜机器人会怎样动，再翻代码、画时序、对日志。这里收着那些值得再问一步的问题。</p><a class="button" href="#timing">推演一次异步时序 <span>↘</span></a></div>
+<figure class="mechanism"><img src="planar-arm.png" width="600" height="400" alt="平面二连杆机械臂：固定肩关节，转动肘关节，末端沿圆弧移动。"><figcaption>平面二连杆 <span>固定肩关节，观察末端轨迹</span></figcaption></figure></section>
+<section class="reading"><h2>从一道问题读起</h2><div class="reading-grid"><a href="https://github.com/yinzhouli123/yinzhouli123/blob/main/notes/%E4%BB%BB%E5%8A%A1%E7%BC%96%E5%8F%B7%E5%A6%82%E4%BD%95%E6%8C%A1%E4%BD%8F%E8%BF%9F%E5%88%B0%E7%BB%93%E6%9E%9C.md"><small>异步状态机</small><b>任务编号如何挡住迟到结果</b><span aria-hidden="true">↗</span></a><a href="https://github.com/yinzhouli123/yinzhouli123/blob/main/notes/%E4%BB%8E%E5%8F%8D%E9%A6%88%E5%BF%AB%E7%85%A7%E5%88%86%E5%88%AB%E5%88%A4%E6%96%AD%E4%B8%80%E8%87%B4%E3%80%81%E6%96%B0%E9%B2%9C%E5%92%8C%E5%90%8C%E6%AD%A5.md"><small>控制与反馈</small><b>从反馈快照分别判断一致、新鲜和同步</b><span aria-hidden="true">↗</span></a><a href="https://github.com/yinzhouli123/yinzhouli123/blob/main/notes/%E4%B8%80%E6%AC%A1%20action%20chunk%20%E7%9A%84%E4%BD%8D%E5%A7%BF%E9%94%9A%E7%82%B9.md"><small>具身学习</small><b>一次 action chunk 的位姿锚点</b><span aria-hidden="true">↗</span></a></div></section>
 <section id="atlas"><h2>知识地图</h2><p id="totals"></p><div class="atlasbox"><div><label for="domain">查看知识域</label><select id="domain"></select><p id="description"></p><p class="caption">条形长度表示两个域之间已收录的关联数，合计两个方向。域内关联单独计数。</p></div><div aria-live="polite"><h3 id="chartTitle"></h3><div id="bars"></div><p class="caption" id="within"></p></div></div></section>
 <section id="timing"><h2>一个迟到的“启动成功”</h2><p>假设 A 启动超时后，录制器回到空闲，随即启动任务 B。两个任务后来都发回成功事件。如果只检查当前是不是“启动中”，先到的那条结果会让谁进入录制？</p>
 <fieldset><legend>选择结果到达的顺序</legend><label><input type="radio" name="order" value="new" checked> B 先返回</label><label><input type="radio" name="order" value="old"> A 先返回</label></fieldset>
 <figure class="timing"><figcaption>结果到达后的状态变化 <span>时间 →</span></figcaption><div id="sequence" aria-live="polite"></div></figure>
 <details><summary>再想一步：怎么验证编号检查起了作用？</summary><p>让 A 的旧结果在 B 仍处于“启动中”时到达。此时状态条件成立，任务编号却对不上。检查旧结果处理前后的状态，再让 B 自己的成功事件到达，就能分别观察这两步。</p></details></section>
 <section id="clocks"><h2>一轮只算了 2 ms，为什么还会晚？</h2>
-<p>做个纸上练习。上一轮从 0 ms 开始。这一轮原定在 10 ms 开始，实际到 12 ms 才开始，14 ms 结束。如果给这段代码前后各放一个计时点，会读到哪个数字？</p>
+<p>在一轮控制循环里，read 读取反馈，update 计算指令，write 写出指令。做个纸上练习。上一轮从 0 ms 开始。这一轮原定在 10 ms 开始，实际到 12 ms 才开始，14 ms 结束。如果给这段代码前后各放一个计时点，会读到哪个数字？</p>
 <figure class="clock-example"><figcaption>两轮循环的时间轴 · 教学示例</figcaption>
 <div class="ruler" aria-hidden="true"><span></span><i></i><b></b></div>
 <ul><li><b>0 ms</b> 上一轮开始</li><li><b>10 ms</b> 预计开始</li><li><b>12 ms</b> 实际开始</li><li><b>14 ms</b> 本轮结束</li></ul></figure>
