@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-label="6-DOF 机械臂坐标系与 1 kHz 实时控制闭环工程蓝图">
+  <defs>
+    <!-- Blueprint minor & major grid -->
+    <pattern id="grid-minor" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#223a50" stroke-width="0.6"/>
+    </pattern>
+    <pattern id="grid-major" width="64" height="64" patternUnits="userSpaceOnUse">
+      <rect width="64" height="64" fill="url(#grid-minor)"/>
+      <path d="M 64 0 L 0 0 0 64" fill="none" stroke="#2c4963" stroke-width="1"/>
+    </pattern>
+    <!-- Subtle radial glow behind TCP & joints -->
+    <radialGradient id="tcp-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ef8a5a" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#ef8a5a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mint-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7fd1c0" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#7fd1c0" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Arrowheads -->
+    <marker id="arrow-mint" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#7fd1c0"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#ef8a5a"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 7 4 L 0 7 z" fill="#7c98ad"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="640" height="420" fill="#172a3d"/>
+  <rect width="640" height="420" fill="url(#grid-major)"/>
+
+  <!-- Technical frame corners & header strip -->
+  <g stroke="#395975" stroke-width="1" fill="none">
+    <path d="M 16 28 L 16 16 L 28 16"/>
+    <path d="M 612 16 L 624 16 L 624 28"/>
+    <path d="M 16 392 L 16 404 L 28 404"/>
+    <path d="M 612 404 L 624 404 L 624 392"/>
+  </g>
+  <g font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#89a5ba">
+    <text x="28" y="32" fill="#7fd1c0">6-DOF MANIPULATOR // KINEMATIC CHAIN &amp; RT LOOP</text>
+    <text x="612" y="32" text-anchor="end">REV 2.1 · 1 kHz</text>
+  </g>
+  <line x1="28" y1="42" x2="612" y2="42" stroke="#2c4963" stroke-width="1"/>
+
+  <!-- Subtle coordinate reference lines & workspace envelope -->
+  <g stroke="#2f4d68" stroke-width="1" stroke-dasharray="4 4" fill="none">
+    <!-- Base vertical datum -->
+    <line x1="156" y1="74" x2="156" y2="294"/>
+    <!-- Workspace outer arc -->
+    <path d="M 285 68 A 275 275 0 0 1 540 248" stroke="#31516e"/>
+    <!-- Wrist-to-TCP fixed offset sweep arc -->
+    <path d="M 462 114 A 86 86 0 0 1 504 224" stroke="#ef8a5a" stroke-opacity="0.55" stroke-dasharray="3 4"/>
+  </g>
+
+  <!-- Ground / mounting plate -->
+  <g stroke="#7fd1c0" stroke-width="1.2" fill="none">
+    <line x1="92" y1="294" x2="236" y2="294" stroke-opacity="0.7"/>
+    <g stroke="#4a6d87" stroke-width="1">
+      <line x1="104" y1="294" x2="96" y2="303"/>
+      <line x1="118" y1="294" x2="110" y2="303"/>
+      <line x1="132" y1="294" x2="124" y2="303"/>
+      <line x1="146" y1="294" x2="138" y2="303"/>
+      <line x1="160" y1="294" x2="152" y2="303"/>
+      <line x1="174" y1="294" x2="166" y2="303"/>
+      <line x1="188" y1="294" x2="180" y2="303"/>
+      <line x1="202" y1="294" x2="194" y2="303"/>
+      <line x1="216" y1="294" x2="208" y2="303"/>
+    </g>
+  </g>
+
+  <!-- Base Pedestal (J1) -->
+  <g>
+    <path d="M 122 294 L 128 262 L 184 262 L 190 294 Z" fill="#1d354c" stroke="#7fd1c0" stroke-width="1.6"/>
+    <rect x="134" y="246" width="44" height="16" rx="2" fill="#23405a" stroke="#7fd1c0" stroke-width="1.4"/>
+    <!-- J1 rotation arrow -->
+    <path d="M 134 277 C 134 284, 178 284, 178 277" fill="none" stroke="#ef8a5a" stroke-width="1.2" marker-end="url(#arrow-orange)"/>
+  </g>
+
+  <!-- Link 1: Shoulder (156, 232) -> Elbow (254, 118) -->
+  <g>
+    <!-- Soft drop shadow -->
+    <line x1="160" y1="236" x2="258" y2="122" stroke="#0d1a26" stroke-width="26" stroke-linecap="round" opacity="0.55"/>
+    <!-- Structural casing -->
+    <line x1="156" y1="232" x2="254" y2="118" stroke="#1e3850" stroke-width="24" stroke-linecap="round"/>
+    <line x1="156" y1="232" x2="254" y2="118" stroke="#7fd1c0" stroke-width="24" stroke-linecap="round" stroke-opacity="0.16"/>
+    <!-- Outer CAD contour -->
+    <path d="M 146 223 L 244 109 M 166 241 L 264 127" stroke="#7fd1c0" stroke-width="1.6"/>
+    <!-- Center kinematic axis -->
+    <line x1="156" y1="232" x2="254" y2="118" stroke="#7fd1c0" stroke-width="1" stroke-dasharray="4 3" stroke-opacity="0.65"/>
+  </g>
+
+  <!-- Link 2: Elbow (254, 118) -> Wrist (416, 152) -->
+  <g>
+    <line x1="258" y1="122" x2="420" y2="156" stroke="#0d1a26" stroke-width="20" stroke-linecap="round" opacity="0.55"/>
+    <line x1="254" y1="118" x2="416" y2="152" stroke="#1e3850" stroke-width="18" stroke-linecap="round"/>
+    <path d="M 256 109 L 418 143 M 252 127 L 414 161" stroke="#7fd1c0" stroke-width="1.6"/>
+    <line x1="254" y1="118" x2="416" y2="152" stroke="#7fd1c0" stroke-width="1" stroke-dasharray="4 3" stroke-opacity="0.65"/>
+  </g>
+
+  <!-- Wrist housing & Flange -> Fixed Tool Transform T_WT -> TCP (500, 170) -->
+  <g>
+    <!-- Wrist flange cylinder -->
+    <g transform="translate(416,152) rotate(11.8)">
+      <rect x="0" y="-9" width="26" height="18" rx="2" fill="#23405a" stroke="#7fd1c0" stroke-width="1.5"/>
+      <line x1="14" y1="-9" x2="14" y2="9" stroke="#7fd1c0" stroke-width="1" stroke-opacity="0.6"/>
+      <!-- Parallel gripper body -->
+      <rect x="26" y="-12" width="16" height="24" rx="2" fill="#1d354c" stroke="#7fd1c0" stroke-width="1.4"/>
+      <!-- Upper & lower fingers -->
+      <path d="M 42 -9 L 76 -9 L 82 -5 L 76 -4 L 42 -4 Z" fill="#23405a" stroke="#7fd1c0" stroke-width="1.3"/>
+      <path d="M 42 4 L 76 4 L 82 5 L 76 9 L 42 9 Z" fill="#23405a" stroke="#7fd1c0" stroke-width="1.3"/>
+      <!-- Center dashed line to TCP -->
+      <line x1="26" y1="0" x2="86" y2="0" stroke="#ef8a5a" stroke-width="1.2" stroke-dasharray="3 3"/>
+    </g>
+  </g>
+
+  <!-- Joint Bearings (Shoulder J2, Elbow J3, Wrist J4-J6) -->
+  <g>
+    <!-- Shoulder J2 -->
+    <circle cx="156" cy="232" r="22" fill="url(#mint-glow)"/>
+    <circle cx="156" cy="232" r="15" fill="#172a3d" stroke="#7fd1c0" stroke-width="2"/>
+    <circle cx="156" cy="232" r="6" fill="#ef8a5a"/>
+    <!-- Elbow J3 -->
+    <circle cx="254" cy="118" r="20" fill="url(#mint-glow)"/>
+    <circle cx="254" cy="118" r="13" fill="#172a3d" stroke="#7fd1c0" stroke-width="2"/>
+    <circle cx="254" cy="118" r="5" fill="#ef8a5a"/>
+    <!-- Wrist J4-J6 -->
+    <circle cx="416" cy="152" r="11" fill="#172a3d" stroke="#7fd1c0" stroke-width="1.8"/>
+    <circle cx="416" cy="152" r="4" fill="#7fd1c0"/>
+  </g>
+
+  <!-- Coordinate Frames: {B} Base, {W} Wrist, {T} TCP -->
+  <!-- {B} Base Frame -->
+  <g font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10.5">
+    <line x1="156" y1="294" x2="196" y2="294" stroke="#ef8a5a" stroke-width="1.6" marker-end="url(#arrow-orange)"/>
+    <line x1="156" y1="294" x2="156" y2="254" stroke="#7fd1c0" stroke-width="1.6" marker-end="url(#arrow-mint)"/>
+    <text x="114" y="274" text-anchor="end" fill="#f6f1e6" font-weight="600">{B}</text>
+    <text x="114" y="287" text-anchor="end" fill="#89a5ba" font-size="9.5">base_link</text>
+  </g>
+
+  <!-- {W} Wrist Frame -->
+  <g font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10.5">
+    <line x1="416" y1="152" x2="424" y2="114" stroke="#7fd1c0" stroke-width="1.4" marker-end="url(#arrow-mint)"/>
+    <text x="404" y="108" fill="#7fd1c0" font-weight="600">{W}</text>
+    <text x="382" y="94" fill="#89a5ba" font-size="9.5">wrist_flange</text>
+  </g>
+
+  <!-- {T} TCP Frame with glow -->
+  <g font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10.5">
+    <circle cx="500" cy="170" r="22" fill="url(#tcp-glow)"/>
+    <circle cx="500" cy="170" r="4.5" fill="#ef8a5a" stroke="#f6f1e6" stroke-width="1.2"/>
+    <line x1="500" y1="170" x2="538" y2="178" stroke="#ef8a5a" stroke-width="1.7" marker-end="url(#arrow-orange)"/>
+    <line x1="500" y1="170" x2="508" y2="132" stroke="#7fd1c0" stroke-width="1.7" marker-end="url(#arrow-mint)"/>
+    <text x="612" y="130" text-anchor="end" fill="#ef8a5a" font-weight="700">{T} TCP</text>
+    <text x="612" y="145" text-anchor="end" fill="#f6f1e6" font-size="9.5">T_BT = T_BW · T_WT</text>
+  </g>
+
+  <!-- Angle / Joint Annotations -->
+  <g font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10" fill="#a9bccb">
+    <!-- q2 arc -->
+    <path d="M 156 184 A 48 48 0 0 1 187 195" fill="none" stroke="#7fd1c0" stroke-width="1" stroke-opacity="0.85"/>
+    <text x="148" y="176" text-anchor="end" fill="#7fd1c0">q₂, τ₂</text>
+    <!-- q3 arc -->
+    <path d="M 278 90 A 36 36 0 0 1 288 126" fill="none" stroke="#7fd1c0" stroke-width="1" stroke-opacity="0.8"/>
+    <text x="292" y="106" fill="#7fd1c0">q₃, τ₃</text>
+    <!-- T_WT fixed transform callout -->
+    <path d="M 424 192 L 492 206" fill="none" stroke="#89a5ba" stroke-width="1" marker-start="url(#arrow-slate)" marker-end="url(#arrow-slate)"/>
+    <text x="458" y="218" text-anchor="middle" fill="#a9bccb" font-size="9.5">T_WT (fixed)</text>
+  </g>
+
+  <!-- Bottom Real-Time Closed-Loop Strip (ros2_control + Fieldbus) -->
+  <g transform="translate(28, 326)">
+    <rect x="0" y="0" width="584" height="66" rx="5" fill="#122232" stroke="#2f4d68" stroke-width="1"/>
+    <text x="14" y="18" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="9.5" letter-spacing="1.2" fill="#89a5ba">REAL-TIME CONTROL LOOP · ros2_control</text>
+    <text x="570" y="18" text-anchor="end" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="9.5" fill="#ef8a5a">T_s = 1.0 ms (1 kHz)</text>
+
+    <!-- Block 1: read() -->
+    <rect x="14" y="28" width="116" height="26" rx="3" fill="#1b3349" stroke="#7fd1c0" stroke-width="1.1"/>
+    <text x="72" y="45" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11" fill="#f6f1e6">read(q, q̇)</text>
+
+    <!-- Arrow 1->2 -->
+    <line x1="130" y1="41" x2="156" y2="41" stroke="#7fd1c0" stroke-width="1.3" marker-end="url(#arrow-mint)"/>
+
+    <!-- Block 2: update() -->
+    <rect x="160" y="28" width="128" height="26" rx="3" fill="#1b3349" stroke="#7fd1c0" stroke-width="1.1"/>
+    <text x="224" y="45" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11" fill="#f6f1e6">update(FK/IK)</text>
+
+    <!-- Arrow 2->3 -->
+    <line x1="288" y1="41" x2="314" y2="41" stroke="#7fd1c0" stroke-width="1.3" marker-end="url(#arrow-mint)"/>
+
+    <!-- Block 3: write() -->
+    <rect x="318" y="28" width="116" height="26" rx="3" fill="#1b3349" stroke="#ef8a5a" stroke-width="1.2"/>
+    <text x="376" y="45" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11" fill="#f6f1e6">write(τ_cmd)</text>
+
+    <!-- Arrow 3->4 -->
+    <line x1="434" y1="41" x2="458" y2="41" stroke="#ef8a5a" stroke-width="1.3" marker-end="url(#arrow-orange)"/>
+
+    <!-- Block 4: Fieldbus / CiA 402 -->
+    <rect x="462" y="28" width="108" height="26" rx="3" fill="#233d54" stroke="#577894" stroke-width="1.1"/>
+    <text x="516" y="45" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10.5" fill="#7fd1c0">CiA 402 / Bus</text>
+  </g>
+</svg>
