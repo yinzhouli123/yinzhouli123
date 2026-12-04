@@ -241,18 +241,18 @@ article nav{display:none}
 
   <!-- Right footnote -->
   <text x="612" y="214" text-anchor="end" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="12" fill="#56677a">非逐项累加；下一轮新观测到来时刷新锚点</text>
-</svg><figcaption>同一锚点下三个相对目标的解码</figcaption></figure>
+</svg><figcaption>锚点为 10 cm。三个偏移分别从该点量起，目标位置为 11、12、13 cm。</figcaption></figure>
 <p>单臂的每个动作有 10 个分量：3 个相对平移分量、6 个旋转表示分量，以及 1 个夹爪开口宽度。6D 表示描述三维朝向；开口宽度直接取自该步的示范动作，保留其绝对值。</p>
 <h2 id="section-4">单轴编码核查</h2>
 <p>下面的纯 Python 片段核查固定锚点的平移分量。历史与动作共用同一个末帧位置，夹爪宽度单独传递。数值是构造的输入，单位为厘米。</p>
 <pre><code class="language-python">history = [9, 10]
-targets = [10, 12, 13]
+targets = [11, 12, 13]
 widths = [4, 3, 2]
 anchor = history[-1]
 relative_history = [x - anchor for x in history]
 actions = [(x - anchor, w) for x, w in zip(targets, widths)]
 assert relative_history == [-1, 0]
-assert actions == [(0, 4), (2, 3), (3, 2)]
+assert actions == [(1, 4), (2, 3), (3, 2)]
 assert [anchor + dx for dx, _ in actions] == targets
 </code></pre>
 <p>另一次源码核查覆盖了锚点朝向发生变化的情形。将锚点绕 z 轴旋转 90°，目标沿世界坐标的 +y 偏移 2 个长度单位。调用固定版本的 <code>convert_pose_mat_rep</code> 后，局部平移为 (2, 0, 0)；再调用逆向转换，恢复了原目标位姿。这个结果解释了为什么只将两个世界坐标位置相减，不足以得到夹具局部坐标中的位移。两次核查均使用构造数据。</p>
@@ -276,6 +276,16 @@ assert [anchor + dx for dx, _ in actions] == targets
 (()=>{
   const links=[...document.querySelectorAll('aside a[href^="#"]')];
   if(!links.length)return;
+  const aside = links[0].closest('aside');
+  const directory = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '本页目录';
+  directory.append(summary, ...links);
+  aside.replaceChildren(directory);
+  const compact = matchMedia('(max-width: 860px)');
+  const resizeDirectory = () => { directory.open = !compact.matches; };
+  resizeDirectory();
+  compact.addEventListener('change', resizeDirectory);
   const targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
   const setActive=id=>{
     links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));

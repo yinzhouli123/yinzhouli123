@@ -1,16 +1,60 @@
 const topics = [
-  ["数学与刚体运动", "坐标系变换下，刚体位姿与伴随矩阵如何映射？"],
-  ["运动学与静力学", "关节增量与末端位姿、速度、奇异值如何对应？"],
-  ["动力学", "给定广义坐标、速度与加速度，如何求解关节力矩？"],
-  ["控制与柔顺", "末端与环境接触时，如何约束交互力与柔顺响应？"],
-  ["仿真与模型", "URDF 与 MJCF 几何对齐后，动力学参数如何对拍？"],
-  ["ROS 2 执行模型", "消息就绪后，Executor 与回调组如何决定调度时机？"],
-  ["ros2_control", "控制周期内，反馈、命令与资源占用如何交接？"],
-  ["实时系统", "如何分离执行耗时、实际周期与启动延迟？"],
-  ["通信与总线", "端点发现之后，如何核验 QoS 匹配与数据到达？"],
-  ["工程化与验证", "构建产物、容器环境与测试覆盖如何形成闭环？"],
-  ["状态机与异步", "并发与迟到事件下，如何保证状态转移唯一合法？"],
-  ["具身学习", "多源异频观测与动作参考系如何时间对齐？"]
+  ["数学与刚体运动", "位姿变换与伴随矩阵在不同坐标系间的表达。"],
+  ["运动学与静力学", "关节增量、末端位姿与雅可比矩阵的关系。"],
+  ["动力学", "广义坐标、速度、加速度与关节力矩的关系。"],
+  ["控制与柔顺", "末端接触时的力位约束与柔顺响应。"],
+  ["仿真与模型", "URDF 与 MJCF 模型的几何和动力学参数对照。"],
+  ["ROS 2 执行模型", "从端点就绪到回调执行的线程与回调组约束。"],
+  ["ros2_control", "控制周期内的反馈读取、命令提交与接口归属。"],
+  ["实时系统", "执行耗时、实测周期和启动延迟的采样边界。"],
+  ["通信与总线", "端点发现、QoS 匹配与样本到达的分层观测。"],
+  ["工程化与验证", "构建产物、容器环境与目标平台验证。"],
+  ["状态机与异步", "并发事件、任务编号与迟到结果的处理条件。"],
+  ["具身学习", "多源异频观测的时序对齐与动作参考系。"]
+];
+const readings = [
+  [
+    "观测位姿与动作参考系",
+    "articles/umi.html#section-3"
+  ],
+  [
+    "腕部与工具坐标系",
+    "#tool-frame"
+  ],
+  null,
+  [
+    "控制模式与位置保持",
+    "articles/command-handoff.html#p2"
+  ],
+  null,
+  [
+    "回调就绪与执行",
+    "articles/callback-ready.html"
+  ],
+  [
+    "控制栈的状态与交接",
+    "handbooks/integrated-control-stack-cheatsheet.html#states"
+  ],
+  [
+    "实际周期与执行耗时",
+    "articles/cycle-time.html#p1"
+  ],
+  [
+    "发现成功后的端点诊断",
+    "handbooks/middleware.html#section-6"
+  ],
+  [
+    "Runner、镜像与目标架构",
+    "handbooks/gitlab-ci.html#section-5"
+  ],
+  [
+    "任务编号与取消竞态",
+    "handbooks/async.html#deadline"
+  ],
+  [
+    "UMI 观测对齐与动作编码",
+    "articles/umi.html"
+  ]
 ];
 const $ = s => document.querySelector(s);
 const total = values => values.reduce((sum, value) => sum + value, 0);
@@ -48,6 +92,17 @@ function renderDomain(i) {
   $("#detailIdx").textContent = `Domain ${pad(i)} / ${pad(topics.length - 1)}`;
   $("#detailName").textContent = topics[i][0];
   $("#description").textContent = topics[i][1];
+  const reading = $("#domain-reading");
+  reading.replaceChildren();
+  if (readings[i]) {
+    const [title, href] = readings[i];
+    const link = document.createElement("a");
+    link.textContent = title;
+    link.href = href;
+    reading.append(link);
+  } else {
+    reading.textContent = "本站尚无该域的独立专题。";
+  }
   $("#factNodes").textContent = atlas.counts[i];
   $("#factWithin").textContent = atlas.edges[i][i];
   $("#factCross").textContent = total(related.map(x => x.count));

@@ -74,6 +74,8 @@
 
 <hr/>
 
+<p>部署排查：<a href="#section-30">更新镜像后仍运行旧版本</a> · <a href="#section-35">设备映射</a> · <a href="#section-32">持久化卷</a> · <a href="gitlab-ci.md#section-5">镜像平台与二进制架构</a>。</p>
+
 <a name="section-1"></a>
 
 ## 1. Docker 核心概念

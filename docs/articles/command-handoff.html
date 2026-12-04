@@ -185,7 +185,7 @@ article nav{display:none}
 </div>
 <div class="layout">
 <aside><a href="#p0">切换失败阶段</a><a href="#p1">命令交接与故障边界</a><a href="#p2">位置保持接管</a><a href="#p3">参考资料</a></aside>
-<article><p>在 ros2_control 中，controller 计算目标并写入 command interface；硬件插件在 write() 阶段读取该接口，将目标转换为设备命令。</p><h2 id="p0">切换失败阶段</h2>
+<article><p>在一个位置保持算例中，控制器 A 停用前的末次目标为 0.80 rad，编码器反馈为 0.62 rad。B 接管时，接口归属只能确定目标的写入者。要还原交接过程，还需对齐 B 写入的首值、插件实际发送的目标和驱动器反馈。</p><h2 id="p0">切换失败阶段</h2>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -244,7 +244,7 @@ article nav{display:none}
 
 
 
-<p>设切换前 A 的最后目标为 0.80 rad，关节反馈为 0.62 rad。两者不同很正常，设备可能仍在趋近目标。若接管意图是保持切换时的位置，沿用 0.80 rad 会保留 0.18 rad 的偏差；直接填零则会引入反方向的偏差。只有确认 0.62 rad 属于该轴、单位正确、样本足够新，才有依据选它作为首个保持目标。</p>
+<p>在上述算例中，设备可能仍在趋近 A 的末次目标。若接管意图是保持切换时的位置，沿用 0.80 rad 会保留 0.18 rad 的偏差；直接填零则会引入反方向的偏差。只有确认 0.62 rad 属于该轴、单位正确、样本足够新，才有依据选它作为首个保持目标。</p>
 <p>回放切换记录时，按周期对齐三个值：B 写入的首个目标、插件实际发送的目标和下一次有效反馈。前两者不同，先查发送条件与缓冲交接；两者一致而位置尚未到达，再看模式确认和跟踪过程。关节有惯性，下一帧位置未等于目标，本身不能证明命令丢失。</p>
 <h2 id="p3">参考资料</h2><ul><li><a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/controller_manager.cpp">ros2_control · controller_manager.cpp</a>　控制器更新条件、接口释放与切换流程</li><li><a href="https://github.com/ros-controls/ros2_control/blob/34554753d75fcb7e500da541be7ce2d5f4693234/controller_manager/src/ros2_control_node.cpp">ros2_control · ros2_control_node.cpp</a>　周期起点、measured_period 与 read/update/write 调用顺序</li></ul></article>
 </div>
@@ -257,6 +257,16 @@ article nav{display:none}
 (()=>{
   const links=[...document.querySelectorAll('aside a[href^="#"]')];
   if(!links.length)return;
+  const aside = links[0].closest('aside');
+  const directory = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '本页目录';
+  directory.append(summary, ...links);
+  aside.replaceChildren(directory);
+  const compact = matchMedia('(max-width: 860px)');
+  const resizeDirectory = () => { directory.open = !compact.matches; };
+  resizeDirectory();
+  compact.addEventListener('change', resizeDirectory);
   const targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
   const setActive=id=>{
     links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));

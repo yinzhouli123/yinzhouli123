@@ -40,7 +40,7 @@
   </figure>
 </section>
 
-<section class="band" id="reading"><div class="wrap"><div class="section-head"><span class="num">01</span><h2>专题笔记</h2><p>按闭环链路拆解执行、反馈、控制与异步边界。</p></div><div class="reading-grid"><a href="articles/callback-ready.html"><small>通信与执行</small><b>ROS 2 Executor 的线程调度与回调组约束</b><p>从 500 ms 的相机回调出发，逐项比较线程数量、回调分组和共享数据对执行时序的影响。</p><span class="go">阅读 →</span></a><a href="articles/feedback-age.html"><small>反馈</small><b>反馈快照的批次一致性与数据年龄</b><p>快照固定一次读取所得的字段值。访问安全、批次一致、数据年龄与采样同步各有独立判据。</p><span class="go">阅读 →</span></a><a href="articles/command-handoff.html"><small>控制与输出</small><b>控制器切换时的接口归属与命令交接</b><p>controller 停用后停止正常 update；若 hardware 仍处于 Active，周期 write 可能继续。下次输出取决于缓冲值和硬件插件的发送规则。</p><span class="go">阅读 →</span></a><a href="articles/cycle-time.html"><small>实时测量</small><b>控制循环的启动延迟、执行耗时与期限</b><p>统一使用可比较的单调时钟。设 pₖ 为计划起点，sₖ 为实际起点，eₖ 为本轮终点。</p><span class="go">阅读 →</span></a><a href="handbooks/async.html"><small>任务执行</small><b>异步任务取消与迟到结果处理</b><p>后台负责投递结果，主线程持有业务状态。只有主线程消费事件、核对守卫并执行状态赋值后，转移才生效。</p><span class="go">阅读 →</span></a><a href="articles/umi.html"><small>示范学习</small><b>UMI 示范轨迹的观测对齐与动作编码</b><p>UMI 从手持夹具轨迹构造末端动作标签。图像帧索引决定取哪段轨迹，观测窗口末端的位姿决定这段轨迹用哪个坐标系表达。</p><span class="go">阅读 →</span></a><a href="articles/cross-repo-ai.html"><small>工程协作</small><b>跨仓开发中的接口追踪与改动范围</b><p>以可观察的验收条件确定改动范围，沿生产方、传输方和消费方核对接口，再按依赖顺序实现。</p><span class="go">阅读 →</span></a></div><h3>执行与通信</h3><ul><li><a href="handbooks/executor.html#section-29">Callback Group 与 mutex 的保护范围</a></li><li><a href="handbooks/executor.html#future-check">互斥锁死锁与回调组等待环</a></li><li><a href="handbooks/middleware.html#section-6">DDS 端点匹配与业务订阅诊断</a></li></ul></div></section>
+<section class="band" id="reading"><div class="wrap"><div class="section-head"><span class="num">01</span><h2>专题笔记</h2><p>按闭环链路拆解执行、反馈、控制与异步边界。</p></div><div class="reading-grid"><a href="articles/cycle-time.html#p1"><small>实时计量 · 李银洲</small><b>控制循环的实测周期：12 ms 与 8 ms</b><p>计划周期为 10 ms。一次晚启动后恢复原有节拍，可产生相邻两轮 12 ms 和 8 ms 的起点间隔。单轮执行耗时另需记录结束时刻。</p><span class="go">查看计时算例 →</span></a><a href="articles/callback-ready.html"><small>通信与执行</small><b>ROS 2 Executor 的线程调度与回调组约束</b><p>从 500 ms 的相机回调出发，逐项比较线程数量、回调分组和共享数据对执行时序的影响。</p><span class="go">阅读 →</span></a><a href="articles/feedback-age.html"><small>反馈</small><b>反馈快照的批次一致性与数据年龄</b><p>快照固定一次读取所得的字段值。访问安全、批次一致、数据年龄与采样同步各有独立判据。</p><span class="go">阅读 →</span></a><a href="articles/command-handoff.html"><small>控制与输出</small><b>控制器切换时的接口归属与命令交接</b><p>controller 停用后停止正常 update；若 hardware 仍处于 Active，周期 write 可能继续。下次输出取决于缓冲值和硬件插件的发送规则。</p><span class="go">阅读 →</span></a><a href="handbooks/async.html"><small>任务执行</small><b>异步任务取消与迟到结果处理</b><p>后台负责投递结果，主线程持有业务状态。只有主线程消费事件、核对守卫并执行状态赋值后，转移才生效。</p><span class="go">阅读 →</span></a><a href="articles/umi.html"><small>示范学习</small><b>UMI 示范轨迹的观测对齐与动作编码</b><p>UMI 从手持夹具轨迹构造末端动作标签。图像帧索引决定取哪段轨迹，观测窗口末端的位姿决定这段轨迹用哪个坐标系表达。</p><span class="go">阅读 →</span></a><a href="articles/cross-repo-ai.html"><small>工程协作</small><b>跨仓开发中的接口追踪与改动范围</b><p>以可观察的验收条件确定改动范围，沿生产方、传输方和消费方核对接口，再按依赖顺序实现。</p><span class="go">阅读 →</span></a></div><h3>执行与通信</h3><ul><li><a href="handbooks/executor.html#section-29">Callback Group 与 mutex 的保护范围</a></li><li><a href="handbooks/executor.html#future-check">互斥锁死锁与回调组等待环</a></li><li><a href="handbooks/middleware.html#section-6">DDS 端点匹配与业务订阅诊断</a></li></ul></div></section>
 
 <section class="band tint" id="handbooks"><div class="wrap">
   <div class="section-head"><span class="num">02</span><h2>工程手册</h2><p>按通信、控制、总线与部署归类，单文件离线可读。</p></div>
@@ -56,6 +56,7 @@
       <p class="eyebrow" id="detailIdx">Domain</p>
       <h3 id="detailName"></h3>
       <p class="q" id="description"></p>
+      <p id="domain-reading"></p>
       <div class="facts"><div><b id="factNodes">0</b><span>知识点</span></div><div><b id="factWithin">0</b><span>域内关联</span></div><div><b id="factCross">0</b><span>跨域关联</span></div></div>
       <p class="bars-title">跨域关联</p>
       <div id="bars"></div>
@@ -65,23 +66,23 @@
 </div></section>
 
 <section class="band tint" id="practice"><div class="wrap">
-  <div class="section-head"><span class="num">04</span><h2>边界推演</h2><p>先判后验。以下时序与耗时数值为边界算例。</p></div>
+  <div class="section-head"><span class="num">04</span><h2>边界推演</h2><p>以下为构造算例，用于比较事件顺序与计时边界。</p></div>
   <div class="exercises">
     <article class="exercise" id="timing">
       <p class="eyebrow">异步竞态 · 状态机</p>
       <h3>迟到的完成事件</h3>
-      <p>任务 A 启动超时后状态回空闲，随即启动任务 B；随后 A、B 的完成事件先后回队。若仅校验当前状态为「启动中」，先到事件会触发哪次转移？</p>
+      <p>任务 A 启动超时后状态回空闲，随即启动任务 B；两个任务的完成事件随后返回。以下两种到达顺序用于比较仅校验状态与同时校验任务编号时的转移结果。</p>
       <fieldset><legend>切换到达顺序</legend>
-        <label><input type="radio" name="order" value="new" checked> B 先到达</label>
-        <label><input type="radio" name="order" value="old"> A 先到达</label>
+        <label><input type="radio" name="order" value="old" checked> A 先到达</label>
+        <label><input type="radio" name="order" value="new"> B 先到达</label>
       </fieldset>
       <figure class="panel"><figcaption>状态转移序列 <span>时间 →</span></figcaption><div id="sequence" aria-live="polite"></div></figure>
-      <details><summary>验证方法：如何隔离任务编号守卫？</summary><p>令 A 的迟到事件在 B 处于「启动中」时到达：此时状态条件成立、编号条件失败。核对处理前后状态未变，再放行 B 的完成事件，即可独立验证编号守卫。</p></details>
+      <details><summary>任务编号守卫的独立验证条件</summary><p>令 A 的迟到事件在 B 处于「启动中」时到达：此时状态条件成立、编号条件失败。核对处理前后状态未变，再放行 B 的完成事件，即可独立验证编号守卫。</p></details>
     </article>
     <article class="exercise" id="clocks">
       <p class="eyebrow">实时计时 · 控制循环</p>
       <h3>执行耗时与启动延迟</h3>
-      <p>控制循环每轮执行 read → update → write。上轮起点 0 ms；本轮计划 10 ms 启动，实际 12 ms 启动、14 ms 结束。仅在函数入口与出口打点，会得到哪项指标？</p>
+      <p>控制循环每轮执行 read → update → write。上轮起点 0 ms；本轮计划 10 ms 启动，实际 12 ms 启动、14 ms 结束。函数入口和出口分别记录实际启动时刻和结束时刻。</p>
       <figure class="panel"><figcaption>双周期时间轴 <span>边界算例</span></figcaption>
         <div class="ruler" aria-hidden="true"><span></span><i></i></div>
         <ul class="ticks">
@@ -91,8 +92,8 @@
           <li style="left:100%"><b>14 ms</b>结束</li>
         </ul>
       </figure>
-      <details><summary>判据：入口与出口打点量到了什么</summary><p>14 − 12 = 2 ms 仅代表执行耗时。相邻起点间隔（实际周期）为 12 ms，启动延迟为 2 ms——函数内打点落在调度等待之后，无法捕获启动延迟。</p></details>
-      <details><summary>对照：10 ms 准时启动、14 ms 结束</summary><p>实际周期回到 10 ms，执行耗时升至 4 ms。终点相同，根因从调度延迟变为计算超时。读耗时日志前，先核对相减的两个时间戳。</p></details>
+      <details><summary>入口与出口的计时范围</summary><p>14 − 12 = 2 ms 仅代表执行耗时。相邻起点间隔（实际周期）为 12 ms，启动延迟为 2 ms——函数内打点落在调度等待之后，无法捕获启动延迟。</p></details>
+      <details><summary>对照：10 ms 准时启动、14 ms 结束</summary><p>两种情况下均在 14 ms 结束。前者晚启动 2 ms，执行耗时 2 ms；后者准时启动，执行耗时 4 ms。是否超期取决于本轮截止时刻。若截止时刻为 20 ms，两种情况均按期完成。</p></details>
     </article>
   </div>
 </div></section>

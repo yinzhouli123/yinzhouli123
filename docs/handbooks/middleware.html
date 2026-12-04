@@ -162,7 +162,9 @@ article nav{display:none}
   h2,h3{break-after:avoid}
   a{color:inherit}
   .card{break-inside:avoid;min-height:0}
-}</style>
+}
+aside summary{cursor:pointer;font-weight:600;margin-bottom:4px}
+</style>
 </head>
 <body>
 <header class="hb-top"><div>
@@ -320,7 +322,7 @@ rmw_zenoh_cpp
 <li><strong>接收端没有正常处理：</strong> Subscriber、Executor、应用回调或下游逻辑有问题。</li>
 </ol>
 <p>Discovery 与数据传输有关联，但不应该简单地认为它们是同一条数据流、使用完全相同的网络路径。</p>
-<h3>补充判据 · 消息传输、QoS 与数据时间</h3><h4>3. 三种时间不要混淆</h4><div class="scroll"><table>
+<h3 id="heading-f153cc5534">补充判据 · 消息传输、QoS 与数据时间</h3><h4>3. 三种时间不要混淆</h4><div class="scroll"><table>
 <thead>
 <tr>
 <th>时间</th>
@@ -727,6 +729,16 @@ ros2 control list_hardware_interfaces
 (()=>{
   const links=[...document.querySelectorAll('aside a[href^="#"]')];
   if(!links.length)return;
+  const aside = links[0].closest('aside');
+  const directory = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '本页目录';
+  directory.append(summary, ...links);
+  aside.replaceChildren(directory);
+  const compact = matchMedia('(max-width: 860px)');
+  const resizeDirectory = () => { directory.open = !compact.matches; };
+  resizeDirectory();
+  compact.addEventListener('change', resizeDirectory);
   const targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
   const setActive=id=>{
     links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));

@@ -207,6 +207,8 @@
 
 <p><strong>复查题</strong>：late 已通过，是否足以证明删除编号检查后测试会失败？不能。该次顺序下状态守卫也能拒绝旧事件。</p>
 
+[两种到达顺序的转移记录](https://yinzhouli123.github.io/yinzhouli123/#timing)
+
 <a name="references"></a>
 
 ## 参考资料

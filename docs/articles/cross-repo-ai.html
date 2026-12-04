@@ -244,7 +244,10 @@ article nav{display:none}
 <p>交接时留下能复查这个判断的最小记录：生产方与传输方的版本、输入报文、解码后的字段，以及界面测试的期望值。若协议允许旧报文缺少采样时间，还应构造一条旧样本，验证界面按约定显示“未知”。用到达时间补空值会让显示看似完整，却改变字段含义。</p>
 <h2 id="section-4">项目启动模板</h2>
 <p>模板可直接复制。填写需求、相关仓库、验收条件和本次授权范围后使用。</p>
-<pre><code class="language-text">请协助完成以下跨仓需求。
+<details><summary>跨仓需求与验收记录模板</summary>
+
+<button type="button" id="copy-template">复制模板</button> <span id="copy-status" role="status"></span>
+<pre><code id="template-text" class="language-text">请协助完成以下跨仓需求。
 
 需求：[填写]
 相关仓库／目录：[填写，未知的先定位]
@@ -289,6 +292,8 @@ article nav{display:none}
 - 各仓维护所属接口与实现说明，互相链接，避免复制；AGENTS.md 仅维护长期规则。
 - 对反复出现且已确认的问题，优先补充自动检查或回归测试；必要的长期协作规则再写入 AGENTS.md。
 </code></pre>
+
+</details>
 <h2 id="references">参考资料</h2><ul><li><a href="https://git-scm.com/docs/git-diff">Git · git diff</a>　区分工作区、暂存区与提交之间的差异；用于逐仓核查</li></ul></article>
 </div>
 </main>
@@ -300,6 +305,16 @@ article nav{display:none}
 (()=>{
   const links=[...document.querySelectorAll('aside a[href^="#"]')];
   if(!links.length)return;
+  const aside = links[0].closest('aside');
+  const directory = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '本页目录';
+  directory.append(summary, ...links);
+  aside.replaceChildren(directory);
+  const compact = matchMedia('(max-width: 860px)');
+  const resizeDirectory = () => { directory.open = !compact.matches; };
+  resizeDirectory();
+  compact.addEventListener('change', resizeDirectory);
   const targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
   const setActive=id=>{
     links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));
@@ -311,6 +326,23 @@ article nav{display:none}
   targets.forEach(t=>io.observe(t));
   if(targets[0])setActive(targets[0].id);
 })();
+</script>
+<script>
+document.getElementById('copy-template').addEventListener('click', async () => {
+  const code = document.getElementById('template-text');
+  const status = document.getElementById('copy-status');
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    status.textContent = '模板已复制。';
+  } catch {
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(code);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    status.textContent = '模板已选中，可使用系统复制命令。';
+  }
+});
 </script>
 </body>
 </html>

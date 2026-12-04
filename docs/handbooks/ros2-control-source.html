@@ -162,7 +162,9 @@ article nav{display:none}
   h2,h3{break-after:avoid}
   a{color:inherit}
   .card{break-inside:avoid;min-height:0}
-}</style>
+}
+aside summary{cursor:pointer;font-weight:600;margin-bottom:4px}
+</style>
 </head>
 <body>
 <header class="hb-top"><div>
@@ -235,7 +237,8 @@ article nav{display:none}
 </tr>
 </tbody>
 </table></div>
-<p>此处是互斥分支，不能把额外固定 sleep 当作所有配置的通用步骤。循环与等待分支 [7]</p><h2 id="read">read：区分跳过、失败与数据陈旧</h2>
+<p>此处是互斥分支，不能把额外固定 sleep 当作所有配置的通用步骤。循环与等待分支 [7]</p><p>目标机上的唤醒延迟和控制循环耗时需要分别测量。测量条件与记录项见<a href="rt-linux.html#section-4">实时 Linux：测量与定位</a>。</p>
+<h2 id="read">read：区分跳过、失败与数据陈旧</h2>
 <p>对照两条执行轨迹：第一条在管理器的频率判断处跳过硬件读取；第二条进入插件 read()，但只复制了接收线程上次提交的缓存。两条轨迹中关节位置都可能原样返回。要区分它们，在插件入口记录调用序号，在接收端记录反馈序号。前者证明读路径得到调用，后者才说明设备数据有更新。</p>
 
 <p>ControllerManager 调用资源层读取。ResourceManager 先尝试取得资源锁，再对组件尝试加锁。资源锁不可得时本次提前返回；单个组件锁不可得时跳过该组件继续遍历。只有实际调用组件 read 后，才有该次调用返回的硬件结果。</p>
@@ -258,6 +261,16 @@ article nav{display:none}
 (()=>{
   const links=[...document.querySelectorAll('aside a[href^="#"]')];
   if(!links.length)return;
+  const aside = links[0].closest('aside');
+  const directory = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '本页目录';
+  directory.append(summary, ...links);
+  aside.replaceChildren(directory);
+  const compact = matchMedia('(max-width: 860px)');
+  const resizeDirectory = () => { directory.open = !compact.matches; };
+  resizeDirectory();
+  compact.addEventListener('change', resizeDirectory);
   const targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
   const setActive=id=>{
     links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));

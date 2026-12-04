@@ -162,7 +162,9 @@ article nav{display:none}
   h2,h3{break-after:avoid}
   a{color:inherit}
   .card{break-inside:avoid;min-height:0}
-}</style>
+}
+aside summary{cursor:pointer;font-weight:600;margin-bottom:4px}
+</style>
 </head>
 <body>
 <header class="hb-top"><div>
@@ -207,8 +209,8 @@ article nav{display:none}
 <tr><td>通信线程/栈</td><td>实际收发、解码、快照与发送证据</td><td>不应隐藏持续通信故障</td></tr>
 </tbody>
 </table></div>
-<h3>工程速查 · 接口导出与控制器链</h3><p>接口命名 <code>{component}/{interface}</code>。joint 对应关节，sensor 主要提供状态，gpio 表达非关节控制量。标准 effort 为关节力矩 Nm 或移动关节力 N，电流需在硬件层换算。</p><p>旧式 <code>export_*_interfaces()</code> + double* 与 Jazzy 新式框架创建接口的所有权不同，按目标版本示例实现，不混用。GPIO 控制器参数格式由具体实现决定。</p><p>非链式按加载顺序更新，链式按接口依赖由上游先更新。限幅层可导出 reference interfaces 供上游 claim，但链式结构本身不代表功能安全认证。</p><p>STRICT 不是事务回滚保证，SwitchController 没有 atomic 参数。切换后同时检查返回结果、实际状态和接口 claim，设计部分切换失败时的动作。项目里的 SafetyController、realtime_controller_manager 与 phase timestamp 方案不等同上游标准组件。</p><p>依据：硬件接口开发 [3]、控制链 [4]、SwitchController 固定源码 [5]。</p>
-<h3>补充判据 · ros2_control的核心结构</h3><h4>5. 位置命令与力矩命令</h4><ul>
+<h3 id="heading-be967e4794">工程速查 · 接口导出与控制器链</h3><p>接口命名 <code>{component}/{interface}</code>。joint 对应关节，sensor 主要提供状态，gpio 表达非关节控制量。标准 effort 为关节力矩 Nm 或移动关节力 N，电流需在硬件层换算。</p><p>旧式 <code>export_*_interfaces()</code> + double* 与 Jazzy 新式框架创建接口的所有权不同，按目标版本示例实现，不混用。GPIO 控制器参数格式由具体实现决定。</p><p>非链式按加载顺序更新，链式按接口依赖由上游先更新。限幅层可导出 reference interfaces 供上游 claim，但链式结构本身不代表功能安全认证。</p><p>STRICT 不是事务回滚保证，SwitchController 没有 atomic 参数。切换后同时检查返回结果、实际状态和接口 claim，设计部分切换失败时的动作。项目里的 SafetyController、realtime_controller_manager 与 phase timestamp 方案不等同上游标准组件。</p><p>依据：硬件接口开发 [3]、控制链 [4]、SwitchController 固定源码 [5]。</p>
+<h3 id="heading-c2075e2c1b">补充判据 · ros2_control的核心结构</h3><h4>5. 位置命令与力矩命令</h4><ul>
 <li>下发位置时，驱动器通常承担位置跟踪，ROS 侧可能负责轨迹生成。</li>
 <li>ROS 根据位置、速度误差计算力矩时，位置外环主要在 ROS 侧。</li>
 <li>驱动器通常通过电流控制实现力矩输出，不一定直接闭环控制真实关节输出力矩。</li>
@@ -253,7 +255,7 @@ on_error SUCCESS → UNCONFIGURED；on_error FAILURE/ERROR → FINALIZED</code><
 </tbody>
 </table></div>
 <p><strong>两类返回值：</strong>生命周期回调使用 <code>CallbackReturn::{SUCCESS,FAILURE,ERROR}</code>；周期 <code>read/write</code> 使用 <code>hardware_interface::return_type::{OK,ERROR}</code>。转换失败不会自动无限重试，恢复由上层明确触发。</p>
-<h3>Controller lifecycle 与接口 claim</h3>
+<h3 id="heading-67788a760d">Controller lifecycle 与接口 claim</h3>
 <pre><code>UNCONFIGURED ──configure──→ INACTIVE ──activate/switch──→ ACTIVE
      ↑                         ↑                            │
      └──── cleanup ────────────┘──────── deactivate ───────┘
@@ -271,7 +273,7 @@ shutdown → FINALIZED；unload 由 Controller Manager 移除实例</code></pre>
 <p>hardware ACTIVE 与 controller ACTIVE 是两项独立条件：硬件可运动不代表某 controller 正在运行；controller 想激活也必须先成功取得所需接口。</p>
 <div class="grid">
 <section>
-<h3>Activate 最小门槛</h3>
+<h3 id="heading-268e38c9d0">Activate 最小门槛</h3>
 <ul class="compact">
 <li>总线允许安全输出；通信健康。</li>
 <li>六轴完整新鲜快照、初始速度/状态可接受。</li>
@@ -281,7 +283,7 @@ shutdown → FINALIZED；unload 由 Controller Manager 移除实例</code></pre>
 </ul>
 </section>
 <section>
-<h3>Error / FINALIZED</h3>
+<h3 id="heading-fbe2d2e230">Error / FINALIZED</h3>
 <ul class="compact">
 <li>安全反应不能等待软件回滚；STO 等由独立系统保障。</li>
 <li>部分停止未确认：如项目约定，回调返回 ERROR。</li>
@@ -291,7 +293,7 @@ shutdown → FINALIZED；unload 由 Controller Manager 移除实例</code></pre>
 </ul>
 </section>
 </div>
-<h3>工程速查 · 生命周期与启动命令</h3><div class="scroll"><table>
+<h3 id="heading-b4f3aef665">工程速查 · 生命周期与启动命令</h3><div class="scroll"><table>
 <thead>
 <tr>
 <th>回调/阶段</th>
@@ -376,7 +378,7 @@ read()：
 </tbody>
 </table></div>
 <p>阈值按实际生产周期、允许丢帧、抖动和安全反应时间配置，不由 controller update_rate 自动推导。使用 <code>steady_clock</code> 做 duration/age。</p>
-<h3>工程速查 · 常见问题先查</h3><div class="scroll"><table>
+<h3 id="heading-3d26b1df78">工程速查 · 常见问题先查</h3><div class="scroll"><table>
 <thead>
 <tr>
 <th>现象</th>
@@ -419,7 +421,7 @@ read()：
 </tbody>
 </table></div>
 <p>实时性要求最坏情况有上界，不是平均很快。观测：execution time、period/jitter、deadline miss、连续超期、通信 age。</p>
-<h3>工程速查 · 实时数据路径</h3><p>默认同步路径是 read → active controllers update → write。异步组件需另核线程与同步。循环中避免分配、阻塞锁、日志和无界 I/O，整个链路共同满足周期预算。</p><ul>
+<h3 id="heading-65ee0b022d">工程速查 · 实时数据路径</h3><p>默认同步路径是 read → active controllers update → write。异步组件需另核线程与同步。循环中避免分配、阻塞锁、日志和无界 I/O，整个链路共同满足周期预算。</p><ul>
 <li>Non-RT → RT 最新快照：<code>RealtimeBuffer::writeFromNonRT()</code> / <code>readFromRT()</code>；RT 侧 try-lock 失败沿用旧快照，不是完全无锁。检查时间戳，类型赋值必须有界，不能长时间持有读指针。</li>
 <li>RT → Non-RT 诊断：固定大小数据的 RealtimePublisher 或经验证的有界队列，队满/锁竞争有明确策略；没有 <code>writeFromRT()</code> API。</li>
 <li>原子标量需核对目标类型的平台 lock-free 能力；多个原子不会自动组成一致快照。</li>
@@ -437,7 +439,7 @@ read()：
 <pre><code>通信 100 Hz，控制 500 Hz：每个新状态通常被控制器使用约 5 次
 控制 100 Hz，通信 500 Hz：控制周期通常只取当前最新状态；中间状态不必逐个消费
 命令是否每个通信周期改变，取决于 controller/插值/驱动模式</code></pre>
-<h3>补充判据 · 控制频率、广播器与实时性</h3><h4>2. <code>joint_state_broadcaster</code></h4><p>它在自己的 <code>update()</code> 阶段读取状态、准备发布交接；实际 ROS 发布可由实时发布工具的非实时线程完成。</p><ul>
+<h3 id="heading-a236813efc">补充判据 · 控制频率、广播器与实时性</h3><h4>2. <code>joint_state_broadcaster</code></h4><p>它在自己的 <code>update()</code> 阶段读取状态、准备发布交接；实际 ROS 发布可由实时发布工具的非实时线程完成。</p><ul>
 <li>它也消耗控制循环时间。</li>
 <li>运动控制器不会因“更重要”而自动获得执行优先级。</li>
 <li>发布少一次，不等于控制少执行一次。</li>
@@ -464,7 +466,7 @@ read()：
 <li>on_activate SUCCESS 到底承诺了什么？</li>
 </ul></details>
 <p>主读：ros2_control Jazzy Getting Started [10] · Controller Manager [11] · Hardware Components [12]。</p>
-<h3>工程速查 · 状态与接口占用</h3><p>基线为 Jazzy 文档与 ros2_control 固定提交 <code>b558c3ab693fbf9aa472392cafc0c0f14f9fc549</code>。使用时须核对安装版本，使用时核对包版本与 <code>--help</code>；文档核对不等于已通过编译或真机验证。</p><pre><code class="language-bash">ros2 control list_controllers
+<h3 id="heading-a7abffb93c">工程速查 · 状态与接口占用</h3><p>基线为 Jazzy 文档与 ros2_control 固定提交 <code>b558c3ab693fbf9aa472392cafc0c0f14f9fc549</code>。使用时须核对安装版本，使用时核对包版本与 <code>--help</code>；文档核对不等于已通过编译或真机验证。</p><pre><code class="language-bash">ros2 control list_controllers
 ros2 control list_hardware_components
 ros2 control list_hardware_interfaces
 ros2 run controller_manager spawner &lt;controller_name&gt; --inactive
@@ -484,6 +486,16 @@ ros2 control set_hardware_component_state &lt;hardware_name&gt; active
 (()=>{
   const links=[...document.querySelectorAll('aside a[href^="#"]')];
   if(!links.length)return;
+  const aside = links[0].closest('aside');
+  const directory = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '本页目录';
+  directory.append(summary, ...links);
+  aside.replaceChildren(directory);
+  const compact = matchMedia('(max-width: 860px)');
+  const resizeDirectory = () => { directory.open = !compact.matches; };
+  resizeDirectory();
+  compact.addEventListener('change', resizeDirectory);
   const targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
   const setActive=id=>{
     links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));

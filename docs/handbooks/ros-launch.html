@@ -162,7 +162,9 @@ article nav{display:none}
   h2,h3{break-after:avoid}
   a{color:inherit}
   .card{break-inside:avoid;min-height:0}
-}</style>
+}
+aside summary{cursor:pointer;font-weight:600;margin-bottom:4px}
+</style>
 </head>
 <body>
 <header class="hb-top"><div>
@@ -468,6 +470,16 @@ Node(
 (()=>{
   const links=[...document.querySelectorAll('aside a[href^="#"]')];
   if(!links.length)return;
+  const aside = links[0].closest('aside');
+  const directory = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '本页目录';
+  directory.append(summary, ...links);
+  aside.replaceChildren(directory);
+  const compact = matchMedia('(max-width: 860px)');
+  const resizeDirectory = () => { directory.open = !compact.matches; };
+  resizeDirectory();
+  compact.addEventListener('change', resizeDirectory);
   const targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
   const setActive=id=>{
     links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));

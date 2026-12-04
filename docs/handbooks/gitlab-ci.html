@@ -162,7 +162,9 @@ article nav{display:none}
   h2,h3{break-after:avoid}
   a{color:inherit}
   .card{break-inside:avoid;min-height:0}
-}</style>
+}
+aside summary{cursor:pointer;font-weight:600;margin-bottom:4px}
+</style>
 </head>
 <body>
 <header class="hb-top"><div>
@@ -291,7 +293,8 @@ file PATH_TO_BINARY
 </tr>
 </tbody>
 </table></div>
-<p>在 Runner 上测试通过，只证明该次测试所在的执行环境。验收目标平台时，还需记录选择的镜像平台、目标程序架构及目标端运行结果。</p><h2 id="references">参考资料</h2><ol><li><a href="https://docs.gitlab.com/ci/yaml/">GitLab · CI/CD YAML syntax</a>　job 依赖、产物传递与 tags 配置</li><li><a href="https://docs.gitlab.com/ci/runners/">GitLab · Runners</a>　执行器、Runner 类型与调度条件</li></ol></article>
+<p>在 Runner 上测试通过，只证明该次测试所在的执行环境。验收目标平台时，还需记录选择的镜像平台、目标程序架构及目标端运行结果。</p><p>容器交付后，镜像更新与容器重建的区别见<a href="docker.html#section-30">部署更新方式</a>。</p>
+<h2 id="references">参考资料</h2><ol><li><a href="https://docs.gitlab.com/ci/yaml/">GitLab · CI/CD YAML syntax</a>　job 依赖、产物传递与 tags 配置</li><li><a href="https://docs.gitlab.com/ci/runners/">GitLab · Runners</a>　执行器、Runner 类型与调度条件</li></ol></article>
   </div>
 </main>
 
@@ -303,6 +306,16 @@ file PATH_TO_BINARY
 (()=>{
   const links=[...document.querySelectorAll('aside a[href^="#"]')];
   if(!links.length)return;
+  const aside = links[0].closest('aside');
+  const directory = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '本页目录';
+  directory.append(summary, ...links);
+  aside.replaceChildren(directory);
+  const compact = matchMedia('(max-width: 860px)');
+  const resizeDirectory = () => { directory.open = !compact.matches; };
+  resizeDirectory();
+  compact.addEventListener('change', resizeDirectory);
   const targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
   const setActive=id=>{
     links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));

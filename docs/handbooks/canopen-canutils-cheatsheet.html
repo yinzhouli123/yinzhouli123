@@ -162,7 +162,9 @@ article nav{display:none}
   h2,h3{break-after:avoid}
   a{color:inherit}
   .card{break-inside:avoid;min-height:0}
-}</style>
+}
+aside summary{cursor:pointer;font-weight:600;margin-bottom:4px}
+</style>
 </head>
 <body>
 <header class="hb-top"><div>
@@ -201,7 +203,7 @@ article nav{display:none}
 → 通信层组装完整新鲜快照 → hw.read()</code></pre>
 <div class="grid">
 <section>
-<h3>四层不要混</h3>
+<h3 id="heading-c9802ce0f8">四层不要混</h3>
 <div class="scroll"><table><tbody>
 <tr><th>CAN</th><td>帧、仲裁、ACK、错误状态、bus-off</td></tr>
 <tr><th>CANopen</th><td>Node-ID、NMT、PDO、SDO、heartbeat、EMCY</td></tr>
@@ -210,7 +212,7 @@ article nav{display:none}
 </tbody></table></div>
 </section>
 <section>
-<h3>健康运行应看到</h3>
+<h3 id="heading-487caec7aa">健康运行应看到</h3>
 <ul class="compact">
 <li>接口 UP 且通常为 ERROR-ACTIVE；错误计数稳定。</li>
 <li>预期节点 heartbeat 按期到达，NMT Operational。</li>
@@ -298,7 +300,7 @@ Reset communication 82 → 重置通信部分并重新初始化
 </details>
 <div class="grid">
 <section>
-<h3>工程速查 · 通信对象与常用 COB-ID</h3><p>CANopen CiA 301 管通信与对象字典；CiA 402 管驱动器状态与运行模式。NMT Operational 不等于电机 Operation Enabled。</p><p>以下是经典 CANopen 预定义连接集，n 为 Node-ID；设备可能重配 PDO/SDO 的 COB-ID，实际查 EDS 与对象字典。</p><div class="scroll"><table>
+<h3 id="heading-b7859d8b0d">工程速查 · 通信对象与常用 COB-ID</h3><p>CANopen CiA 301 管通信与对象字典；CiA 402 管驱动器状态与运行模式。NMT Operational 不等于电机 Operation Enabled。</p><p>以下是经典 CANopen 预定义连接集，n 为 Node-ID；设备可能重配 PDO/SDO 的 COB-ID，实际查 EDS 与对象字典。</p><div class="scroll"><table>
 <thead>
 <tr>
 <th>功能</th>
@@ -415,7 +417,7 @@ Quick stop 请求/条件可进入 Quick stop active；路径以设备与选项�
 </tbody>
 </table></div>
 <p>用适用于该状态的掩码解析 Statusword；每次转换都应等待正确轴返回新鲜状态字。仅发送 Controlword 不足以确认状态已转换。</p>
-<h3>工程速查 · CiA 402 状态确认</h3><p>0x6040 为 Controlword，0x6041 为 Statusword，均为 16 位。下面是常用握手序列，不是全设备统一的停机/复位策略。</p><div class="scroll"><table>
+<h3 id="heading-69d4ccd7b9">工程速查 · CiA 402 状态确认</h3><p>0x6040 为 Controlword，0x6041 为 Statusword，均为 16 位。下面是常用握手序列，不是全设备统一的停机/复位策略。</p><div class="scroll"><table>
 <thead>
 <tr>
 <th>步骤</th>
@@ -484,7 +486,7 @@ Quick stop 请求/条件可进入 Quick stop active；路径以设备与选项�
 <li>ERROR-ACTIVE、bus-off、EMCY 分别属于哪一层？</li>
 </ul></details>
 <p>主读：CiA CANopen [1] · CiA NMT [3] · CiA error control [4] · CiA SDO [5] · CiA 402 [6] · Linux SocketCAN [2] · can-utils [7]。</p>
-<h3>工程速查 · 模式与常见对象</h3><div class="scroll"><table>
+<h3 id="heading-d769380df5">工程速查 · 模式与常见对象</h3><div class="scroll"><table>
 <thead>
 <tr>
 <th>模式值</th>
@@ -527,6 +529,16 @@ Quick stop 请求/条件可进入 Quick stop active；路径以设备与选项�
 (()=>{
   const links=[...document.querySelectorAll('aside a[href^="#"]')];
   if(!links.length)return;
+  const aside = links[0].closest('aside');
+  const directory = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '本页目录';
+  directory.append(summary, ...links);
+  aside.replaceChildren(directory);
+  const compact = matchMedia('(max-width: 860px)');
+  const resizeDirectory = () => { directory.open = !compact.matches; };
+  resizeDirectory();
+  compact.addEventListener('change', resizeDirectory);
   const targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
   const setActive=id=>{
     links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));

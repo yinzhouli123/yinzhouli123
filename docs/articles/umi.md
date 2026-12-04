@@ -22,7 +22,7 @@ UMI 从手持夹具轨迹构造末端动作标签。图像帧索引决定取哪�
 
 解码同一批动作时，对每个相对目标左乘同一个 Tₐ。沿单轴看，若末帧位置为 10 cm，三个目标偏移为 +1、+2、+3 cm，解码后分别是 11、12、13 cm。重新取得观测并生成下一批动作时，才使用新窗口的末帧作为锚点。
 
-![同一锚点下三个相对目标的解码](figures/chunk-anchor.svg)
+![锚点为 10 cm。三个偏移分别从该点量起，目标位置为 11、12、13 cm。](figures/chunk-anchor.svg)
 
 单臂的每个动作有 10 个分量：3 个相对平移分量、6 个旋转表示分量，以及 1 个夹爪开口宽度。6D 表示描述三维朝向；开口宽度直接取自该步的示范动作，保留其绝对值。
 
@@ -32,13 +32,13 @@ UMI 从手持夹具轨迹构造末端动作标签。图像帧索引决定取哪�
 
 ```python
 history = [9, 10]
-targets = [10, 12, 13]
+targets = [11, 12, 13]
 widths = [4, 3, 2]
 anchor = history[-1]
 relative_history = [x - anchor for x in history]
 actions = [(x - anchor, w) for x, w in zip(targets, widths)]
 assert relative_history == [-1, 0]
-assert actions == [(0, 4), (2, 3), (3, 2)]
+assert actions == [(1, 4), (2, 3), (3, 2)]
 assert [anchor + dx for dx, _ in actions] == targets
 ```
 

@@ -68,6 +68,8 @@ Motor 和 Timer 都落在 Camera 的执行区间内，说明它们分别与 Came
 
 排查时每次只改一个条件。固定线程数、任务负载和输入，先比较同组与分组时的执行区间；再保持分组不变，比较单线程与多线程。如果回调已经进入却迟迟不能完成，应在等锁或同步等待前后再加时间戳，把**等 Executor 调度**与**回调内部等待**分开测量。
 
+相关案例：[Service 完成处理所需的线程与回调组权限](../handbooks/executor.md#future-check)。
+
 ## 参考资料
 
 - [ROS 2 Jazzy · Executors](https://github.com/ros2/ros2_documentation/blob/jazzy/source/Concepts/Intermediate/About-Executors.rst)　就绪工作、执行线程与调度语义。

@@ -162,7 +162,11 @@ article nav{display:none}
   h2,h3{break-after:avoid}
   a{color:inherit}
   .card{break-inside:avoid;min-height:0}
-}</style>
+}
+article h3{overflow-wrap:anywhere}
+
+aside summary{cursor:pointer;font-weight:600;margin-bottom:4px}
+</style>
 </head>
 <body>
 <header class="hb-top"><div>
@@ -201,7 +205,7 @@ ros2 pkg prefix &lt;pkg&gt;
 <p>三者本质上是同一个 rclcpp::Node 子类，区别只是谁负责 new 它，它在哪个进程里跑。
 - 用独立Node的场景： 一个独立运行的模块， 模块之间网络通信（比如分布式部署）
 - 用ComposableNode的场景： 需要低延迟的进程内通信，多个相关组件共命运（一起启动、一起销毁），减少运维复杂度</p>
-<h3>1. 构造函数用throw</h3>
+<h3 id="heading-4a030425cd">1. 构造函数用throw</h3>
 <p>ComposableNode 的构造函数里 return 不会阻止组件被标记为"已加载"，结果是一个半初始化（僵尸）节点在容器里运行。throw 让容器知道加载失败、可以重试或报错。</p>
 <h2 id="section-3">时间与超时</h2>
 <p>以 Jazzy 的 rclcpp 声明为例：</p>
@@ -214,19 +218,19 @@ ros2 pkg prefix &lt;pkg&gt;
 </ul>
 <p>依据：Jazzy Time 固定源码 [2]、Clock 声明 [3]。</p>
 <h2 id="section-4">录包与回放</h2>
-<h3>话题录制</h3>
+<h3 id="heading-67e1aff948">话题录制</h3>
 <pre><code>ros2 bag record -a # 录制所有话题
 ros2 bag record -o my_bag /topic1 /topic2 # 录制指定话题到指定文件
 ros2 bag record -e "^/can.*" # 正则匹配
 </code></pre>
-<h3>话题回放</h3>
+<h3 id="heading-22c38e6875">话题回放</h3>
 <pre><code>ros2 bag play my_bag/
 ros2 bag play my_bag/ --loop
 ros2 bag play my_bag/ --rate 0.5
 ros2 bag play my_bag/ --topics /can0/receive # 只回放某个topic
 ros2 bag play my_bag/ --remap /can0/receive:=/can1/receive # 重映射
 </code></pre>
-<h3>话题查看</h3>
+<h3 id="heading-9a4f4dd25b">话题查看</h3>
 <pre><code>ros2 bag info my_bag/
 </code></pre>
 <p><code>ros2 bag record -e</code> 使用正则，不是 shell glob；如匹配 /can 开头的话题，使用 <code>-e '^/can.*'</code>。回放控制话题前确认测试对象与输出路径。</p>
@@ -237,7 +241,7 @@ ros2 bag play my_bag/ --remap /can0/receive:=/can1/receive # 重映射
 </blockquote>
 <hr/>
 <h2 id="section-6">C++ 侧</h2>
-<h3>1. ament_index_cpp::get_package_share_directory()</h3>
+<h3 id="heading-837353a9eb">1. ament_index_cpp::get_package_share_directory()</h3>
 <p>找 <code>share/</code> 下的配置文件、yaml、launch 等。</p>
 <pre><code class="language-cpp">#include &lt;ament_index_cpp/get_package_share_directory.hpp&gt;
 
@@ -248,7 +252,7 @@ auto path = ament_index_cpp::get_package_share_directory("example_driver")
 <p><strong>前提</strong>：CMakeLists.txt 里 install 到 <code>share/</code>：</p>
 <pre><code class="language-cmake">install(DIRECTORY config DESTINATION share/${PROJECT_NAME})
 </code></pre>
-<h3>2. ament_index_cpp::get_package_prefix()</h3>
+<h3 id="heading-47999d7124">2. ament_index_cpp::get_package_prefix()</h3>
 <p>找包的完整 install 根目录（<code>install/&lt;pkg&gt;/</code> 或 <code>/opt/ros/example/&lt;pkg&gt;/</code>）：</p>
 <pre><code class="language-cpp">#include &lt;ament_index_cpp/get_package_prefix.hpp&gt;
 
@@ -257,7 +261,7 @@ auto prefix = ament_index_cpp::get_package_prefix("example_driver");
 // 然后拼接: prefix + "/lib/example_driver/some_tool"
 </code></pre>
 <p>常用于找可执行文件、lib 目录下的脚本。</p>
-<h3>3. declare_parameter 默认值</h3>
+<h3 id="heading-ea0bbf2357">3. declare_parameter 默认值</h3>
 <p>不在代码里写死相对路径，用 parameter 让 launch 文件传入：</p>
 <pre><code class="language-cpp">node_-&gt;declare_parameter(
     "config_path",
@@ -267,7 +271,7 @@ auto prefix = ament_index_cpp::get_package_prefix("example_driver");
 <p>让 launch 侧可以覆盖，但仍有一个可用的绝对路径默认值。</p>
 <hr/>
 <h2 id="section-7">Python 侧（launch 文件）</h2>
-<h3>4. ament_index_python</h3>
+<h3 id="heading-ddabdb8ff1">4. ament_index_python</h3>
 <pre><code class="language-python">import os
 from ament_index_python.packages import get_package_share_directory, get_package_prefix
 
@@ -276,7 +280,7 @@ pkg_share = get_package_share_directory("example_app")
 
 base = os.path.join(pkg_share, "ros_control_config", "master_general_config.yaml")
 </code></pre>
-<h3>5. launch 的 FindPackageShare 替代</h3>
+<h3 id="heading-9f7aa17723">5. launch 的 FindPackageShare 替代</h3>
 <pre><code class="language-python">from launch.substitutions import PathJoinSubstitution
 from launch_ros.substitutions import FindPackageShare
 
@@ -363,6 +367,16 @@ DDS 序列化开销：内存拷贝、类型反射、协议膨胀</p>
 (()=>{
   const links=[...document.querySelectorAll('aside a[href^="#"]')];
   if(!links.length)return;
+  const aside = links[0].closest('aside');
+  const directory = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '本页目录';
+  directory.append(summary, ...links);
+  aside.replaceChildren(directory);
+  const compact = matchMedia('(max-width: 860px)');
+  const resizeDirectory = () => { directory.open = !compact.matches; };
+  resizeDirectory();
+  compact.addEventListener('change', resizeDirectory);
   const targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
   const setActive=id=>{
     links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));

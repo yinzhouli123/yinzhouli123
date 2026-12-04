@@ -162,7 +162,9 @@ article nav{display:none}
   h2,h3{break-after:avoid}
   a{color:inherit}
   .card{break-inside:avoid;min-height:0}
-}</style>
+}
+aside summary{cursor:pointer;font-weight:600;margin-bottom:4px}
+</style>
 </head>
 <body>
 <header class="hb-top"><div>
@@ -220,7 +222,7 @@ hardware_interface::write()：CommandSnapshot → 非阻塞 handoff
 <tr><td>ros2_control controller</td><td>UNCONFIGURED / INACTIVE / ACTIVE / FINALIZED</td><td>configure/switch/deactivate/cleanup</td><td>controller 状态 + claimed interfaces</td></tr>
 </tbody>
 </table></div>
-<h3>同一时刻的正常状态向量</h3>
+<h3 id="heading-0e625115bc">同一时刻的正常状态向量</h3>
 <div class="scroll"><table>
 <thead><tr><th>阶段</th><th>CANopen</th><th>EtherCAT</th><th>CiA 402</th><th>Hardware</th><th>Controller</th></tr></thead>
 <tbody>
@@ -232,7 +234,7 @@ hardware_interface::write()：CommandSnapshot → 非阻塞 handoff
 </tbody>
 </table></div>
 <p>这不是要求同一设备同时跑 CANopen 和 EtherCAT，而是横向比较两种项目。正常停机时通常先保留通信，完成 Controlword/Statusword 交互和停止确认，再降低网络状态；过早切断 PDO/Outputs 会失去软件停止与确认通道。</p>
-<h3>最短状态机轮廓</h3>
+<h3 id="heading-e694aa54b7">最短状态机轮廓</h3>
 <pre><code>CANopen NMT:  Init → Pre-op；之后由 80/01/02 选择 Pre-op/Operational/Stopped
 EtherCAT ESM: INIT ⇄ PRE-OP ⇄ SAFE-OP ⇄ OP
 CiA 402:      Disabled → Ready → Switched on → Operation enabled
@@ -319,7 +321,7 @@ Controller:   UNCONFIGURED ⇄ INACTIVE ⇄ ACTIVE</code></pre>
 
   <!-- Footnote -->
   <text x="28" y="226" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="12" fill="#56677a">同相位示意下，控制侧每两拍读取一次最新合格快照；中间未消费的帧被自然覆盖。</text>
-</svg></figure>
+</svg><figcaption>同相位算例：通信每 1 ms 更新快照，控制每 2 ms 读取一次。</figcaption></figure>
 <pre><code>示例：EtherCAT/CANopen 通信 1000 Hz，controller_manager 500 Hz
 
 通信每 1 ms：收反馈 → 完整快照 seq 1000,1001,...；取最新 command → 发 Output/RPDO
@@ -344,7 +346,7 @@ Controller:   UNCONFIGURED ⇄ INACTIVE ⇄ ACTIVE</code></pre>
 <h2 id="stop">健康停机与错误停机</h2>
 <div class="grid">
 <section>
-<h3>正常停机</h3>
+<h3 id="heading-c9f896fd02">正常停机</h3>
 <pre><code>停止/保持 reference
 → controller 产生安全命令
 → 确认实际运动满足停止条件
@@ -358,7 +360,7 @@ Controller:   UNCONFIGURED ⇄ INACTIVE ⇄ ACTIVE</code></pre>
 → 全部成功后返回 SUCCESS → INACTIVE</code></pre>
 </section>
 <section>
-<h3>故障停机</h3>
+<h3 id="heading-12bce7e981">故障停机</h3>
 <pre><code>read()/write() ERROR 或 drive fault
 → controller_manager 按约定停止相关 controllers
 → 独立安全反应立即执行（必要时 STO）
@@ -443,6 +445,16 @@ FINALIZED ≠ 零速 ≠ 抱闸 ≠ 电源隔离</code></pre>
 (()=>{
   const links=[...document.querySelectorAll('aside a[href^="#"]')];
   if(!links.length)return;
+  const aside = links[0].closest('aside');
+  const directory = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '本页目录';
+  directory.append(summary, ...links);
+  aside.replaceChildren(directory);
+  const compact = matchMedia('(max-width: 860px)');
+  const resizeDirectory = () => { directory.open = !compact.matches; };
+  resizeDirectory();
+  compact.addEventListener('change', resizeDirectory);
   const targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
   const setActive=id=>{
     links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));

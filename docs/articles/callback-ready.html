@@ -278,6 +278,7 @@ timer_ = create_wall_timer(std::chrono::milliseconds(10), on_tick, timer_group_)
 </table></div>
 <p>Motor 和 Timer 都落在 Camera 的执行区间内，说明它们分别与 Camera 有过重叠；Motor 与 Timer 的两个区间没有重叠。由此可以确认<strong>这一轮发生了什么</strong>。仅凭这一轮，还不能确定 Motor 和 Timer 是否同组：即使分属不同组，也可能先后由 T2 执行。执行区间重叠也不足以证明两个线程始终在不同 CPU 核上并行运行。</p>
 <p>排查时每次只改一个条件。固定线程数、任务负载和输入，先比较同组与分组时的执行区间；再保持分组不变，比较单线程与多线程。如果回调已经进入却迟迟不能完成，应在等锁或同步等待前后再加时间戳，把<strong>等 Executor 调度</strong>与<strong>回调内部等待</strong>分开测量。</p>
+<p>相关案例：<a href="../handbooks/executor.html#future-check">Service 完成处理所需的线程与回调组权限</a>。</p>
 <h2 id="p3">参考资料</h2>
 <ul>
 <li><a href="https://github.com/ros2/ros2_documentation/blob/jazzy/source/Concepts/Intermediate/About-Executors.rst">ROS 2 Jazzy · Executors</a>　就绪工作、执行线程与调度语义。</li>
@@ -294,6 +295,16 @@ timer_ = create_wall_timer(std::chrono::milliseconds(10), on_tick, timer_group_)
 (()=>{
   const links=[...document.querySelectorAll('aside a[href^="#"]')];
   if(!links.length)return;
+  const aside = links[0].closest('aside');
+  const directory = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '本页目录';
+  directory.append(summary, ...links);
+  aside.replaceChildren(directory);
+  const compact = matchMedia('(max-width: 860px)');
+  const resizeDirectory = () => { directory.open = !compact.matches; };
+  resizeDirectory();
+  compact.addEventListener('change', resizeDirectory);
   const targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
   const setActive=id=>{
     links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));

@@ -162,7 +162,9 @@ article nav{display:none}
   h2,h3{break-after:avoid}
   a{color:inherit}
   .card{break-inside:avoid;min-height:0}
-}</style>
+}
+aside summary{cursor:pointer;font-weight:600;margin-bottom:4px}
+</style>
 </head>
 <body>
 <header class="hb-top"><div>
@@ -855,7 +857,7 @@ executor.spin();
 <li>实时控制循环：不能仅靠 <code>spin_some()</code> 保证实时性。</li>
 </ul>
 <hr/>
-<h3>补充判据 · ROS 2 的基本执行模型</h3><h4>1. 进程、节点、线程、回调、Executor</h4><div class="scroll"><table>
+<h3 id="heading-42742ecab7">补充判据 · ROS 2 的基本执行模型</h3><h4>1. 进程、节点、线程、回调、Executor</h4><div class="scroll"><table>
 <thead>
 <tr>
 <th>概念</th>
@@ -1012,7 +1014,7 @@ Thread 103：空闲
 <p>线程 ID 不等于 Callback Group ID。</p>
 <p>判断实际并发，应该观察 Callback 的开始、结束时间区间是否重叠。</p>
 <hr/>
-<h3>补充判据 · 线程、CPU、并发与异步</h3><h4>1. 线程与 CPU 核心</h4><ul>
+<h3 id="heading-4588aacfb8">补充判据 · 线程、CPU、并发与异步</h3><h4>1. 线程与 CPU 核心</h4><ul>
 <li>操作系统安排线程使用逻辑核心。</li>
 <li>多个线程可以轮流使用同一个逻辑核心。</li>
 <li>同一个线程可以被调度到不同核心，除非特别设置亲和性。</li>
@@ -1127,7 +1129,7 @@ Thread 2：motor_callback(msg2)
 </ul>
 <p>三者不能互相替代。</p>
 <hr/>
-<h3>补充判据 · 共享数据、同步与生命周期</h3><h4>2. <code>shared_ptr</code> 与共享内存不是一回事</h4><div class="scroll"><table>
+<h3 id="heading-c3a2ad4ff1">补充判据 · 共享数据、同步与生命周期</h3><h4>2. <code>shared_ptr</code> 与共享内存不是一回事</h4><div class="scroll"><table>
 <thead>
 <tr>
 <th>概念</th>
@@ -1505,7 +1507,7 @@ write()
 <hr/>
 <h2 id="section-57">14. 后续最值得做的实践</h2>
 <p>不再安排大量新概念，优先完成三个实践：</p>
-<h3>实验 A：Executor 基础</h3>
+<h3 id="heading-f89c134fc7">实验 A：Executor 基础</h3>
 <p>创建一个 Node，包含两个 Subscription 和一个 Timer。</p>
 <p>验证：</p>
 <ul>
@@ -1514,7 +1516,7 @@ write()
 <li>不同 Callback Group。</li>
 <li>START / END / Thread ID。</li>
 </ul>
-<h3>实验 B：Callback Group 死锁</h3>
+<h3 id="heading-79771f8c6d">实验 B：Callback Group 死锁</h3>
 <p>使用两个 Node：</p>
 <ul>
 <li>HandNode：Service Server + Service Client。</li>
@@ -1526,7 +1528,7 @@ write()
 <li>不同 Group 同步等待。</li>
 <li>异步请求。</li>
 </ul>
-<h3>实验 C：真实工程迁移</h3>
+<h3 id="heading-d996d96c00">实验 C：真实工程迁移</h3>
 <p>选择灵巧手项目中的一个节点：</p>
 <ul>
 <li>画出 Node 和实体关系。</li>
@@ -1622,6 +1624,16 @@ Callback 执行
 (()=>{
   const links=[...document.querySelectorAll('aside a[href^="#"]')];
   if(!links.length)return;
+  const aside = links[0].closest('aside');
+  const directory = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '本页目录';
+  directory.append(summary, ...links);
+  aside.replaceChildren(directory);
+  const compact = matchMedia('(max-width: 860px)');
+  const resizeDirectory = () => { directory.open = !compact.matches; };
+  resizeDirectory();
+  compact.addEventListener('change', resizeDirectory);
   const targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
   const setActive=id=>{
     links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));

@@ -162,6 +162,8 @@ file PATH_TO_BINARY
 
 <p>在 Runner 上测试通过，只证明该次测试所在的执行环境。验收目标平台时，还需记录选择的镜像平台、目标程序架构及目标端运行结果。</p>
 
+<p>容器交付后，镜像更新与容器重建的区别见<a href="docker.md#section-30">部署更新方式</a>。</p>
+
 <a name="references"></a>
 
 ## 参考资料

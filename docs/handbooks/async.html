@@ -162,7 +162,9 @@ article nav{display:none}
   h2,h3{break-after:avoid}
   a{color:inherit}
   .card{break-inside:avoid;min-height:0}
-}</style>
+}
+aside summary{cursor:pointer;font-weight:600;margin-bottom:4px}
+</style>
 </head>
 <body>
 <header class="hb-top"><div>
@@ -284,7 +286,7 @@ article nav{display:none}
 
   <!-- Footnote -->
   <text x="28" y="252" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="11.5" fill="#56677a">后台仅投递事件；主线程校验「当前状态 + 事件类型 + 任务编号」后才提交转移。</text>
-</svg></figure>
+</svg><figcaption>旧任务的完成事件须通过当前状态和任务编号两项检查。</figcaption></figure>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -402,7 +404,8 @@ article nav{display:none}
 </tr>
 </tbody>
 </table></div>
-<p><strong>复查题</strong>：late 已通过，是否足以证明删除编号检查后测试会失败？不能。该次顺序下状态守卫也能拒绝旧事件。</p><h2 id="references">参考资料</h2><ol><li><a href="https://docs.python.org/zh-cn/3/library/queue.html">Python 标准库 · queue</a>　线程之间递交事件的接口</li><li><a href="https://docs.python.org/zh-cn/3/library/threading.html">Python 标准库 · threading</a>　线程终结、join 与事件通知</li></ol></article>
+<p><strong>复查题</strong>：late 已通过，是否足以证明删除编号检查后测试会失败？不能。该次顺序下状态守卫也能拒绝旧事件。</p><p>同一组事件在两种到达顺序下的转移记录见<a href="../index.html#timing">迟到的完成事件</a>。</p>
+<h2 id="references">参考资料</h2><ol><li><a href="https://docs.python.org/zh-cn/3/library/queue.html">Python 标准库 · queue</a>　线程之间递交事件的接口</li><li><a href="https://docs.python.org/zh-cn/3/library/threading.html">Python 标准库 · threading</a>　线程终结、join 与事件通知</li></ol></article>
   </div>
 </main>
 
@@ -414,6 +417,16 @@ article nav{display:none}
 (()=>{
   const links=[...document.querySelectorAll('aside a[href^="#"]')];
   if(!links.length)return;
+  const aside = links[0].closest('aside');
+  const directory = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '本页目录';
+  directory.append(summary, ...links);
+  aside.replaceChildren(directory);
+  const compact = matchMedia('(max-width: 860px)');
+  const resizeDirectory = () => { directory.open = !compact.matches; };
+  resizeDirectory();
+  compact.addEventListener('change', resizeDirectory);
   const targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
   const setActive=id=>{
     links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));

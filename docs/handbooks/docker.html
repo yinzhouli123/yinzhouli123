@@ -162,7 +162,11 @@ article nav{display:none}
   h2,h3{break-after:avoid}
   a{color:inherit}
   .card{break-inside:avoid;min-height:0}
-}</style>
+}
+article li{overflow-wrap:anywhere}
+
+aside summary{cursor:pointer;font-weight:600;margin-bottom:4px}
+</style>
 </head>
 <body>
 <header class="hb-top"><div>
@@ -189,6 +193,7 @@ article nav{display:none}
 核心目标：理解 Dockerfile、Compose、镜像构建、容器生命周期、部署更新和故障排查。</p>
 </blockquote>
 <hr/>
+<p>部署排查：<a href="#section-30">更新镜像后仍运行旧版本</a> · <a href="#section-35">设备映射</a> · <a href="#section-32">持久化卷</a> · <a href="gitlab-ci.html#section-5">镜像平台与二进制架构</a>。</p>
 <h2 id="section-1">1. Docker 核心概念</h2>
 <h2 id="section-2">1.1 核心对象</h2>
 <div class="scroll"><table>
@@ -361,7 +366,7 @@ CMD ["bash"]
 <li>CMD：容器启动时默认执行 bash。</li>
 </ul>
 <h2 id="section-7">2.3 RUN、CMD、ENTRYPOINT 的区别</h2>
-<h3>RUN：构建时执行</h3>
+<h3 id="heading-4c242b2002">RUN：构建时执行</h3>
 <pre><code class="language-dockerfile">RUN apt-get update
 RUN apt-get install -y vim
 </code></pre>
@@ -374,7 +379,7 @@ RUN apt-get install -y vim
     v
 生成 Image
 </code></pre>
-<h3>CMD：容器默认启动命令</h3>
+<h3 id="heading-3f54b584a6">CMD：容器默认启动命令</h3>
 <pre><code class="language-dockerfile">CMD ["python3", "main.py"]
 </code></pre>
 <p>执行时机：</p>
@@ -384,7 +389,7 @@ RUN apt-get install -y vim
 执行 CMD
 </code></pre>
 <p>如果通过 <code>docker run image bash</code> 指定了其他命令，默认 CMD 会被覆盖。</p>
-<h3>ENTRYPOINT：容器的主要执行程序</h3>
+<h3 id="heading-7b39d4cf49">ENTRYPOINT：容器的主要执行程序</h3>
 <pre><code class="language-dockerfile">ENTRYPOINT ["ros2", "run", "my_pkg", "my_node"]
 
 CMD ["--ros-args"]
@@ -399,7 +404,7 @@ CMD ["--ros-args"]
 <pre><code class="language-bash">ros2 run my_pkg my_node --help
 </code></pre>
 <p>因为参数替换了默认 CMD。</p>
-<h3>记忆口诀</h3>
+<h3 id="heading-3edf5a5716">记忆口诀</h3>
 <pre><code class="language-text">RUN         构建镜像时做什么
 ENTRYPOINT  容器主要运行什么程序
 CMD         默认使用什么命令或参数
@@ -934,7 +939,7 @@ Running Container
 <p>核心原则：</p>
 <p><strong>更新 Image 不等于更新 Container。</strong></p>
 <h2 id="section-30">5.3 两种常见更新方式</h2>
-<h3>方式 A：本地修改 Dockerfile</h3>
+<h3 id="heading-57f58f5b25">方式 A：本地修改 Dockerfile</h3>
 <pre><code class="language-bash">docker compose build robot
 docker compose up -d robot
 </code></pre>
@@ -942,7 +947,7 @@ docker compose up -d robot
 <pre><code class="language-bash">docker compose up -d --build robot
 </code></pre>
 <p>适用于 Compose 配置包含 build 的场景。</p>
-<h3>方式 B：从镜像仓库拉取新版本</h3>
+<h3 id="heading-f4b5023d1a">方式 B：从镜像仓库拉取新版本</h3>
 <p>先修改 Compose：</p>
 <pre><code class="language-yaml">services:
   robot:
@@ -983,7 +988,7 @@ docker compose up -d --force-recreate
 <hr/>
 <h2 id="section-31">6. Docker Volume、Network 与设备</h2>
 <h2 id="section-32">6.1 Volume 类型</h2>
-<h3>Bind Mount</h3>
+<h3 id="heading-c972c70fee">Bind Mount</h3>
 <pre><code class="language-yaml">volumes:
   - ./src:/workspace/src
 </code></pre>
@@ -997,7 +1002,7 @@ docker compose up -d --force-recreate
 <pre><code class="language-yaml">volumes:
   - ./config:/workspace/config:ro
 </code></pre>
-<h3>Named Volume</h3>
+<h3 id="heading-5a38797977">Named Volume</h3>
 <pre><code class="language-yaml">services:
   database:
     volumes:
@@ -1464,6 +1469,16 @@ Image
 (()=>{
   const links=[...document.querySelectorAll('aside a[href^="#"]')];
   if(!links.length)return;
+  const aside = links[0].closest('aside');
+  const directory = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '本页目录';
+  directory.append(summary, ...links);
+  aside.replaceChildren(directory);
+  const compact = matchMedia('(max-width: 860px)');
+  const resizeDirectory = () => { directory.open = !compact.matches; };
+  resizeDirectory();
+  compact.addEventListener('change', resizeDirectory);
   const targets=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
   const setActive=id=>{
     links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));

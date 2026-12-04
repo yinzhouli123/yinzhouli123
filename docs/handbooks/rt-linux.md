@@ -72,6 +72,12 @@ sudo cyclictest -m -p 80 -a 2 -t 1 -D 10m -h 200 --histfile=hist.txt
 
 <p>定位时按需要使用 ftrace 的调度/irqsoff 跟踪；IRQ entry→exit 只代表处理函数区间，不等于全部关中断时间。跟踪本身会扰动结果。</p>
 
+<p>测量记录格式（空白项由本次测量填写）：</p><pre><code>内核 / CPU / 调度策略与优先级：
+负载 / 温度 / 采集时长：
+计划周期 / 截止时间：
+最大观测唤醒延迟 / 直方图溢出计数：
+应用执行耗时 / 超期次数 / 样本数：</code></pre>
+
 <a name="section-5"></a>
 
 ## 电源与内存拓扑
