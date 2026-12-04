@@ -64,8 +64,6 @@
 
 ## 最小依赖示例
 
-![test_core 通过 needs 依赖 build_core，并下载其 build/ 产物供 ctest 使用。](figures/ci-artifacts.svg)
-
 ```yaml
 stages: [build, test]
 build_core:

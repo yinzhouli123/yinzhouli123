@@ -1,1 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 268" role="img" aria-label="A 与 B 的就绪和调度时序" font-family="system-ui, sans-serif"><title>单线程上的就绪与执行</title><desc>A 与 B 的就绪和调度时序</desc><defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#267969"/></marker></defs><rect x="0" y="0" width="420" height="268" rx="8" fill="#f5f6ef" stroke="none"/><text x="22" y="34" text-anchor="start" font-size="20" font-weight="700" fill="#183845">单线程上的就绪与执行</text><path d="M56 76 V207" fill="none" stroke="#c7d2cd" stroke-width="2"/><text x="56" y="230" text-anchor="middle" font-size="14" font-weight="400" fill="#183845">0 ms</text><path d="M131 76 V207" fill="none" stroke="#c7d2cd" stroke-width="2"/><text x="131" y="230" text-anchor="middle" font-size="14" font-weight="400" fill="#183845">5 ms</text><path d="M356 76 V207" fill="none" stroke="#c7d2cd" stroke-width="2"/><text x="356" y="230" text-anchor="middle" font-size="14" font-weight="400" fill="#183845">20 ms</text><rect x="56" y="82" width="300" height="38" rx="8" fill="#1b6155" stroke="none"/><text x="206" y="107" text-anchor="middle" font-size="16" font-weight="700" fill="white">A 占用唯一执行线程</text><rect x="131" y="156" width="225" height="37" rx="8" fill="#fae9bd" stroke="none"/><text x="243" y="180" text-anchor="middle" font-size="15" font-weight="700" fill="#183845">B 已就绪，等待 ≥ 15 ms</text><text x="131" y="146" text-anchor="middle" font-size="14" font-weight="400" fill="#183845">B 就绪</text><text x="356" y="63" text-anchor="middle" font-size="14" font-weight="400" fill="#183845">A 结束</text><path d="M356 195 v9 h39" fill="none" stroke="#267969" stroke-width="2" marker-end="url(#tip)"/><text x="396" y="251" text-anchor="end" font-size="15" font-weight="400" fill="#183845">20 ms 起，B 才有机会执行</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 278" style="display:block;width:100%;height:auto" role="img" aria-label="单线程 Executor 上，回调 A 在 0 到 20 ms 占用唯一线程；回调 B 在 5 ms 就绪，至少等待 15 ms 才有机会执行。">
+  <title>单线程上的就绪与执行</title>
+  <defs>
+    <pattern id="et-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#f2ece0" stroke-width="0.7"/>
+    </pattern>
+    <pattern id="et-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ef8a5a" stroke-width="2" stroke-opacity="0.35"/>
+    </pattern>
+    <marker id="et-arr-mint" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 Z" fill="#2b7a6c"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="639" height="277" rx="6" fill="#fffcf6" stroke="#dcd3c2"/>
+  <rect x="1" y="1" width="638" height="276" rx="5.5" fill="url(#et-grid)" opacity="0.7"/>
+  <!-- Header -->
+  <text x="28" y="30" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#b4532a">FIG · EXECUTOR / SINGLE-THREADED</text>
+  <text x="612" y="30" text-anchor="end" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10" fill="#8a95a0">READY ≠ RUNNING</text>
+  <text x="28" y="54" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="17" font-weight="700" fill="#172a3d">单线程 Executor 上的就绪与执行</text>
+  <line x1="28" y1="68" x2="612" y2="68" stroke="#e5ddd0" stroke-width="1"/>
+
+  <!-- Vertical time guidelines: 0 ms (x=112), 5 ms (x=212), 20 ms (x=512) -->
+  <line x1="112" y1="86" x2="112" y2="232" stroke="#c9bfab" stroke-width="1.2"/>
+  <line x1="212" y1="86" x2="212" y2="232" stroke="#ef8a5a" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <line x1="512" y1="86" x2="512" y2="232" stroke="#2b7a6c" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+  <!-- Row labels -->
+  <text x="28" y="122" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="12" font-weight="600" fill="#172a3d">CB · A</text>
+  <text x="28" y="178" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="12" font-weight="600" fill="#172a3d">CB · B</text>
+
+  <!-- Track A: 0 -> 20 ms -->
+  <rect x="112" y="100" width="400" height="34" rx="4" fill="#172a3d"/>
+  <text x="312" y="122" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="13" font-weight="600" fill="#f6f1e6">A 占用唯一执行线程（0 → 20 ms）</text>
+
+  <!-- Track B: ready at 5 ms, waiting 5 -> 20 ms, runnable >= 20 ms -->
+  <circle cx="212" cy="173" r="4.5" fill="#b4532a"/>
+  <rect x="212" y="156" width="300" height="34" rx="4" fill="#fbeadf" stroke="#ef8a5a" stroke-width="1.2"/>
+  <rect x="212" y="156" width="300" height="34" rx="4" fill="url(#et-hatch)"/>
+  <text x="362" y="178" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="13" font-weight="600" fill="#b4532a">B 已就绪，阻塞等待 ≥ 15 ms</text>
+
+  <!-- B starts at 20 ms -->
+  <rect x="512" y="156" width="84" height="34" rx="4" fill="#e6f3ef" stroke="#2b7a6c" stroke-width="1.2"/>
+  <line x1="518" y1="173" x2="584" y2="173" stroke="#2b7a6c" stroke-width="1.6" marker-end="url(#et-arr-mint)"/>
+  <text x="554" y="148" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="11.5" font-weight="600" fill="#2b7a6c">可调度</text>
+
+  <!-- Bottom time axis & ticks -->
+  <line x1="100" y1="224" x2="604" y2="224" stroke="#8a95a0" stroke-width="1"/>
+  <text x="112" y="246" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11.5" font-weight="600" fill="#172a3d">0 ms</text>
+  <text x="212" y="246" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11.5" font-weight="600" fill="#b4532a">5 ms (B 就绪)</text>
+  <text x="512" y="246" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11.5" font-weight="600" fill="#2b7a6c">20 ms (A 返回)</text>
+</svg>

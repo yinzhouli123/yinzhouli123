@@ -217,13 +217,110 @@ article nav{display:none}
 <h2 id="section-2">观测时刻与采样频率</h2>
 <p>为决策样本选择观测，要同时满足两个条件：画面描述的是决策前的场景，而且决策发生时画面已经送达。图中相机在 100 ms 拍摄，策略在 110 ms 决策，这帧要到 120 ms 才送达。重放时应选用更早且已送达的观测。</p>
 
-<figure data-image="figures/sample-arrival.svg" style="max-width:34rem;margin:1.4rem auto"><svg aria-label="图像在 100 ms 拍摄，110 ms 做决策时仍不可用，120 ms 送达时已经过去 20 ms。" font-family="system-ui, sans-serif" role="img" style="display:block;width:100%;height:auto" viewbox="0 0 430 188" xmlns="http://www.w3.org/2000/svg"><title>一次拍摄，三个时刻</title><defs><marker id="sample-arrival-tip" markerheight="5" markerwidth="5" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#37796b"></path></marker></defs><rect fill="#f5f6ef" height="188" rx="7" width="430" x="0" y="0"></rect><text fill="#173c40" font-size="20" font-weight="650" text-anchor="start" x="18" y="34">一次拍摄，三个时刻</text><path d="M40 111H397" fill="none" marker-end="url(#sample-arrival-tip)" stroke="#37796b" stroke-width="2"></path><circle cx="53" cy="111" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="17" font-weight="650" text-anchor="middle" x="53" y="81">拍摄</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="53" y="141">100 ms</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="middle" x="53" y="168">采样时刻</text><circle cx="206" cy="111" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="17" font-weight="650" text-anchor="middle" x="206" y="81">决策</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="206" y="141">110 ms</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="middle" x="206" y="168">图像尚未送达</text><circle cx="361" cy="111" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="17" font-weight="650" text-anchor="middle" x="361" y="81">送达</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="361" y="141">120 ms</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="middle" x="361" y="168">观测年龄 20 ms</text></svg></figure>
+<figure data-image="figures/sample-arrival.svg" style="max-width:44rem;margin:1.4rem auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 236" style="display:block;width:100%;height:auto" role="img" aria-label="100 ms 拍摄，110 ms 决策时图像尚未送达，120 ms 到达时观测年龄已为 20 ms。">
+  <title>一次拍摄与三个时刻</title>
+  <defs>
+    <pattern id="sa-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#f2ece0" stroke-width="0.7"/>
+    </pattern>
+    <marker id="sa-arr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 Z" fill="#172a3d"/>
+    </marker>
+    <marker id="sa-arr-o" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 7 4 L 0 7 Z" fill="#b4532a"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="639" height="235" rx="6" fill="#fffcf6" stroke="#dcd3c2"/>
+  <rect x="1" y="1" width="638" height="234" rx="5.5" fill="url(#sa-grid)" opacity="0.7"/>
+  <!-- Header -->
+  <text x="28" y="30" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#b4532a">FIG · TIMING / OBSERVATION AGE</text>
+  <text x="612" y="30" text-anchor="end" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10" fill="#8a95a0">SAME CLOCK BASE</text>
+  <text x="28" y="54" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="17" font-weight="700" fill="#172a3d">一次拍摄，三个时刻</text>
+  <line x1="28" y1="68" x2="612" y2="68" stroke="#e5ddd0" stroke-width="1"/>
+
+  <!-- Main timeline axis -->
+  <line x1="60" y1="130" x2="584" y2="130" stroke="#172a3d" stroke-width="1.8" marker-end="url(#sa-arr)"/>
+
+  <!-- Highlight transport latency bar (100 -> 120 ms) -->
+  <rect x="112" y="124" width="400" height="12" rx="2" fill="#fbeadf" stroke="#ef8a5a" stroke-width="1"/>
+
+  <!-- Node 1: 100 ms 拍摄 -->
+  <circle cx="112" cy="130" r="6" fill="#172a3d" stroke="#fffcf6" stroke-width="2"/>
+  <text x="112" y="102" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="14" font-weight="700" fill="#172a3d">拍摄</text>
+  <text x="112" y="158" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="12" font-weight="700" fill="#172a3d">100 ms</text>
+  <text x="112" y="176" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="11.5" fill="#56677a">物理采样时刻</text>
+
+  <!-- Node 2: 110 ms 决策 -->
+  <circle cx="312" cy="130" r="5" fill="#fffcf6" stroke="#56677a" stroke-width="2"/>
+  <text x="312" y="102" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="14" font-weight="600" fill="#56677a">决策点</text>
+  <text x="312" y="158" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="12" font-weight="600" fill="#56677a">110 ms</text>
+  <text x="312" y="176" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="11.5" fill="#56677a">该帧尚未送达</text>
+
+  <!-- Node 3: 120 ms 送达 -->
+  <circle cx="512" cy="130" r="6" fill="#b4532a" stroke="#fffcf6" stroke-width="2"/>
+  <text x="512" y="102" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="14" font-weight="700" fill="#b4532a">送达</text>
+  <text x="512" y="158" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="12" font-weight="700" fill="#b4532a">120 ms</text>
+  <text x="512" y="176" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="11.5" fill="#b4532a">接收时刻</text>
+
+  <!-- Dimension bracket for age = 20 ms -->
+  <line x1="112" y1="194" x2="112" y2="208" stroke="#b4532a" stroke-width="1"/>
+  <line x1="512" y1="194" x2="512" y2="208" stroke="#b4532a" stroke-width="1"/>
+  <line x1="118" y1="201" x2="506" y2="201" stroke="#b4532a" stroke-width="1.2" marker-start="url(#sa-arr-o)" marker-end="url(#sa-arr-o)"/>
+  <rect x="234" y="191" width="156" height="20" rx="3" fill="#fffcf6"/>
+  <text x="312" y="205" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11.5" font-weight="600" fill="#b4532a">观测年龄 age = 20 ms</text>
+</svg></figure>
 <p>组装历史窗口时也沿用这个筛选顺序，先确定当时可取得哪些帧，再按采样时刻排序。离线文件已经包含整段示范，若直接取采样时刻最近的图像，就可能让模型看到在线时拿不到的信息。动作标签可以取未来轨迹，因为部署时需要模型预测的正是这段轨迹。</p>
 <h2 id="section-3">Action chunk 的固定锚点</h2>
 <p>设同一参考系中的末端位姿为 Tₐ，示范在第 k 个未来时刻的位姿为 Tₖ。要把“未来走到哪里”写成“从这里往哪里走”，先把目标换到预测起点的坐标系，得到 ΔTₖ = Tₐ⁻¹ · Tₖ。部署时再把预测的相对目标变回执行坐标系，即 T目标 = Tₐ · ΔTₖ。位姿含有朝向，局部坐标中的“向前”也随起点转动。</p>
 <p>同一批目标共享一个 Tₐ，因为这些标签都是从同一决策时刻向后取的。只有编码时把每个目标与它的前一个目标作差，解码时才需要逐项累积。</p>
 <p>一维算例：锚点为 10 cm，偏移为 +1、+2、+3 cm，目标为 <strong>11、12、13 cm</strong>。逐项累加会得到 11、13、16 cm，对应另一种编码。</p>
-<figure data-image="figures/chunk-anchor.svg" style="max-width:34rem;margin:1.4rem auto"><svg aria-label="锚点为 10 cm，三个相对目标分别为加 1、2、3 cm，对应 11、12、13 cm。" font-family="system-ui, sans-serif" role="img" style="display:block;width:100%;height:auto" viewbox="0 0 430 209" xmlns="http://www.w3.org/2000/svg"><title>同一批目标从同一锚点量起</title><defs><marker id="chunk-anchor-tip" markerheight="5" markerwidth="5" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#37796b"></path></marker></defs><rect fill="#f5f6ef" height="209" rx="7" width="430" x="0" y="0"></rect><text fill="#173c40" font-size="20" font-weight="650" text-anchor="start" x="18" y="34">同一批目标从同一锚点量起</text><circle cx="60" cy="68" fill="#25725f" r="5"></circle><path d="M66 68 H160" fill="none" marker-end="url(#chunk-anchor-tip)" stroke="#37796b" stroke-width="2"></path><text fill="#173c40" font-size="15" font-weight="650" text-anchor="start" x="169" y="73">11 cm</text><text fill="#173c40" font-size="13" font-weight="400" text-anchor="middle" x="110.0" y="62">+1</text><circle cx="60" cy="111" fill="#25725f" r="5"></circle><path d="M66 111 H258" fill="none" marker-end="url(#chunk-anchor-tip)" stroke="#37796b" stroke-width="2"></path><text fill="#173c40" font-size="15" font-weight="650" text-anchor="start" x="267" y="116">12 cm</text><text fill="#173c40" font-size="13" font-weight="400" text-anchor="middle" x="159.0" y="105">+2</text><circle cx="60" cy="154" fill="#25725f" r="5"></circle><path d="M66 154 H356" fill="none" marker-end="url(#chunk-anchor-tip)" stroke="#37796b" stroke-width="2"></path><text fill="#173c40" font-size="15" font-weight="650" text-anchor="start" x="365" y="159">13 cm</text><text fill="#173c40" font-size="13" font-weight="400" text-anchor="middle" x="208.0" y="148">+3</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="start" x="23" y="191">共同锚点 10 cm</text></svg></figure>
+<figure data-image="figures/chunk-anchor.svg" style="max-width:44rem;margin:1.4rem auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 248" style="display:block;width:100%;height:auto" role="img" aria-label="同一批 action chunk 的相对位移均以 10 cm 预测锚点为基准，绝对目标依次为 11、12、13 cm。">
+  <title>Action Chunk 位姿锚点标尺</title>
+  <defs>
+    <pattern id="ca-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#f2ece0" stroke-width="0.7"/>
+    </pattern>
+    <marker id="ca-arr-navy" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 Z" fill="#172a3d"/>
+    </marker>
+    <marker id="ca-arr-orange" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 Z" fill="#b4532a"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="639" height="247" rx="6" fill="#fffcf6" stroke="#dcd3c2"/>
+  <rect x="1" y="1" width="638" height="246" rx="5.5" fill="url(#ca-grid)" opacity="0.7"/>
+  <!-- Header -->
+  <text x="28" y="30" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#b4532a">FIG · KINEMATICS / ACTION CHUNK</text>
+  <text x="612" y="30" text-anchor="end" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10" fill="#8a95a0">1D RELATIVE POSE</text>
+  <text x="28" y="54" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="17" font-weight="700" fill="#172a3d">同一批动作目标均从同一锚点量起</text>
+  <line x1="28" y1="68" x2="612" y2="68" stroke="#e5ddd0" stroke-width="1"/>
+
+  <!-- Anchor datum vertical line -->
+  <line x1="126" y1="84" x2="126" y2="210" stroke="#ef8a5a" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="52" y="198" width="148" height="24" rx="3" fill="#fbeadf" stroke="#ef8a5a" stroke-width="1"/>
+  <text x="126" y="214" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11.5" font-weight="600" fill="#b4532a">锚点 x₀ = 10 cm</text>
+
+  <!-- Step 1: +1 -> 11 cm -->
+  <circle cx="126" cy="100" r="4" fill="#ef8a5a"/>
+  <line x1="130" y1="100" x2="254" y2="100" stroke="#172a3d" stroke-width="1.8" marker-end="url(#ca-arr-navy)"/>
+  <text x="194" y="93" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11" fill="#56677a">+1 cm</text>
+  <text x="270" y="104" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="12" font-weight="600" fill="#172a3d">a₁ = 11 cm</text>
+
+  <!-- Step 2: +2 -> 12 cm -->
+  <circle cx="126" cy="136" r="4" fill="#ef8a5a"/>
+  <line x1="130" y1="136" x2="378" y2="136" stroke="#172a3d" stroke-width="1.8" marker-end="url(#ca-arr-navy)"/>
+  <text x="256" y="129" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11" fill="#56677a">+2 cm</text>
+  <text x="394" y="140" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="12" font-weight="600" fill="#172a3d">a₂ = 12 cm</text>
+
+  <!-- Step 3: +3 -> 13 cm -->
+  <circle cx="126" cy="172" r="4" fill="#ef8a5a"/>
+  <line x1="130" y1="172" x2="502" y2="172" stroke="#b4532a" stroke-width="2" marker-end="url(#ca-arr-orange)"/>
+  <text x="318" y="165" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11" fill="#b4532a">+3 cm</text>
+  <text x="518" y="176" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="12" font-weight="700" fill="#b4532a">a₃ = 13 cm</text>
+
+  <!-- Right footnote -->
+  <text x="612" y="214" text-anchor="end" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="12" fill="#56677a">非逐项累加；下一轮新观测到来时刷新锚点</text>
+</svg></figure>
 <p>如果只执行第一步就重新预测，且新测得的位置是 10.8 cm，下一批的 +1 cm 就对应 11.8 cm。原批次的第二个目标仍定义为 12 cm；是否继续执行它取决于调度策略。这一区别在离线核查时很重要：解码动作标签要用生成该批标签时的锚点。</p>
 <h2 id="section-4">样本核查</h2>
 <p>核对图像采样与到达时刻、动作标签的未来时间窗、目标坐标系和批次锚点。另行记录推理与执行延迟。文中时间和频率均为教学算例。</p>

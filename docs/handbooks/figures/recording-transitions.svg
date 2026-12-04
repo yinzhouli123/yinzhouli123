@@ -1,1 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 422" role="img" aria-label="正常流程与启动失败分支" font-family="system-ui, sans-serif"><title>录制任务如何改变状态</title><desc>正常流程与启动失败分支</desc><defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#267969"/></marker></defs><rect x="0" y="0" width="420" height="422" rx="8" fill="#f5f6ef" stroke="none"/><text x="22" y="34" text-anchor="start" font-size="20" font-weight="700" fill="#183845">录制任务如何改变状态</text><rect x="30" y="62" width="108" height="38" rx="8" fill="#d9ebe4" stroke="none"/><text x="84" y="87" text-anchor="middle" font-size="17" font-weight="700" fill="#183845">空闲</text><path d="M84 100v34" fill="none" stroke="#267969" stroke-width="2" marker-end="url(#tip)"/><rect x="30" y="137" width="108" height="38" rx="8" fill="#d9ebe4" stroke="none"/><text x="84" y="162" text-anchor="middle" font-size="17" font-weight="700" fill="#183845">启动中</text><path d="M84 175v34" fill="none" stroke="#267969" stroke-width="2" marker-end="url(#tip)"/><rect x="30" y="212" width="108" height="38" rx="8" fill="#1b6155" stroke="none"/><text x="84" y="237" text-anchor="middle" font-size="17" font-weight="700" fill="white">录制中</text><path d="M84 250v34" fill="none" stroke="#267969" stroke-width="2" marker-end="url(#tip)"/><rect x="30" y="287" width="108" height="38" rx="8" fill="#d9ebe4" stroke="none"/><text x="84" y="312" text-anchor="middle" font-size="17" font-weight="700" fill="#183845">保存中</text><path d="M84 325v34" fill="none" stroke="#267969" stroke-width="2" marker-end="url(#tip)"/><rect x="30" y="362" width="108" height="38" rx="8" fill="#d9ebe4" stroke="none"/><text x="84" y="387" text-anchor="middle" font-size="17" font-weight="700" fill="#183845">完成</text><text x="99" y="122" text-anchor="start" font-size="14" font-weight="400" fill="#183845">开始，分配新任务编号</text><text x="99" y="197" text-anchor="start" font-size="14" font-weight="400" fill="#183845">启动成功，编号匹配且仍接受结果</text><text x="99" y="272" text-anchor="start" font-size="14" font-weight="400" fill="#183845">停止，发起后台保存</text><text x="99" y="347" text-anchor="start" font-size="14" font-weight="400" fill="#183845">保存成功，编号匹配</text><path d="M138 155 H386 V80 H141" fill="none" stroke="#267969" stroke-width="2" marker-end="url(#tip)"/><text x="376" y="119" text-anchor="end" font-size="14" font-weight="400" fill="#183845">启动失败</text><text x="376" y="139" text-anchor="end" font-size="14" font-weight="400" fill="#183845">或启动超时</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270" style="display:block;width:100%;height:auto" role="img" aria-label="异步录制状态机主链路：空闲 → 启动中 → 录制中 → 保存中 → 完成；启动失败或超时则从启动中回退至空闲。">
+  <title>异步录制状态机转移</title>
+  <defs>
+    <pattern id="rt-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#f2ece0" stroke-width="0.7"/>
+    </pattern>
+    <marker id="rt-arr-navy" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 Z" fill="#172a3d"/>
+    </marker>
+    <marker id="rt-arr-o" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 Z" fill="#b4532a"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="639" height="269" rx="6" fill="#fffcf6" stroke="#dcd3c2"/>
+  <rect x="1" y="1" width="638" height="268" rx="5.5" fill="url(#rt-grid)" opacity="0.7"/>
+  <!-- Header -->
+  <text x="28" y="30" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#b4532a">FIG · FSM / ASYNC RECORDER</text>
+  <text x="612" y="30" text-anchor="end" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10" fill="#8a95a0">MAIN-THREAD OWNED</text>
+  <text x="28" y="54" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="17" font-weight="700" fill="#172a3d">异步录制状态转移与异常回退</text>
+  <line x1="28" y1="68" x2="612" y2="68" stroke="#e5ddd0" stroke-width="1"/>
+
+  <!-- 5 horizontal states: y=148..188 (center y=168), width=88, gap=36 -->
+  <!-- x positions: 28, 152, 276, 400, 524 -->
+  <!-- State 1: 空闲 -->
+  <rect x="28" y="148" width="88" height="40" rx="5" fill="#f6f1e6" stroke="#172a3d" stroke-width="1.4"/>
+  <text x="72" y="173" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="14" font-weight="700" fill="#172a3d">空闲</text>
+
+  <!-- State 2: 启动中 -->
+  <rect x="152" y="148" width="88" height="40" rx="5" fill="#e6f3ef" stroke="#2b7a6c" stroke-width="1.4"/>
+  <text x="196" y="173" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="14" font-weight="700" fill="#172a3d">启动中</text>
+
+  <!-- State 3: 录制中 (active highlight) -->
+  <rect x="276" y="148" width="88" height="40" rx="5" fill="#172a3d"/>
+  <text x="320" y="173" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="14" font-weight="700" fill="#f6f1e6">录制中</text>
+
+  <!-- State 4: 保存中 -->
+  <rect x="400" y="148" width="88" height="40" rx="5" fill="#e6f3ef" stroke="#2b7a6c" stroke-width="1.4"/>
+  <text x="444" y="173" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="14" font-weight="700" fill="#172a3d">保存中</text>
+
+  <!-- State 5: 完成 -->
+  <rect x="524" y="148" width="88" height="40" rx="5" fill="#f6f1e6" stroke="#172a3d" stroke-width="1.4"/>
+  <text x="568" y="173" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="14" font-weight="700" fill="#172a3d">完成</text>
+
+  <!-- Forward arrows -->
+  <g stroke="#172a3d" stroke-width="1.6" fill="none" marker-end="url(#rt-arr-navy)">
+    <line x1="116" y1="168" x2="149" y2="168"/>
+    <line x1="240" y1="168" x2="273" y2="168"/>
+    <line x1="364" y1="168" x2="397" y2="168"/>
+    <line x1="488" y1="168" x2="521" y2="168"/>
+  </g>
+
+  <!-- Forward guard labels below -->
+  <g font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="11" fill="#56677a" text-anchor="middle">
+    <text x="134" y="206">开始</text>
+    <text x="134" y="221" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10">id++</text>
+    <text x="258" y="206">启动成功</text>
+    <text x="258" y="221" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10" fill="#2b7a6c">id 匹配</text>
+    <text x="382" y="206">停止</text>
+    <text x="382" y="221" font-size="10.5">发起保存</text>
+    <text x="506" y="206">保存成功</text>
+    <text x="506" y="221" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10" fill="#2b7a6c">id 匹配</text>
+  </g>
+
+  <!-- Rollback arc: 启动中 -> 空闲 -->
+  <path d="M 196 148 V 104 H 72 V 144" fill="none" stroke="#b4532a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#rt-arr-o)"/>
+  <rect x="86" y="93" width="96" height="20" rx="3" fill="#fbeadf"/>
+  <text x="134" y="107" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="11.5" font-weight="600" fill="#b4532a">失败 / 超时回退</text>
+
+  <!-- Footnote -->
+  <text x="28" y="252" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="11.5" fill="#56677a">后台仅投递事件；主线程校验「当前状态 + 事件类型 + 任务编号」后才提交转移。</text>
+</svg>

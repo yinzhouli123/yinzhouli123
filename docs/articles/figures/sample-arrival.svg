@@ -1,1 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 188" style="display:block;width:100%;height:auto" role="img" aria-label="图像在 100 ms 拍摄，110 ms 做决策时仍不可用，120 ms 送达时已经过去 20 ms。" font-family="system-ui, sans-serif"><title>一次拍摄，三个时刻</title><defs><marker id="sample-arrival-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#37796b"/></marker></defs><rect x="0" y="0" width="430" height="188" rx="7" fill="#f5f6ef"/><text x="18" y="34" font-size="20" font-weight="650" text-anchor="start" fill="#173c40">一次拍摄，三个时刻</text><path d="M40 111H397" fill="none" stroke="#37796b" stroke-width="2" marker-end="url(#sample-arrival-tip)"/><circle cx="53" cy="111" r="5" fill="#25725f"/><text x="53" y="81" font-size="17" font-weight="650" text-anchor="middle" fill="#173c40">拍摄</text><text x="53" y="141" font-size="15" font-weight="650" text-anchor="middle" fill="#173c40">100 ms</text><text x="53" y="168" font-size="14" font-weight="400" text-anchor="middle" fill="#173c40">采样时刻</text><circle cx="206" cy="111" r="5" fill="#25725f"/><text x="206" y="81" font-size="17" font-weight="650" text-anchor="middle" fill="#173c40">决策</text><text x="206" y="141" font-size="15" font-weight="650" text-anchor="middle" fill="#173c40">110 ms</text><text x="206" y="168" font-size="14" font-weight="400" text-anchor="middle" fill="#173c40">图像尚未送达</text><circle cx="361" cy="111" r="5" fill="#25725f"/><text x="361" y="81" font-size="17" font-weight="650" text-anchor="middle" fill="#173c40">送达</text><text x="361" y="141" font-size="15" font-weight="650" text-anchor="middle" fill="#173c40">120 ms</text><text x="361" y="168" font-size="14" font-weight="400" text-anchor="middle" fill="#173c40">观测年龄 20 ms</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 236" style="display:block;width:100%;height:auto" role="img" aria-label="100 ms 拍摄，110 ms 决策时图像尚未送达，120 ms 到达时观测年龄已为 20 ms。">
+  <title>一次拍摄与三个时刻</title>
+  <defs>
+    <pattern id="sa-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#f2ece0" stroke-width="0.7"/>
+    </pattern>
+    <marker id="sa-arr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 Z" fill="#172a3d"/>
+    </marker>
+    <marker id="sa-arr-o" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 7 4 L 0 7 Z" fill="#b4532a"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="639" height="235" rx="6" fill="#fffcf6" stroke="#dcd3c2"/>
+  <rect x="1" y="1" width="638" height="234" rx="5.5" fill="url(#sa-grid)" opacity="0.7"/>
+  <!-- Header -->
+  <text x="28" y="30" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#b4532a">FIG · TIMING / OBSERVATION AGE</text>
+  <text x="612" y="30" text-anchor="end" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10" fill="#8a95a0">SAME CLOCK BASE</text>
+  <text x="28" y="54" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="17" font-weight="700" fill="#172a3d">一次拍摄，三个时刻</text>
+  <line x1="28" y1="68" x2="612" y2="68" stroke="#e5ddd0" stroke-width="1"/>
+
+  <!-- Main timeline axis -->
+  <line x1="60" y1="130" x2="584" y2="130" stroke="#172a3d" stroke-width="1.8" marker-end="url(#sa-arr)"/>
+
+  <!-- Highlight transport latency bar (100 -> 120 ms) -->
+  <rect x="112" y="124" width="400" height="12" rx="2" fill="#fbeadf" stroke="#ef8a5a" stroke-width="1"/>
+
+  <!-- Node 1: 100 ms 拍摄 -->
+  <circle cx="112" cy="130" r="6" fill="#172a3d" stroke="#fffcf6" stroke-width="2"/>
+  <text x="112" y="102" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="14" font-weight="700" fill="#172a3d">拍摄</text>
+  <text x="112" y="158" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="12" font-weight="700" fill="#172a3d">100 ms</text>
+  <text x="112" y="176" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="11.5" fill="#56677a">物理采样时刻</text>
+
+  <!-- Node 2: 110 ms 决策 -->
+  <circle cx="312" cy="130" r="5" fill="#fffcf6" stroke="#56677a" stroke-width="2"/>
+  <text x="312" y="102" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="14" font-weight="600" fill="#56677a">决策点</text>
+  <text x="312" y="158" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="12" font-weight="600" fill="#56677a">110 ms</text>
+  <text x="312" y="176" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="11.5" fill="#56677a">该帧尚未送达</text>
+
+  <!-- Node 3: 120 ms 送达 -->
+  <circle cx="512" cy="130" r="6" fill="#b4532a" stroke="#fffcf6" stroke-width="2"/>
+  <text x="512" y="102" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="14" font-weight="700" fill="#b4532a">送达</text>
+  <text x="512" y="158" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="12" font-weight="700" fill="#b4532a">120 ms</text>
+  <text x="512" y="176" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="11.5" fill="#b4532a">接收时刻</text>
+
+  <!-- Dimension bracket for age = 20 ms -->
+  <line x1="112" y1="194" x2="112" y2="208" stroke="#b4532a" stroke-width="1"/>
+  <line x1="512" y1="194" x2="512" y2="208" stroke="#b4532a" stroke-width="1"/>
+  <line x1="118" y1="201" x2="506" y2="201" stroke="#b4532a" stroke-width="1.2" marker-start="url(#sa-arr-o)" marker-end="url(#sa-arr-o)"/>
+  <rect x="234" y="191" width="156" height="20" rx="3" fill="#fffcf6"/>
+  <text x="312" y="205" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11.5" font-weight="600" fill="#b4532a">观测年龄 age = 20 ms</text>
+</svg>
