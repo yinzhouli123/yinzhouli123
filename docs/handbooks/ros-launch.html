@@ -227,7 +227,7 @@ Node(
     ],
 )
 </code></pre>
-<p>和 namespace 的区别：remap 逐个改名，namespace 批量加前缀。两者可以组合。</p>
+<p>读这个配置时，先写出节点最终注册的完整话题名，再与对端逐字比较。这里的替换目标以斜杠开头，已经是绝对名；即使把节点移入 robot_A 命名空间，绝对目标仍指向同一话题。要让两个机器人各自拥有一套话题，相关端点应使用随命名空间解析的相对名，或者逐一配置绝对映射。</p>
 <h2 id="section-3">3. 命名空间隔离</h2>
 <pre><code class="language-python">Node(
     package="my_pkg",

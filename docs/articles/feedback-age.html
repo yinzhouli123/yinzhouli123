@@ -182,10 +182,10 @@ article nav{display:none}
 <aside><a href="#p0">反馈年龄</a><a href="#p1">快照判据</a><a href="#p2">诊断记录</a><a href="#p3">参考资料</a></aside>
 <article><p>快照是控制器在一次读取中取得的一组反馈值。判断这些值能否用于当前控制周期，需要分别核查采样时刻、批次和读取过程。</p><h2 id="p0">反馈年龄</h2>
 <p><strong>测量年龄 = 消费时刻 − 采样时刻</strong>，前提是两个时间戳已换算到同一时基。只有接收时戳时，可以计算接收后的等待时间。</p>
-<p>算例：100 ms 拍摄、120 ms 送达，到达时图像已有 20 ms 的年龄。重放 110 ms 的在线决策时，该图像尚不可用。减小 QoS history depth 可减少历史样本积压，采集与传输延迟仍需单独测量。</p>
+<p>把一次测量沿时间线展开：传感器采样，消息经过传输后到达，控制器随后取用。如果用同一时钟表示这三个时刻，消费时刻减采样时刻，就等于“送达前的时间”加上“送达后的时间”。接收线程即使刚把数据复制完，也只能证明复制发生在此刻。</p>
 <figure style="max-width:34rem;margin:1.4rem auto"><svg aria-label="图像在 100 ms 拍摄，110 ms 做决策时仍不可用，120 ms 送达时已经过去 20 ms。" font-family="system-ui, sans-serif" role="img" style="display:block;width:100%;height:auto" viewbox="0 0 430 188" xmlns="http://www.w3.org/2000/svg"><title>一次拍摄，三个时刻</title><defs><marker id="sample-arrival-tip" markerheight="5" markerwidth="5" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#37796b"></path></marker></defs><rect fill="#f5f6ef" height="188" rx="7" width="430" x="0" y="0"></rect><text fill="#173c40" font-size="20" font-weight="650" text-anchor="start" x="18" y="34">一次拍摄，三个时刻</text><path d="M40 111H397" fill="none" marker-end="url(#sample-arrival-tip)" stroke="#37796b" stroke-width="2"></path><circle cx="53" cy="111" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="17" font-weight="650" text-anchor="middle" x="53" y="81">拍摄</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="53" y="141">100 ms</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="middle" x="53" y="168">采样时刻</text><circle cx="206" cy="111" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="17" font-weight="650" text-anchor="middle" x="206" y="81">决策</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="206" y="141">110 ms</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="middle" x="206" y="168">图像尚未送达</text><circle cx="361" cy="111" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="17" font-weight="650" text-anchor="middle" x="361" y="81">送达</text><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="361" y="141">120 ms</text><text fill="#173c40" font-size="14" font-weight="400" text-anchor="middle" x="361" y="168">观测年龄 20 ms</text></svg>
 </figure>
-<p>沿用这帧图像。若控制器在 135 ms 才取用它，图像年龄为 35 ms，其中 20 ms 在送达前经过，15 ms 在送达后经过。若只保存接收时间，日志就只能算出后面的 15 ms。同一帧下轮再用时，要保留原采样时戳，否则重复读取会把旧观测记成新观测。</p>
+<p>图中这帧图像在 100 ms 拍摄、120 ms 送达。控制器在 135 ms 读取时，它已经有 35 ms 的历史，其中 20 ms 用于采集后的传递，15 ms 花在送达之后。若只保留接收时戳，就丢失了前一段；若每次复制都重写采样时戳，重复使用同一帧也会被记录成一次新测量。</p>
 <h2 id="p1">快照判据</h2>
 <div class="scroll"><table>
 <thead>
@@ -218,9 +218,9 @@ article nav{display:none}
 </tr>
 </tbody>
 </table></div>
-<p>多关节目标应固定名称与下标映射。接口若要求全量更新，缺轴应拒收整条命令；允许部分更新时，须定义缺失轴的处理。</p>
+<p>先只看一个关节。接收线程依次更新位置和速度，控制线程依次读取二者。即使两个字段各自使用原子读写，也可能先读到上一帧的位置，恰好在更新之后读到下一帧的速度。每个数单独都有效，这一对数却从未作为一组出现过。让写方先组装完整样本，再按与读方约定的方式一次提交，才能给“同一帧”划出边界。</p>
 
-<p>设六个关节本轮应属于批次 42。写线程更新前五轴后释放锁，读线程此时复制，最后一轴仍属于批次 41。每次访问都可以正确加锁，读出的六个数却跨了两批。若协议要求整批一致，写方须先组好完整批次，再一次提交。即使批次一致，各轴是否同时采样仍要比较各自的采样时刻。</p>
+<p>现在再加入第二个关节。假设两个关节分别在 100 ms 和 104 ms 采样，应用在 105 ms 一次提交两份反馈。此后读者可以一致地取得该批次；两轴的采样时差仍为 4 ms，消费时最老样本已有 5 ms。因此，批次号回答“是否读到同一次提交”，采样时差回答“能否把两个状态近似看作同一瞬间”，最老样本的年龄回答“这组反馈是否还来得及用”。后两个判断各需按控制任务设定容许范围。</p>
 <h2 id="p2">诊断记录</h2>
 <p>在采集、接收、消费三个位置关联同一序号。序号停滞时定位最后一次有效采集或提交；序号递增而年龄持续超限时，分段比较传输与消费延迟。</p>
 

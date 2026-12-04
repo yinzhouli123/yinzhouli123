@@ -59,9 +59,7 @@
 
 ## 目标周期、实测间隔与等待分支
 
-![measured_period 取相邻两轮的实际起点之差。本轮执行耗时取本轮终点与起点之差。](figures/period-interval.svg)
-
-<p>设定周期由 update_rate 换算。循环在本轮起点读取 trigger clock，以本轮与上轮起点之差生成 measured_period，传入三个阶段。因此 measured_period 可以包含前一轮之后的等待；要计算本轮执行耗时，应在本轮起止处另行采样。</p>
+<p>设定周期由 update_rate 换算。循环在本轮起点读取 trigger clock，以本轮与上轮起点之差生成 measured_period，传入三个阶段。三个阶段共用这一次起点采样。顺着 write 返回后继续读，才会遇到决定下一轮如何等待的分支：启用仿真时间、预期硬件读写阻塞和常规周期等待各有入口。</p>
 
 <table>
 <thead>
@@ -120,9 +118,9 @@
 
 ## 切换：用失败点判断现有输出
 
-<p>先查看请求检查中对 STRICT 与 BEST_EFFORT 的分支，再区分请求检查和实际切换。若新 controller 在前置检查阶段被拒绝，旧 controller 尚未因该请求停用；若故障出现在停用旧 controller 之后，需读取后续处置和接口状态才能判断输出连续性。</p>
+<p>读 switch_controller 时，先定位请求检查的提前返回，再沿通过检查的路径找到实际停用、释放接口和激活的调用。把每个返回点标在这些调用之前或之后，就能列出该路径上已经发生的状态变化。STRICT 与 BEST_EFFORT 的分支要在其所在阶段理解。</p>
 
-<p><strong>复查顺序</strong>：失败发生在哪一行？旧 controller 当时是否仍 active？谁持有 command interface？write 将读取什么值？最后一项若无驱动反馈，只能报告软件侧观测。switch_controller 请求检查 [12]。</p>
+<p>源码定位的终点是这条分支执行过哪些调用，以及可由哪些返回值确认。硬件是否实际执行目标，需要设备侧观测。switch_controller 请求检查 [12]。</p>
 
 <a name="references"></a>
 

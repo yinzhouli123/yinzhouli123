@@ -232,7 +232,7 @@ t_k 开始
 
 ## 状态快照契约
 
-硬件 read() 将一组关节值交给 controller 前，应明确“这一组”的提交边界。例如，设备按轴异步上报，锁能保护一次内存复制，却无法自动让六个轴属于同一采样批次。若控制器要求同批反馈，插件需要保存批次标识，收齐后再发布；若允许跨批次，则应提供可判断时间差的依据。
+落实到硬件插件接口时，先约定 read() 可以提交什么：轴的名称和顺序、批次标识、采样时刻，以及缺轴或超时如何返回。这样 controller 取得一组 state interfaces 时，才知道这组数满足哪些使用条件。下列字段可用于逐项核查。
 
 ```
 通信线程：
@@ -247,16 +247,16 @@ read()：
 <table>
 <thead><tr><th>字段/检查</th><th>正常条件</th><th>失败</th></tr></thead>
 <tbody>
-<tr><td><code>valid_axes_mask</code></td><td>全部必需轴有效</td><td>不提交五新一旧</td></tr>
+<tr><td><code>valid_axes_mask</code></td><td>全部必需轴有效</td><td>缺少必需轴时拒绝本批</td></tr>
 <tr><td><code>sequence/batch</code></td><td>属于同一采集批次/周期定义</td><td>撕裂快照</td></tr>
-<tr><td><code>received_at / age</code></td><td><code>now - received_at ≤ state_timeout</code></td><td><code>read() ERROR</code></td></tr>
-<tr><td><code>max_skew</code></td><td>轴间采样/接收差 ≤ 项目阈值</td><td>不提交候选快照</td></tr>
+<tr><td><code>received_at</code></td><td><code>now - received_at ≤ state_timeout</code></td><td><code>read() ERROR</code></td></tr>
+<tr><td><code>max_skew</code></td><td>同一时基下最晚与最早采样的差值 ≤ 允许时差</td><td>不提交候选快照</td></tr>
 <tr><td><code>comm_fault/WKC</code></td><td>总线数据有效</td><td>不把看似齐全的数据发布</td></tr>
 <tr><td>CiA 402/fault</td><td>满足当前生命周期契约</td><td>记录具体 drive fault</td></tr>
 </tbody>
 </table>
 
-<p>控制 500 Hz、通信 100 Hz 时，一份合格快照被连续读取约 5 次是正常的；sequence 不必每次 read 增加。上一份完整快照仍在 timeout 内时，项目可允许重复使用；过期后必须 ERROR。</p>
+<p>表中的 received_at 用于检测多久没有收到有效更新。若控制器还要求限制测量年龄，应保留可比较的采样时戳，另行检查最老样本。只有接收时戳时，应将可观测量标为接收间隔或接收后经过时间。</p>
 
 <a name="section-6"></a>
 
