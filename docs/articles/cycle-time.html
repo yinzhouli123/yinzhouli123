@@ -213,7 +213,65 @@ article nav{display:none}
 </table></div>
 <p>按时间顺序看一次调用：到达实际起点时，本轮刚开始，终点尚未发生。此时能算出的量是距上次起点经过了多久，这也是所列主循环源码生成 measured_period 的位置。若用这个参数作为 read() 或 update() 的耗时，相当于给尚未执行完的函数填写了结束时间。测耗时必须在返回后再次读钟。</p>
 <p>是否按期完成还需要一个期限。若要求本轮在下一计划起点之前结束，可用预算就是“下一计划起点 − 本轮实际起点”。晚启动会在计算开始前消耗预算；循环内部的阻塞则在开始后消耗预算。只看平均执行耗时，两种超期原因都可能被掩盖。</p>
-<figure style="max-width:34rem;margin:1.4rem auto"><svg aria-label="measured_period 取相邻两轮的实际起点之差。本轮执行耗时取本轮终点与起点之差。" font-family="system-ui, sans-serif" role="img" style="display:block;width:100%;height:auto" viewbox="0 0 430 212" xmlns="http://www.w3.org/2000/svg"><title>周期与耗时从哪里量起</title><defs><marker id="period-interval-tip" markerheight="5" markerwidth="5" orient="auto" refx="7" refy="4" viewbox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#37796b"></path></marker></defs><rect fill="#f5f6ef" height="212" rx="7" width="430" x="0" y="0"></rect><text fill="#173c40" font-size="20" font-weight="650" text-anchor="start" x="18" y="34">周期与耗时从哪里量起</text><path d="M42 103H394" fill="none" marker-end="url(#period-interval-tip)" stroke="#37796b" stroke-width="2"></path><circle cx="52" cy="103" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="52" y="85">上轮起点</text><circle cx="235" cy="103" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="235" y="85">本轮起点</text><circle cx="361" cy="103" fill="#25725f" r="5"></circle><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="361" y="85">本轮终点</text><path d="M52 127v8H235v-8" fill="none" stroke="#37796b" stroke-width="2"></path><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="143.5" y="156">measured_period</text><path d="M235 166v8H361v-8" fill="none" stroke="#37796b" stroke-width="2"></path><text fill="#173c40" font-size="15" font-weight="650" text-anchor="middle" x="298.0" y="195">本轮执行耗时</text></svg>
+<figure data-image="../handbooks/figures/period-interval.svg" style="max-width:44rem;margin:1.4rem auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 242" style="display:block;width:100%;height:auto" role="img" aria-label="实际周期 measured_period 量的是相邻两轮起点间隔，执行耗时量的是本轮起点到终点。">
+  <title>周期与耗时从哪里量起</title>
+  <defs>
+    <pattern id="pi-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#f2ece0" stroke-width="0.7"/>
+    </pattern>
+    <marker id="pi-arr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 7 4 L 0 7 Z" fill="#172a3d"/>
+    </marker>
+    <marker id="pi-arr-mint" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 7 4 L 0 7 Z" fill="#2b7a6c"/>
+    </marker>
+    <marker id="pi-arr-o" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 7 4 L 0 7 Z" fill="#b4532a"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="639" height="241" rx="6" fill="#fffcf6" stroke="#dcd3c2"/>
+  <rect x="1" y="1" width="638" height="240" rx="5.5" fill="url(#pi-grid)" opacity="0.7"/>
+  <!-- Header -->
+  <text x="28" y="30" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#b4532a">FIG · REAL-TIME / CYCLE METRICS</text>
+  <text x="612" y="30" text-anchor="end" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10" fill="#8a95a0">MONOTONIC CLOCK</text>
+  <text x="28" y="54" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="17" font-weight="700" fill="#172a3d">实际周期与单轮执行耗时的测量边界</text>
+  <line x1="28" y1="68" x2="612" y2="68" stroke="#e5ddd0" stroke-width="1"/>
+
+  <!-- Main axis -->
+  <line x1="56" y1="126" x2="588" y2="126" stroke="#172a3d" stroke-width="1.8" marker-end="url(#pi-arr)"/>
+
+  <!-- Highlight active execution window (s_k -> e_k) -->
+  <rect x="372" y="119" width="156" height="14" rx="2" fill="#172a3d"/>
+
+  <!-- Point s_{k-1} -->
+  <circle cx="96" cy="126" r="5.5" fill="#2b7a6c" stroke="#fffcf6" stroke-width="2"/>
+  <text x="96" y="100" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="13" font-weight="600" fill="#172a3d">上轮起点</text>
+  <text x="96" y="114" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11" fill="#56677a">sₖ₋₁</text>
+
+  <!-- Point s_k -->
+  <circle cx="372" cy="126" r="5.5" fill="#2b7a6c" stroke="#fffcf6" stroke-width="2"/>
+  <text x="372" y="100" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="13" font-weight="600" fill="#172a3d">本轮起点</text>
+  <text x="372" y="114" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11" fill="#56677a">sₖ</text>
+
+  <!-- Point e_k -->
+  <circle cx="528" cy="126" r="5.5" fill="#b4532a" stroke="#fffcf6" stroke-width="2"/>
+  <text x="528" y="100" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="13" font-weight="600" fill="#b4532a">本轮终点</text>
+  <text x="528" y="114" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11" fill="#b4532a">eₖ</text>
+
+  <!-- Dimension 1: measured_period = s_k - s_{k-1} -->
+  <line x1="96" y1="142" x2="96" y2="176" stroke="#2b7a6c" stroke-width="1"/>
+  <line x1="372" y1="142" x2="372" y2="176" stroke="#2b7a6c" stroke-width="1"/>
+  <line x1="102" y1="168" x2="366" y2="168" stroke="#2b7a6c" stroke-width="1.3" marker-start="url(#pi-arr-mint)" marker-end="url(#pi-arr-mint)"/>
+  <rect x="131" y="157" width="206" height="22" rx="3" fill="#e6f3ef"/>
+  <text x="234" y="172" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11.5" font-weight="600" fill="#2b7a6c">measured_period = sₖ − sₖ₋₁</text>
+
+  <!-- Dimension 2: exec_time = e_k - s_k -->
+  <line x1="372" y1="184" x2="372" y2="212" stroke="#b4532a" stroke-width="1"/>
+  <line x1="528" y1="142" x2="528" y2="212" stroke="#b4532a" stroke-width="1"/>
+  <line x1="378" y1="204" x2="522" y2="204" stroke="#b4532a" stroke-width="1.3" marker-start="url(#pi-arr-o)" marker-end="url(#pi-arr-o)"/>
+  <rect x="382" y="193" width="136" height="22" rx="3" fill="#fbeadf"/>
+  <text x="450" y="208" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11.5" font-weight="600" fill="#b4532a">执行耗时 = eₖ − sₖ</text>
+</svg>
 </figure><h2 id="p1">计算例</h2>
 <p>上轮实际起点 0 ms，本轮计划起点 10 ms、实际起点 12 ms、终点 14 ms。实际周期 <strong>12 ms</strong>，执行耗时 <strong>2 ms</strong>，启动延迟 <strong>2 ms</strong>。若仅将终点改为 15 ms，只有执行耗时变为 3 ms。</p>
 
