@@ -21,3 +21,7 @@
 ## 离线阅读
 
 下载仓库并打开 `docs/index.html`，即可阅读文章、检索手册并使用时序练习。
+
+## 维护专题文章
+
+公开站点由本仓库的 `docs/` 发布。UMI 专题以 `docs/articles/umi.md` 为正文源，插图位于同目录的 `figures/`。使用安装了 Mistune 3 的 Python，在仓库根目录执行 `python scripts/render_umi.py`，可更新 HTML 中的正文、插图、目录和摘要。提交 Markdown、生成的 HTML 及插图后，由 GitHub Pages 部署。

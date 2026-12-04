@@ -164,13 +164,14 @@ article nav{display:none}
   a{color:inherit}
   .card{break-inside:avoid;min-height:0}
 }</style>
+<meta name="description" content="UMI 从手持夹具轨迹构造末端动作标签。图像帧索引决定取哪段轨迹，观测窗口末端的位姿决定这段轨迹用哪个坐标系表达。"/>
 </head>
 <body>
 <header class="hb-top"><div>
-<a class="brand" href="../index.html#reading">返回精选文章</a>
+<a class="brand" href="../index.html">机器人工程手记</a>
 <nav aria-label="位置" class="crumbs">
-<span class="sep">/</span><a href="../index.html#reading">返回精选文章</a>
-<span class="sep group-sep">/</span><span class="group-crumb">具身学习</span>
+<span class="sep">/</span><a href="../index.html#reading">专题笔记</a>
+<span class="sep group-sep">/</span><span class="group-crumb">示范学习</span>
 <span class="sep">/</span><span class="here">UMI 示范数据：观测对齐、动作标签与位姿锚点</span>
 </nav>
 <span class="spacer"></span>
@@ -178,102 +179,22 @@ article nav{display:none}
 </div></header>
 <main>
 <div class="hero">
-<p class="hero-meta">具身学习 · 示范数据</p>
+<p class="hero-meta">示范学习 · 示范数据</p>
 <h1>UMI 示范数据：观测对齐、动作标签与位姿锚点</h1>
-<p class="hero-desc">一个训练样本由决策时刻可用的观测和随后一段示范动作构成。动作标签可从夹具运动重建。</p>
+<p class="hero-desc">UMI 从手持夹具轨迹构造末端动作标签。图像帧索引决定取哪段轨迹，观测窗口末端的位姿决定这段轨迹用哪个坐标系表达。</p>
 </div>
 <div class="layout">
-<aside><a href="#section-1">样本构成</a><a href="#section-2">观测时刻与采样频率</a><a href="#section-3">Action chunk 的固定锚点</a><a href="#section-4">样本核查</a><a href="#references">参考资料</a></aside>
-<article><p>UMI（Universal Manipulation Interface）使用手持夹具采集人类示范，并将观测与后续运动配对，用于学习机器人策略。</p><h2 id="section-1">样本构成</h2>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>分量</th>
-<th>数据</th>
-<th>时间范围</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>观测</td>
-<td>图像、夹具状态、可用历史</td>
-<td>决策前已采集且送达</td>
-</tr>
-<tr>
-<td>动作标签</td>
-<td>夹具位置、朝向和开口的后续变化</td>
-<td>决策后的示范轨迹</td>
-</tr>
-<tr>
-<td>执行目标</td>
-<td>策略预测的末端目标</td>
-<td>部署时由控制系统跟踪</td>
-</tr>
-</tbody>
-</table></div>
-<p>手持夹具的示范里没有待部署机器人的关节指令。能从记录中恢复的是夹具何时在哪里、朝向如何、开口多大。选定一个决策时刻后，沿轨迹向后取一段，这些未来位姿与开口就构成监督学习的目标。换一台机械臂时，末端仍可追踪相应的目标，各关节怎样运动则由该机器人的控制系统求得。</p>
-
-<p>把示范停在夹具即将碰到杯柄的一刻。输入记录此时能看见的杯柄和夹具开口；随后几帧里开口逐渐缩小、末端向上移动，这些变化用来描述接下来应做的动作。如果把已抬起杯子的图像也放进本次输入，训练时就提前看到了动作的结果，部署时无法取得同样的观测。</p>
-<h2 id="section-2">观测时刻与采样频率</h2>
-<p>为决策样本选择观测，要同时满足两个条件：画面描述的是决策前的场景，而且决策发生时画面已经送达。图中相机在 100 ms 拍摄，策略在 110 ms 决策，这帧要到 120 ms 才送达。重放时应选用更早且已送达的观测。</p>
-
-<figure data-image="figures/sample-arrival.svg" style="max-width:44rem;margin:1.4rem auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 236" style="display:block;width:100%;height:auto" role="img" aria-label="100 ms 拍摄，110 ms 决策时图像尚未送达，120 ms 到达时观测年龄已为 20 ms。">
-  <title>一次拍摄与三个时刻</title>
-  <defs>
-    <pattern id="sa-grid" width="16" height="16" patternUnits="userSpaceOnUse">
-      <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#f2ece0" stroke-width="0.7"/>
-    </pattern>
-    <marker id="sa-arr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 1 L 7 4 L 0 7 Z" fill="#172a3d"/>
-    </marker>
-    <marker id="sa-arr-o" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
-      <path d="M 0 1 L 7 4 L 0 7 Z" fill="#b4532a"/>
-    </marker>
-  </defs>
-  <rect x="0.5" y="0.5" width="639" height="235" rx="6" fill="#fffcf6" stroke="#dcd3c2"/>
-  <rect x="1" y="1" width="638" height="234" rx="5.5" fill="url(#sa-grid)" opacity="0.7"/>
-  <!-- Header -->
-  <text x="28" y="30" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10" letter-spacing="1.4" fill="#b4532a">FIG · TIMING / OBSERVATION AGE</text>
-  <text x="612" y="30" text-anchor="end" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10" fill="#8a95a0">SAME CLOCK BASE</text>
-  <text x="28" y="54" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="17" font-weight="700" fill="#172a3d">一次拍摄，三个时刻</text>
-  <line x1="28" y1="68" x2="612" y2="68" stroke="#e5ddd0" stroke-width="1"/>
-
-  <!-- Main timeline axis -->
-  <line x1="60" y1="130" x2="584" y2="130" stroke="#172a3d" stroke-width="1.8" marker-end="url(#sa-arr)"/>
-
-  <!-- Highlight transport latency bar (100 -> 120 ms) -->
-  <rect x="112" y="124" width="400" height="12" rx="2" fill="#fbeadf" stroke="#ef8a5a" stroke-width="1"/>
-
-  <!-- Node 1: 100 ms 拍摄 -->
-  <circle cx="112" cy="130" r="6" fill="#172a3d" stroke="#fffcf6" stroke-width="2"/>
-  <text x="112" y="102" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="14" font-weight="700" fill="#172a3d">拍摄</text>
-  <text x="112" y="158" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="12" font-weight="700" fill="#172a3d">100 ms</text>
-  <text x="112" y="176" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="11.5" fill="#56677a">物理采样时刻</text>
-
-  <!-- Node 2: 110 ms 决策 -->
-  <circle cx="312" cy="130" r="5" fill="#fffcf6" stroke="#56677a" stroke-width="2"/>
-  <text x="312" y="102" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="14" font-weight="600" fill="#56677a">决策点</text>
-  <text x="312" y="158" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="12" font-weight="600" fill="#56677a">110 ms</text>
-  <text x="312" y="176" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="11.5" fill="#56677a">该帧尚未送达</text>
-
-  <!-- Node 3: 120 ms 送达 -->
-  <circle cx="512" cy="130" r="6" fill="#b4532a" stroke="#fffcf6" stroke-width="2"/>
-  <text x="512" y="102" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="14" font-weight="700" fill="#b4532a">送达</text>
-  <text x="512" y="158" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="12" font-weight="700" fill="#b4532a">120 ms</text>
-  <text x="512" y="176" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="11.5" fill="#b4532a">接收时刻</text>
-
-  <!-- Dimension bracket for age = 20 ms -->
-  <line x1="112" y1="194" x2="112" y2="208" stroke="#b4532a" stroke-width="1"/>
-  <line x1="512" y1="194" x2="512" y2="208" stroke="#b4532a" stroke-width="1"/>
-  <line x1="118" y1="201" x2="506" y2="201" stroke="#b4532a" stroke-width="1.2" marker-start="url(#sa-arr-o)" marker-end="url(#sa-arr-o)"/>
-  <rect x="234" y="191" width="156" height="20" rx="3" fill="#fffcf6"/>
-  <text x="312" y="205" text-anchor="middle" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11.5" font-weight="600" fill="#b4532a">观测年龄 age = 20 ms</text>
-</svg></figure>
-<p>组装历史窗口时也沿用这个筛选顺序，先确定当时可取得哪些帧，再按采样时刻排序。离线文件已经包含整段示范，若直接取采样时刻最近的图像，就可能让模型看到在线时拿不到的信息。动作标签可以取未来轨迹，因为部署时需要模型预测的正是这段轨迹。</p>
-<h2 id="section-3">Action chunk 的固定锚点</h2>
-<p>设同一参考系中的末端位姿为 Tₐ，示范在第 k 个未来时刻的位姿为 Tₖ。要把“未来走到哪里”写成“从这里往哪里走”，先把目标换到预测起点的坐标系，得到 ΔTₖ = Tₐ⁻¹ · Tₖ。部署时再把预测的相对目标变回执行坐标系，即 T目标 = Tₐ · ΔTₖ。位姿含有朝向，局部坐标中的“向前”也随起点转动。</p>
-<p>同一批目标共享一个 Tₐ，因为这些标签都是从同一决策时刻向后取的。只有编码时把每个目标与它的前一个目标作差，解码时才需要逐项累积。</p>
-<p>一维算例：锚点为 10 cm，偏移为 +1、+2、+3 cm，目标为 <strong>11、12、13 cm</strong>。逐项累加会得到 11、13、16 cm，对应另一种编码。</p>
+<aside><a href="#section-1">样本构成</a><a href="#section-2">训练采样与部署时序</a><a href="#section-3">末帧位姿与动作表示</a><a href="#section-4">单轴编码核查</a><a href="#references">参考资料</a></aside>
+<article><h2 id="section-1">样本构成</h2>
+<p>拿杯柄的一段示范包含相机图像、夹具位姿和开口宽度。相机拍到杯柄时，可以沿示范轨迹取出接下来夹具靠近、闭合、抬起的过程。这里提供监督信号的是夹具的运动；部署到机械臂后，末端目标才交由机器人的控制系统跟踪。</p>
+<p>一个样本围绕帧索引 <code>i</code> 构造。图像历史以这一帧结尾，动作序列从索引 <code>i</code> 开始并向后取样。因此首个动作可以与当前图像对应，后续动作覆盖示范中的未来轨迹。</p>
+<h2 id="section-2">训练采样与部署时序</h2>
+<p><strong>训练时按帧索引取样。</strong> 在固定版本的 UMI 配置中，图像历史长 2 帧，取样步长为 3。设当前索引为 30，且窗口位于片段内部，图像输入取第 27、30 帧；动作标签依次取第 30、33、36 帧，直到覆盖配置的动作窗口。步长的单位是原始数据帧；若源数据频率为 f Hz，相邻样本相隔 3/f 秒。</p>
+<p>末端位姿和夹爪宽度可分别配置 <code>latency_steps</code>。采样器在历史索引上加上相应偏移，小数索引处对位置和宽度做线性插值，对旋转做球面线性插值（SLERP）。图像的偏移必须为零。该版本配置文件中的 <code>dataset_frequeny</code> 字段按源码拼写，其值为 0，因此按延迟差乘此值计算出的偏移也是 0。具体实验应以实际生效的配置为准。这个采样过程无需逐帧的主机接收时戳。</p>
+<p><strong>部署时按目标时刻调度。</strong> 推理需要时间，模型返回时，动作序列的开头可能已经过期。<code>eval_real.py</code> 从最后一个观测时戳出发，按控制步长 dt 为第 k 个目标分配时刻 tₖ = t_obs + k·dt。正常分支只提交晚于“当前时间 + 10 ms 执行余量”的目标。若整段都错过，脚本保留最后一个目标，并把它重新安排到控制时间网格上。10 ms 是此脚本的取值。</p>
+<h2 id="section-3">末帧位姿与动作表示</h2>
+<p>在配置的 <code>relative</code> 模式下，每只机械臂的锚点 Tₐ 取自其观测位姿序列最后一项 <code>pose_mat[-1]</code>。这里的“末帧”指经过采样和对齐的低维观测窗口末端。观测历史和动作标签都以它为基准：历史中的位姿 Tⱼ 编码成 Tₐ⁻¹Tⱼ，动作目标 Tₖ 编码成 Tₐ⁻¹Tₖ。末次观测与自身做相对变换，结果为单位位姿。</p>
+<p>解码同一批动作时，对每个相对目标左乘同一个 Tₐ。沿单轴看，若末帧位置为 10 cm，三个目标偏移为 +1、+2、+3 cm，解码后分别是 11、12、13 cm。重新取得观测并生成下一批动作时，才使用新窗口的末帧作为锚点。</p>
 <figure data-image="figures/chunk-anchor.svg" style="max-width:44rem;margin:1.4rem auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 248" style="display:block;width:100%;height:auto" role="img" aria-label="同一批 action chunk 的相对位移均以 10 cm 预测锚点为基准，绝对目标依次为 11、12、13 cm。">
   <title>Action Chunk 位姿锚点标尺</title>
   <defs>
@@ -320,15 +241,35 @@ article nav{display:none}
 
   <!-- Right footnote -->
   <text x="612" y="214" text-anchor="end" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="12" fill="#56677a">非逐项累加；下一轮新观测到来时刷新锚点</text>
-</svg></figure>
-<p>如果只执行第一步就重新预测，且新测得的位置是 10.8 cm，下一批的 +1 cm 就对应 11.8 cm。原批次的第二个目标仍定义为 12 cm；是否继续执行它取决于调度策略。这一区别在离线核查时很重要：解码动作标签要用生成该批标签时的锚点。</p>
-<h2 id="section-4">样本核查</h2>
-<p>核对图像采样与到达时刻、动作标签的未来时间窗、目标坐标系和批次锚点。另行记录推理与执行延迟。文中时间和频率均为教学算例。</p>
-<h2 id="references">参考资料</h2><ul><li><a href="https://umi-gripper.github.io/">Chi 等 · Universal Manipulation Interface，RSS 2024</a>　手持示范采集、延迟匹配与相对轨迹表示</li><li><a href="https://github.com/real-stanford/universal_manipulation_interface/blob/d095ba9590df789df5189eea5ee7e431689038a6/diffusion_policy/dataset/umi_dataset.py">UMI · UmiDataset</a>　数据采样、位姿编码与动作序列构造</li></ul></article>
+</svg><figcaption>同一锚点下三个相对目标的解码</figcaption></figure>
+<p>单臂的每个动作有 10 个分量：3 个相对平移分量、6 个旋转表示分量，以及 1 个夹爪开口宽度。6D 表示描述三维朝向；开口宽度直接取自该步的示范动作，保留其绝对值。</p>
+<h2 id="section-4">单轴编码核查</h2>
+<p>下面的纯 Python 片段核查固定锚点的平移分量。历史与动作共用同一个末帧位置，夹爪宽度单独传递。数值是构造的输入，单位为厘米。</p>
+<pre><code class="language-python">history = [9, 10]
+targets = [10, 12, 13]
+widths = [4, 3, 2]
+anchor = history[-1]
+relative_history = [x - anchor for x in history]
+actions = [(x - anchor, w) for x, w in zip(targets, widths)]
+assert relative_history == [-1, 0]
+assert actions == [(0, 4), (2, 3), (3, 2)]
+assert [anchor + dx for dx, _ in actions] == targets
+</code></pre>
+<p>另一次源码核查覆盖了锚点朝向发生变化的情形。将锚点绕 z 轴旋转 90°，目标沿世界坐标的 +y 偏移 2 个长度单位。调用固定版本的 <code>convert_pose_mat_rep</code> 后，局部平移为 (2, 0, 0)；再调用逆向转换，恢复了原目标位姿。这个结果解释了为什么只将两个世界坐标位置相减，不足以得到夹具局部坐标中的位移。两次核查均使用构造数据。</p>
+<h2 id="references">参考资料</h2>
+<ul>
+<li><a href="https://umi-gripper.github.io/">UMI 论文与项目材料</a></li>
+<li><a href="https://github.com/real-stanford/universal_manipulation_interface/blob/d095ba9590df789df5189eea5ee7e431689038a6/diffusion_policy/config/task/umi.yaml">任务配置 · umi.yaml</a></li>
+<li><a href="https://github.com/real-stanford/universal_manipulation_interface/blob/d095ba9590df789df5189eea5ee7e431689038a6/diffusion_policy/common/sampler.py#L129-L200">帧索引与插值 · SequenceSampler</a></li>
+<li><a href="https://github.com/real-stanford/universal_manipulation_interface/blob/d095ba9590df789df5189eea5ee7e431689038a6/diffusion_policy/dataset/umi_dataset.py#L335-L368">观测与动作编码 · UmiDataset</a></li>
+<li><a href="https://github.com/real-stanford/universal_manipulation_interface/blob/d095ba9590df789df5189eea5ee7e431689038a6/diffusion_policy/common/pose_repr_util.py">relative 与 delta 变换</a></li>
+<li><a href="https://github.com/real-stanford/universal_manipulation_interface/blob/d095ba9590df789df5189eea5ee7e431689038a6/eval_real.py#L503-L519">部署时的动作筛选与补排</a></li>
+</ul>
+</article>
 </div>
 </main>
 <footer class="hb-foot"><div>
-<nav aria-label="阅读导航" class="pager"><a href="../index.html#reading">返回专题目录</a></nav>
+<nav aria-label="阅读导航" class="pager"><a href="../index.html#reading">专题笔记</a></nav>
 
 </div></footer>
 <script>
