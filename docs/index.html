@@ -13,7 +13,7 @@
 <header class="site-header"><div class="wrap">
   <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">∿</span>机器人工程手记</a>
   <nav aria-label="站内导航">
-    <a href="#reading">专题速查</a><a class="keep" href="handbooks/index.html">速查手册</a><a href="#atlas">知识地图</a><a href="#practice">推演练习</a>
+    <a href="#reading">专题速查</a><a class="keep" href="handbooks/index.html">速查手册</a><a href="#atlas">知识地图</a><a href="#practice">边界推演</a>
   </nav>
 </div></header>
 
@@ -35,20 +35,21 @@
   </div>
   <figure class="plate" id="tool-frame">
     <img src="planar-arm.png" width="640" height="420" alt="6-DOF 机械臂坐标系链（base_link、wrist_flange、TCP）与 1 kHz ros2_control 实时控制闭环工程蓝图。">
-    <figcaption>6-DOF 机械臂 · 坐标系链与 1 kHz 实时闭环</figcaption>
-  <p style="margin:.5rem 1rem 1rem">对照正运动学时，在同一组关节角下先核对腕部位姿 T_BW，再乘以腕部到工具点的固定变换 T_WT。</p></figure>
+    <figcaption>6-DOF 机械臂 · 坐标系链与 1 kHz 实时闭环 <span>FIG.01</span></figcaption>
+    <p class="plate-note">对照正运动学时，在同一组关节角下先核对腕部位姿 T_BW，再乘以腕部到工具点的固定变换 T_WT。</p>
+  </figure>
 </section>
 
-<section class="band" id="reading"><div class="wrap"><div class="section-head"><h2>机器人系统专题速查</h2></div><div class="reading-grid"><a href="articles/callback-ready.html"><small>通信与执行</small><b>ROS 2 Executor：回调从就绪到执行</b><p>从 500 ms 的相机回调出发，逐项比较线程数量、回调分组和共享数据对执行时序的影响。</p><span class="go">阅读 →</span></a><a href="articles/feedback-age.html"><small>反馈</small><b>反馈快照的一致性、新鲜度与采样同步</b><p>快照固定一次读取所得的字段值。访问安全、批次一致、数据年龄与采样同步各有独立判据。</p><span class="go">阅读 →</span></a><a href="articles/command-handoff.html"><small>控制与输出</small><b>控制器切换：接口归属、命令缓冲与硬件反馈</b><p>controller 停用后停止正常 update；若 hardware 仍处于 Active，周期 write 可能继续。下次输出取决于缓冲值和硬件插件的发送规则。</p><span class="go">阅读 →</span></a><a href="articles/cycle-time.html"><small>实时测量</small><b>控制循环计时：周期、耗时与启动延迟</b><p>统一使用可比较的单调时钟。设 pₖ 为计划起点，sₖ 为实际起点，eₖ 为本轮终点。</p><span class="go">阅读 →</span></a><a href="handbooks/async.html"><small>任务执行</small><b>异步状态机：事件提交、任务编号与取消</b><p>后台负责投递结果，主线程持有业务状态。只有主线程消费事件、核对守卫并执行状态赋值后，转移才生效。</p><span class="go">阅读 →</span></a><a href="articles/umi.html"><small>示范学习</small><b>UMI 示范数据：观测对齐、动作标签与位姿锚点</b><p>一个训练样本由决策时刻可用的观测和随后一段示范动作构成。动作标签可从夹具运动重建。</p><span class="go">阅读 →</span></a><a href="articles/cross-repo-ai.html"><small>工程协作</small><b>跨仓 AI 开发：接口核查、验证与交接</b><p>以可观察的验收条件确定改动范围，沿生产方、传输方和消费方核对接口，再按依赖顺序实现。</p><span class="go">阅读 →</span></a></div><h3>执行与通信</h3><ul><li><a href="handbooks/executor.html#section-29">Callback Group 与 mutex 的保护范围</a></li><li><a href="handbooks/executor.html#future-check">互斥锁死锁与回调组等待环</a></li><li><a href="handbooks/middleware.html#section-6">DDS 端点匹配与业务订阅诊断</a></li></ul></div></section>
+<section class="band" id="reading"><div class="wrap"><div class="section-head"><span class="num">01</span><h2>机器人系统专题速查</h2><p>按闭环链路拆解执行、反馈、控制与异步边界。</p></div><div class="reading-grid"><a href="articles/callback-ready.html"><small>通信与执行</small><b>ROS 2 Executor：回调从就绪到执行</b><p>从 500 ms 的相机回调出发，逐项比较线程数量、回调分组和共享数据对执行时序的影响。</p><span class="go">阅读 →</span></a><a href="articles/feedback-age.html"><small>反馈</small><b>反馈快照的一致性、新鲜度与采样同步</b><p>快照固定一次读取所得的字段值。访问安全、批次一致、数据年龄与采样同步各有独立判据。</p><span class="go">阅读 →</span></a><a href="articles/command-handoff.html"><small>控制与输出</small><b>控制器切换：接口归属、命令缓冲与硬件反馈</b><p>controller 停用后停止正常 update；若 hardware 仍处于 Active，周期 write 可能继续。下次输出取决于缓冲值和硬件插件的发送规则。</p><span class="go">阅读 →</span></a><a href="articles/cycle-time.html"><small>实时测量</small><b>控制循环计时：周期、耗时与启动延迟</b><p>统一使用可比较的单调时钟。设 pₖ 为计划起点，sₖ 为实际起点，eₖ 为本轮终点。</p><span class="go">阅读 →</span></a><a href="handbooks/async.html"><small>任务执行</small><b>异步状态机：事件提交、任务编号与取消</b><p>后台负责投递结果，主线程持有业务状态。只有主线程消费事件、核对守卫并执行状态赋值后，转移才生效。</p><span class="go">阅读 →</span></a><a href="articles/umi.html"><small>示范学习</small><b>UMI 示范数据：观测对齐、动作标签与位姿锚点</b><p>一个训练样本由决策时刻可用的观测和随后一段示范动作构成。动作标签可从夹具运动重建。</p><span class="go">阅读 →</span></a><a href="articles/cross-repo-ai.html"><small>工程协作</small><b>跨仓 AI 开发：接口核查、验证与交接</b><p>以可观察的验收条件确定改动范围，沿生产方、传输方和消费方核对接口，再按依赖顺序实现。</p><span class="go">阅读 →</span></a></div><h3>执行与通信</h3><ul><li><a href="handbooks/executor.html#section-29">Callback Group 与 mutex 的保护范围</a></li><li><a href="handbooks/executor.html#future-check">互斥锁死锁与回调组等待环</a></li><li><a href="handbooks/middleware.html#section-6">DDS 端点匹配与业务订阅诊断</a></li></ul></div></section>
 
 <section class="band tint" id="handbooks"><div class="wrap">
-  <div class="section-head"><span class="num">02</span><h2>整本速查手册</h2><p>按工程问题查找对应手册，可离线检索，也保留了打印排版。</p></div>
+  <div class="section-head"><span class="num">02</span><h2>工程速查手册</h2><p>按通信、控制、总线与部署归类，单文件离线可读。</p></div>
   <div class="shelf"><section><header><h3>通信与调度</h3></header><ul><li><a href="handbooks/middleware.html#section-7">跨机发现与网络配置</a></li><li><a href="handbooks/executor.html#section-35">Service 请求与 future 完成条件</a></li><li><a href="handbooks/ros-launch.html">Launch 参数、命名空间与条件启动</a></li><li><a href="handbooks/ros-daily.html">工作空间与运行端点检查</a></li></ul></section><section><header><h3>控制与反馈</h3></header><ul><li><a href="handbooks/ros2-control-source.html">ros2_control 源码：read、update、write</a></li><li><a href="handbooks/ros2-control-jazzy-cheatsheet.html#timeouts">超时类型与检测责任</a></li><li><a href="handbooks/integrated-control-stack-cheatsheet.html">多速率通信与控制</a></li><li><a href="handbooks/rt-linux.html#section-5">CPU 电源策略与内存拓扑</a></li></ul></section><section><header><h3>现场总线与驱动状态</h3></header><ul><li><a href="handbooks/ethercat-igh-cheatsheet.html">EtherCAT 过程数据映射</a></li><li><a href="handbooks/canopen-canutils-cheatsheet.html">CANopen 启动与周期通信</a></li><li><a href="handbooks/cia402-basic-values.html">CiA 402 Statusword 状态解码</a></li><li><a href="handbooks/fieldbus-cli-cheatsheet.html">总线观测命令对照</a></li></ul></section><section><header><h3>构建与部署</h3></header><ul><li><a href="handbooks/docker.html">镜像文件与挂载路径</a></li><li><a href="handbooks/gitlab-ci.html">GitLab CI 依赖关系与构建产物</a></li></ul></section></div>
 <p class="more"><a class="button" href="handbooks/index.html">进入手册书架 · 14 本 <span>→</span></a></p>
 </div></section>
 
 <section class="band" id="atlas"><div class="wrap">
-  <div class="section-head"><span class="num">03</span><h2>12 个知识域索引</h2><p id="totals">12 个知识域之间的关联。选一个域，看看它和哪些问题相连。</p></div>
+  <div class="section-head"><span class="num">03</span><h2>知识地图</h2><p id="totals">12 个知识域 · 93 个节点 · 119 条关联。选定单域查看跨域依赖。</p></div>
   <div class="atlas">
     <div class="tiles" id="tiles" role="group" aria-label="知识域"></div>
     <aside class="detail" aria-live="polite">
@@ -58,54 +59,54 @@
       <div class="facts"><div><b id="factNodes">0</b><span>知识点</span></div><div><b id="factWithin">0</b><span>域内关联</span></div><div><b id="factCross">0</b><span>跨域关联</span></div></div>
       <p class="bars-title">跨域关联</p>
       <div id="bars"></div>
-      <p class="caption">条形长度为两个域之间已收录的关联数，两个方向合计。左侧描边的格子与当前域相连。</p>
+      <p class="caption">条形为双向关联总数；左侧高亮磁贴与当前域直接相连。</p>
     </aside>
   </div>
 </div></section>
 
 <section class="band tint" id="practice"><div class="wrap">
-  <div class="section-head"><span class="num">04</span><h2>推演练习</h2><p>先写下自己的判断，再展开答案。示例时间为教学设定。</p></div>
+  <div class="section-head"><span class="num">04</span><h2>边界推演</h2><p>先判后验。以下时序与耗时数值为边界算例。</p></div>
   <div class="exercises">
     <article class="exercise" id="timing">
-      <p class="eyebrow">时序 · 状态机</p>
-      <h3>一个迟到的“启动成功”</h3>
-      <p>A 启动超时后，录制器回到空闲，随即启动任务 B。两个任务后来都发回成功事件。如果只检查当前是不是“启动中”，先到的那条结果会让谁进入录制？</p>
-      <fieldset><legend>选择结果到达的顺序</legend>
-        <label><input type="radio" name="order" value="new" checked> B 先返回</label>
-        <label><input type="radio" name="order" value="old"> A 先返回</label>
+      <p class="eyebrow">异步竞态 · 状态机</p>
+      <h3>迟到的完成事件</h3>
+      <p>任务 A 启动超时后状态回空闲，随即启动任务 B；随后 A、B 的完成事件先后回队。若仅校验当前状态为「启动中」，先到事件会触发哪次转移？</p>
+      <fieldset><legend>切换到达顺序</legend>
+        <label><input type="radio" name="order" value="new" checked> B 先到达</label>
+        <label><input type="radio" name="order" value="old"> A 先到达</label>
       </fieldset>
-      <figure class="panel"><figcaption>结果到达后的状态变化 <span>时间 →</span></figcaption><div id="sequence" aria-live="polite"></div></figure>
-      <details><summary>再想一步：怎么验证编号检查起了作用？</summary><p>让 A 的旧结果在 B 仍处于“启动中”时到达。此时状态条件成立，任务编号却对不上。检查旧结果处理前后的状态，再让 B 自己的成功事件到达，就能分别观察这两步。</p></details>
+      <figure class="panel"><figcaption>状态转移序列 <span>时间 →</span></figcaption><div id="sequence" aria-live="polite"></div></figure>
+      <details><summary>验证方法：如何隔离任务编号守卫？</summary><p>令 A 的迟到事件在 B 处于「启动中」时到达：此时状态条件成立、编号条件失败。核对处理前后状态未变，再放行 B 的完成事件，即可独立验证编号守卫。</p></details>
     </article>
     <article class="exercise" id="clocks">
-      <p class="eyebrow">计时 · 控制循环</p>
-      <h3>一轮只算了 2 ms，为什么还会晚？</h3>
-      <p>一轮控制循环里，read 读取反馈，update 计算指令，write 写出指令。上一轮从 0 ms 开始；这一轮原定 10 ms 开始，实际 12 ms 才开始，14 ms 结束。给这段代码前后各放一个计时点，会读到哪个数字？</p>
-      <figure class="panel"><figcaption>两轮循环的时间轴 <span>教学示例</span></figcaption>
+      <p class="eyebrow">实时计时 · 控制循环</p>
+      <h3>执行耗时与启动延迟</h3>
+      <p>控制循环每轮执行 read → update → write。上轮起点 0 ms；本轮计划 10 ms 启动，实际 12 ms 启动、14 ms 结束。仅在函数入口与出口打点，会得到哪项指标？</p>
+      <figure class="panel"><figcaption>双周期时间轴 <span>边界算例</span></figcaption>
         <div class="ruler" aria-hidden="true"><span></span><i></i></div>
         <ul class="ticks">
-          <li style="left:0"><b>0 ms</b>上一轮开始</li>
-          <li style="left:71.43%"><b>10</b>预计</li>
+          <li style="left:0"><b>0 ms</b>上轮起点</li>
+          <li style="left:71.43%"><b>10</b>计划</li>
           <li style="left:85.71%"><b>12</b>实际</li>
           <li style="left:100%"><b>14 ms</b>结束</li>
         </ul>
       </figure>
-      <details><summary>我有了判断，看看两个计时点量到了什么</summary><p>代码前后的计时点在 12 和 14 ms，只量到 2 ms 的执行耗时。两轮开始之间隔了 12 ms。这轮比预定时刻晚启动了 2 ms，而计时器恰好在这段等待结束后才开始计时。</p></details>
-      <details><summary>换个条件：如果这轮 10 ms 就开始，仍在 14 ms 结束呢？</summary><p>两轮起点现在相隔 10 ms，本轮执行耗时变成 4 ms。终点没动，原因却变了。下次看一条“耗时”日志，先找出它是哪两个时间戳相减。</p></details>
+      <details><summary>判据：入口与出口打点量到了什么</summary><p>14 − 12 = 2 ms 仅代表执行耗时。相邻起点间隔（实际周期）为 12 ms，启动延迟为 2 ms——函数内打点落在调度等待之后，无法捕获启动延迟。</p></details>
+      <details><summary>对照：10 ms 准时启动、14 ms 结束</summary><p>实际周期回到 10 ms，执行耗时升至 4 ms。终点相同，根因从调度延迟变为计算超时。读耗时日志前，先核对相减的两个时间戳。</p></details>
     </article>
   </div>
 </div></section>
 </main>
 
 <footer class="site-footer"><div class="wrap">
-  <div><b>机器人工程手记</b><p>ROS 2 执行模型、控制循环、现场总线与异步状态机的学习记录。数字与例题只用于说明判据。</p></div>
+  <div><b>机器人工程手记</b><p>ROS 2 执行模型、控制循环、现场总线与异步状态机工程手记。</p></div>
   <div><h4>阅读</h4><ul>
     <li><a href="#reading">专题速查</a></li>
     <li><a href="handbooks/index.html">速查手册书架</a></li>
   </ul></div>
   <div><h4>本页</h4><ul>
     <li><a href="#atlas">知识地图</a></li>
-    <li><a href="#practice">推演练习</a></li>
+    <li><a href="#practice">边界推演</a></li>
     <li><a href="#top">回到页首 ↑</a></li>
   </ul></div>
   <div class="base"><span>ROBOTICS FIELD NOTES</span><span>OFFLINE · NO TRACKING</span></div>

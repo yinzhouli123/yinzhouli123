@@ -7,7 +7,7 @@
 <meta content="#172a3d" name="theme-color"/>
 <title>控制器切换：接口归属、命令缓冲与硬件反馈</title>
 <style>/* 机器人工程手记 · 速查手册主题（由 scripts/style_handbooks.py 注入每个 HTML，保证单文件离线可读） */
-:root{--paper:#f6f1e6;--paper-2:#efe8d8;--card:#fffcf6;--ink:#172a3d;--ink-2:#2c4357;--muted:#56677a;--faint:#8a95a0;--rule:#dcd3c2;--rule-2:#c9bfab;--navy:#172a3d;--navy-2:#1f364c;--navy-line:#2f4a62;--on-navy:#f6f1e6;--on-navy-2:#a9bccb;--mint:#7fd1c0;--mint-ink:#2b7a6c;--signal:#ef8a5a;--signal-ink:#b4532a;--serif:"Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong",serif;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;--mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace}
+:root{--paper:#f6f1e6;--paper-2:#efe8d8;--card:#fffcf6;--ink:#172a3d;--ink-2:#2c4357;--muted:#56677a;--faint:#8a95a0;--rule:#dcd3c2;--rule-2:#c9bfab;--navy:#172a3d;--navy-2:#1f364c;--navy-line:#2f4a62;--on-navy:#f6f1e6;--on-navy-2:#a9bccb;--mint:#7fd1c0;--mint-ink:#2b7a6c;--signal:#ef8a5a;--signal-ink:#b4532a;--serif:"Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong",serif;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;--mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace;--ease-out:cubic-bezier(0.23,1,0.32,1)}
 *{box-sizing:border-box}
 html{scroll-padding-top:76px;scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.78 var(--sans);-webkit-font-smoothing:antialiased}
@@ -29,8 +29,9 @@ img,svg{max-width:100%;height:auto}
 .crumbs .sep{color:var(--rule-2);font-family:var(--mono)}
 .crumbs .here{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hb-top .spacer{flex:1}
-.hb-btn{border:1px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);padding:5px 14px;cursor:pointer;font-size:13.5px;white-space:nowrap}
-.hb-btn:hover{background:var(--ink);color:var(--paper)}
+.hb-btn{border:1px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);padding:5px 14px;cursor:pointer;font-size:13.5px;white-space:nowrap;transition:background-color 160ms var(--ease-out),color 160ms var(--ease-out),transform 160ms var(--ease-out)}
+.hb-btn:active{transform:scale(0.97)}
+@media (hover:hover) and (pointer:fine){.hb-btn:hover{background:var(--ink);color:var(--paper)}}
 
 main,.hb-foot>div{max-width:1240px;margin:auto;padding:0 clamp(18px,4vw,56px)}
 
@@ -51,6 +52,7 @@ aside a{display:block;padding:5px 0 5px 14px;border-left:2px solid var(--rule);c
 aside a:hover{color:var(--ink);border-left-color:var(--rule-2)}
 aside a.on{color:var(--ink);font-weight:650;border-left-color:var(--signal)}
 article{min-width:0;max-width:860px}
+article>p,article>ul>li,article>ol>li{max-width:65ch}
 article>h2:first-child{margin-top:0}
 
 /* typography */
@@ -115,7 +117,8 @@ article nav{display:none}
 .tools input{flex:1 1 320px;max-width:520px;padding:11px 16px;border:1px solid var(--ink);border-radius:4px;background:var(--card);color:var(--ink)}
 .tools input::placeholder{color:var(--faint)}
 .filters{display:flex;flex-wrap:wrap;gap:6px}
-.filters button{border:1px solid var(--rule-2);background:transparent;color:var(--ink-2);border-radius:999px;padding:5px 13px;font-size:13px;cursor:pointer}
+.filters button{border:1px solid var(--rule-2);background:transparent;color:var(--ink-2);border-radius:999px;padding:5px 13px;font-size:13px;cursor:pointer;font-variant-numeric:tabular-nums;transition:background-color 160ms var(--ease-out),border-color 160ms var(--ease-out),color 160ms var(--ease-out),transform 160ms var(--ease-out)}
+.filters button:active{transform:scale(0.97)}
 .filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .group{margin-top:44px}
 .group-head{display:flex;align-items:baseline;gap:14px;border-top:1px solid var(--ink);padding-top:14px;margin-bottom:18px}
@@ -124,9 +127,10 @@ article nav{display:none}
 .group-head h2::before{display:none}
 .group-head p{margin:0 0 0 auto;font-size:13.5px;color:var(--muted)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
-.card{position:relative;display:flex;flex-direction:column;gap:8px;min-height:188px;padding:18px 20px 16px;border:1px solid var(--rule);border-radius:6px;background:var(--card);text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s,box-shadow .15s}
-.card:hover{color:var(--ink);border-color:var(--ink);transform:translateY(-2px);box-shadow:0 14px 28px -20px rgba(23,42,61,.6)}
-.card small{display:flex;justify-content:space-between;font:500 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mint-ink)}
+.card{position:relative;display:flex;flex-direction:column;gap:8px;min-height:188px;padding:18px 20px 16px;border:1px solid var(--rule);border-radius:6px;background:var(--card);text-decoration:none;color:var(--ink);transition:border-color 180ms var(--ease-out),transform 180ms var(--ease-out),box-shadow 180ms var(--ease-out)}
+.card:active{transform:scale(0.985)}
+@media (hover:hover) and (pointer:fine){.card:hover{color:var(--ink);border-color:var(--ink);transform:translateY(-2px);box-shadow:0 14px 28px -20px rgba(23,42,61,.6)}}
+.card small{display:flex;justify-content:space-between;font:500 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mint-ink);font-variant-numeric:tabular-nums}
 .card small i{font-style:normal;color:var(--faint);letter-spacing:.04em}
 .card strong{font:700 19px/1.4 var(--serif)}
 .card p{margin:0;font-size:14px;line-height:1.7;color:var(--muted)}

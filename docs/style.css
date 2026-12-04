@@ -68,8 +68,9 @@ img{max-width:100%;display:block}
 .stats b{display:block;font:600 30px/1.1 var(--serif);font-variant-numeric:tabular-nums}
 .stats span{font-size:13px;color:var(--muted)}
 .plate{background:var(--navy);border-radius:var(--radius);overflow:hidden;color:var(--on-navy);box-shadow:0 1px 0 var(--navy),0 30px 60px -30px rgba(23,42,61,.55)}
-.plate figcaption{display:flex;justify-content:space-between;gap:12px;padding:11px 16px;border-top:1px solid var(--navy-line);font-size:13px}
-.plate figcaption span{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--on-navy-2)}
+.plate figcaption{display:flex;justify-content:space-between;gap:12px;padding:11px 16px 6px;border-top:1px solid var(--navy-line);font-size:13px;font-weight:600;color:var(--on-navy)}
+.plate figcaption span{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--on-navy-2);font-weight:500}
+.plate .plate-note{margin:0;padding:0 16px 14px;font-size:13px;line-height:1.65;color:var(--on-navy-2)}
 
 /* ---------- sections ---------- */
 .band{padding-block:clamp(48px,7vw,96px);border-top:1px solid var(--rule)}
@@ -77,6 +78,7 @@ img{max-width:100%;display:block}
 
 /* reading cards */
 .reading-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.reading-grid>a:last-child:nth-child(odd){grid-column:1/-1;min-height:0}
 .reading-grid a{position:relative;display:flex;flex-direction:column;gap:8px;padding:22px 24px 20px;background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);text-decoration:none;min-height:178px;transition:border-color 180ms var(--ease-out),transform 180ms var(--ease-out),box-shadow 180ms var(--ease-out)}
 .reading-grid a:active{transform:scale(0.985)}
 @media (hover:hover) and (pointer:fine){
