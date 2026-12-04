@@ -46,7 +46,7 @@ def render(block):
 
 def main():
     shelf = load(BOOKS / "index.html")
-    index = ["# 工程速查手册", "点击书名可在 GitHub 阅读。下载仓库后，打开同目录的 `index.html` 可使用原版书架、检索和打印排版。"]
+    index = ["# 工程手册", "点击书名可在 GitHub 阅读。下载仓库后，打开同目录的 `index.html` 可使用原版书架、检索和打印排版。"]
     for section in shelf.select("section"):
         index.append("## " + section.h2.get_text(strip=True))
         index.append("\n".join(f'- [{a.strong.get_text(strip=True)}]({rewrite_target(a["href"])})' for a in section.select("a.card")))
