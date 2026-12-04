@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="机器人工程手记：ROS 2 执行模型、控制循环、现场总线与异步状态机的专题速查、速查手册和可推演练习。">
+<meta name="description" content="机器人工程手记：ROS 2 执行模型、控制循环、现场总线与异步状态机的专题笔记、工程手册和可推演练习。">
 <meta name="theme-color" content="#172a3d">
 <title>机器人工程手记 · Robotics Field Notes</title>
 <link rel="stylesheet" href="style.css">
@@ -13,7 +13,7 @@
 <header class="site-header"><div class="wrap">
   <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">∿</span>机器人工程手记</a>
   <nav aria-label="站内导航">
-    <a href="#reading">专题速查</a><a class="keep" href="handbooks/index.html">速查手册</a><a href="#atlas">知识地图</a><a href="#practice">边界推演</a>
+    <a href="#reading">专题笔记</a><a class="keep" href="handbooks/index.html">工程手册</a><a href="#atlas">知识地图</a><a href="#practice">边界推演</a>
   </nav>
 </div></header>
 
@@ -24,11 +24,11 @@
     <h1>机器人系统<br><em>工作原理与速查</em></h1>
     <p class="lede">机械臂抓取的基本闭环：目标位姿 → 关节指令 → 驱动器与电机 → 编码器反馈 → 下一轮控制。定位运动误差时，分别核对参考坐标系、反馈年龄、控制周期与驱动器状态。</p>
     <div class="actions">
-      <a class="button" href="#reading">专题速查 <span>↘</span></a>
-      <a class="button ghost" href="handbooks/index.html">打开速查手册 <span>→</span></a>
+      <a class="button" href="#reading">专题笔记 <span>↘</span></a>
+      <a class="button ghost" href="handbooks/index.html">打开工程手册 <span>→</span></a>
     </div>
     <div class="stats" aria-label="收录规模">
-      <div><b>14</b><span>本速查手册</span></div>
+      <div><b>14</b><span>本工程手册</span></div>
       <div><b id="statDomains">12</b><span>个知识域</span></div>
       <div><b id="statNodes">93</b><span>个知识点</span></div>
     </div>
@@ -40,12 +40,12 @@
   </figure>
 </section>
 
-<section class="band" id="reading"><div class="wrap"><div class="section-head"><span class="num">01</span><h2>机器人系统专题速查</h2><p>按闭环链路拆解执行、反馈、控制与异步边界。</p></div><div class="reading-grid"><a href="articles/callback-ready.html"><small>通信与执行</small><b>ROS 2 Executor：回调从就绪到执行</b><p>从 500 ms 的相机回调出发，逐项比较线程数量、回调分组和共享数据对执行时序的影响。</p><span class="go">阅读 →</span></a><a href="articles/feedback-age.html"><small>反馈</small><b>反馈快照的一致性、新鲜度与采样同步</b><p>快照固定一次读取所得的字段值。访问安全、批次一致、数据年龄与采样同步各有独立判据。</p><span class="go">阅读 →</span></a><a href="articles/command-handoff.html"><small>控制与输出</small><b>控制器切换：接口归属、命令缓冲与硬件反馈</b><p>controller 停用后停止正常 update；若 hardware 仍处于 Active，周期 write 可能继续。下次输出取决于缓冲值和硬件插件的发送规则。</p><span class="go">阅读 →</span></a><a href="articles/cycle-time.html"><small>实时测量</small><b>控制循环计时：周期、耗时与启动延迟</b><p>统一使用可比较的单调时钟。设 pₖ 为计划起点，sₖ 为实际起点，eₖ 为本轮终点。</p><span class="go">阅读 →</span></a><a href="handbooks/async.html"><small>任务执行</small><b>异步状态机：事件提交、任务编号与取消</b><p>后台负责投递结果，主线程持有业务状态。只有主线程消费事件、核对守卫并执行状态赋值后，转移才生效。</p><span class="go">阅读 →</span></a><a href="articles/umi.html"><small>示范学习</small><b>UMI 示范数据：观测对齐、动作标签与位姿锚点</b><p>一个训练样本由决策时刻可用的观测和随后一段示范动作构成。动作标签可从夹具运动重建。</p><span class="go">阅读 →</span></a><a href="articles/cross-repo-ai.html"><small>工程协作</small><b>跨仓 AI 开发：接口核查、验证与交接</b><p>以可观察的验收条件确定改动范围，沿生产方、传输方和消费方核对接口，再按依赖顺序实现。</p><span class="go">阅读 →</span></a></div><h3>执行与通信</h3><ul><li><a href="handbooks/executor.html#section-29">Callback Group 与 mutex 的保护范围</a></li><li><a href="handbooks/executor.html#future-check">互斥锁死锁与回调组等待环</a></li><li><a href="handbooks/middleware.html#section-6">DDS 端点匹配与业务订阅诊断</a></li></ul></div></section>
+<section class="band" id="reading"><div class="wrap"><div class="section-head"><span class="num">01</span><h2>专题笔记</h2><p>按闭环链路拆解执行、反馈、控制与异步边界。</p></div><div class="reading-grid"><a href="articles/callback-ready.html"><small>通信与执行</small><b>慢回调占着一个线程，另外两个线程能接手吗？</b><p>从 500 ms 的相机回调出发，逐项比较线程数量、回调分组和共享数据对执行时序的影响。</p><span class="go">阅读 →</span></a><a href="articles/feedback-age.html"><small>反馈</small><b>一批反馈读得完整，怎么判断它还够新？</b><p>快照固定一次读取所得的字段值。访问安全、批次一致、数据年龄与采样同步各有独立判据。</p><span class="go">阅读 →</span></a><a href="articles/command-handoff.html"><small>控制与输出</small><b>旧控制器停用后，最后一条命令去了哪里？</b><p>controller 停用后停止正常 update；若 hardware 仍处于 Active，周期 write 可能继续。下次输出取决于缓冲值和硬件插件的发送规则。</p><span class="go">阅读 →</span></a><a href="articles/cycle-time.html"><small>实时测量</small><b>控制只算了 2 ms，为什么还会错过期限？</b><p>统一使用可比较的单调时钟。设 pₖ 为计划起点，sₖ 为实际起点，eₖ 为本轮终点。</p><span class="go">阅读 →</span></a><a href="handbooks/async.html"><small>任务执行</small><b>任务已经取消，迟到的启动结果该怎么处理？</b><p>后台负责投递结果，主线程持有业务状态。只有主线程消费事件、核对守卫并执行状态赋值后，转移才生效。</p><span class="go">阅读 →</span></a><a href="articles/umi.html"><small>示范学习</small><b>一次拿杯子的示范，怎样变成下一段动作？</b><p>一个训练样本由决策时刻可用的观测和随后一段示范动作构成。动作标签可从夹具运动重建。</p><span class="go">阅读 →</span></a><a href="articles/cross-repo-ai.html"><small>工程协作</small><b>一个字段经过三个仓库，究竟要改哪一个？</b><p>以可观察的验收条件确定改动范围，沿生产方、传输方和消费方核对接口，再按依赖顺序实现。</p><span class="go">阅读 →</span></a></div><h3>执行与通信</h3><ul><li><a href="handbooks/executor.html#section-29">Callback Group 和 mutex 各管哪些并发访问？</a></li><li><a href="handbooks/executor.html#future-check">怎么区分两把锁互等和回调组互等？</a></li><li><a href="handbooks/middleware.html#section-6">DDS 已发现端点，业务订阅为什么还收不到消息？</a></li></ul></div></section>
 
 <section class="band tint" id="handbooks"><div class="wrap">
-  <div class="section-head"><span class="num">02</span><h2>工程速查手册</h2><p>按通信、控制、总线与部署归类，单文件离线可读。</p></div>
-  <div class="shelf"><section><header><h3>通信与调度</h3></header><ul><li><a href="handbooks/middleware.html#section-7">跨机发现与网络配置</a></li><li><a href="handbooks/executor.html#section-35">Service 请求与 future 完成条件</a></li><li><a href="handbooks/ros-launch.html">Launch 参数、命名空间与条件启动</a></li><li><a href="handbooks/ros-daily.html">工作空间与运行端点检查</a></li></ul></section><section><header><h3>控制与反馈</h3></header><ul><li><a href="handbooks/ros2-control-source.html">ros2_control 源码：read、update、write</a></li><li><a href="handbooks/ros2-control-jazzy-cheatsheet.html#timeouts">超时类型与检测责任</a></li><li><a href="handbooks/integrated-control-stack-cheatsheet.html">多速率通信与控制</a></li><li><a href="handbooks/rt-linux.html#section-5">CPU 电源策略与内存拓扑</a></li></ul></section><section><header><h3>现场总线与驱动状态</h3></header><ul><li><a href="handbooks/ethercat-igh-cheatsheet.html">EtherCAT 过程数据映射</a></li><li><a href="handbooks/canopen-canutils-cheatsheet.html">CANopen 启动与周期通信</a></li><li><a href="handbooks/cia402-basic-values.html">CiA 402 Statusword 状态解码</a></li><li><a href="handbooks/fieldbus-cli-cheatsheet.html">总线观测命令对照</a></li></ul></section><section><header><h3>构建与部署</h3></header><ul><li><a href="handbooks/docker.html">镜像文件与挂载路径</a></li><li><a href="handbooks/gitlab-ci.html">GitLab CI 依赖关系与构建产物</a></li></ul></section></div>
-<p class="more"><a class="button" href="handbooks/index.html">进入手册书架 · 14 本 <span>→</span></a></p>
+  <div class="section-head"><span class="num">02</span><h2>工程手册</h2><p>按通信、控制、总线与部署归类，单文件离线可读。</p></div>
+  <div class="shelf"><section><header><h3>通信与调度</h3></header><ul><li><a href="handbooks/middleware.html">DDS 与 ROS 2 中间件</a></li><li><a href="handbooks/executor.html">ROS 2 Executor</a></li><li><a href="handbooks/ros-launch.html">ROS 2 Launch</a></li><li><a href="handbooks/ros-daily.html">ROS 2 工作空间与命令</a></li></ul></section><section><header><h3>控制与反馈</h3></header><ul><li><a href="handbooks/ros2-control-source.html">ros2_control 源码</a></li><li><a href="handbooks/ros2-control-jazzy-cheatsheet.html">ros2_control 硬件接口</a></li><li><a href="handbooks/integrated-control-stack-cheatsheet.html">通信与控制周期</a></li><li><a href="handbooks/rt-linux.html">实时 Linux</a></li></ul></section><section><header><h3>现场总线与驱动状态</h3></header><ul><li><a href="handbooks/ethercat-igh-cheatsheet.html">EtherCAT 与 IgH</a></li><li><a href="handbooks/canopen-canutils-cheatsheet.html">CANopen 与 can-utils</a></li><li><a href="handbooks/cia402-basic-values.html">CiA 402 状态字</a></li><li><a href="handbooks/fieldbus-cli-cheatsheet.html">现场总线命令行工具</a></li></ul></section><section><header><h3>构建与部署</h3></header><ul><li><a href="handbooks/docker.html">Docker</a></li><li><a href="handbooks/gitlab-ci.html">GitLab CI</a></li></ul></section></div>
+<p class="more"><a class="button" href="handbooks/index.html">浏览全部工程手册 <span>→</span></a></p>
 </div></section>
 
 <section class="band" id="atlas"><div class="wrap">
@@ -101,8 +101,8 @@
 <footer class="site-footer"><div class="wrap">
   <div><b>机器人工程手记</b><p>ROS 2 执行模型、控制循环、现场总线与异步状态机工程手记。</p></div>
   <div><h4>阅读</h4><ul>
-    <li><a href="#reading">专题速查</a></li>
-    <li><a href="handbooks/index.html">速查手册书架</a></li>
+    <li><a href="#reading">专题笔记</a></li>
+    <li><a href="handbooks/index.html">工程手册</a></li>
   </ul></div>
   <div><h4>本页</h4><ul>
     <li><a href="#atlas">知识地图</a></li>
