@@ -11,7 +11,7 @@
 
 ### 精选入口
 
-- [C++ 执行模型与 ROS2 Executor](https://yinzhouli123.github.io/handbooks/cpp-executor/)
+- [C++ 执行模型与 ROS2 Executor](https://yinzhouli123.github.io/articles/cpp-executor/)
 - [UMI 示范数据：观测对齐、动作标签与位姿锚点](https://yinzhouli123.github.io/articles/umi/)
 
 ### 公开仓库
