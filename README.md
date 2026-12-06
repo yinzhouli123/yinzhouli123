@@ -1,6 +1,6 @@
 # Robotics Notes · 机器人工程手记
 
-记录机器人软件与控制链路的真实边界——涵盖 ROS 2 执行器调度、实时控制循环、现场总线状态机与具身示范学习。
+记录机器人软件与控制链路的真实边界——涵盖 ROS2 执行器调度、实时控制循环、现场总线状态机与具身示范学习。
 
 ### 在线阅读
 
@@ -11,7 +11,7 @@
 
 ### 精选入口
 
-- [C++ 执行模型与 ROS 2 Executor](https://yinzhouli123.github.io/handbooks/executor/)
+- [C++ 执行模型与 ROS2 Executor](https://yinzhouli123.github.io/handbooks/cpp-executor/)
 - [UMI 示范数据：观测对齐、动作标签与位姿锚点](https://yinzhouli123.github.io/articles/umi/)
 
 ### 公开仓库
